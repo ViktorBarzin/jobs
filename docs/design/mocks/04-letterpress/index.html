@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jobs · the correspondence desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f3ecdb;
+  --paper-2: #e9dfc7;
+  --desk: #e2d6ba;
+  --sheet: #fcf8ee;
+  --ink: #24211c;
+  --green: #1d4636;
+  --green-2: #2c6550;
+  --green-wash: #dfe6d6;
+  --ox: #7a1f2a;
+  --ox-2: #93303a;
+  --ox-wash: #f0dcd2;
+  --muted: #4d4438;
+  --rule: #c9ba98;
+  --rule-soft: #ddd1b4;
+  --shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 1px 2px rgba(60,40,10,.08), 0 8px 24px -12px rgba(60,40,10,.28);
+  --serif: "Alegreya", "Iowan Old Style", Georgia, serif;
+  --display: "Libre Caslon Display", "Alegreya", Georgia, serif;
+  --sans: "Alegreya Sans", "Gill Sans", Georgia, sans-serif;
+  --sc: "Alegreya Sans SC", "Alegreya Sans", Georgia, sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+  --mast: 82px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--serif);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .34 0 0 0 0 .26 0 0 0 0 .14 0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 20% 0%, rgba(255,250,235,.9), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(186,160,110,.18), transparent 55%);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.num { font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; }
+.sc { font-family: var(--sc); letter-spacing: .06em; text-transform: lowercase; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--green); }
+
+/* Masthead */
+.mast {
+  height: var(--mast);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 32px;
+  border-bottom: 3px double var(--green);
+  position: relative;
+}
+.brand { display: flex; align-items: baseline; gap: 14px; }
+.brand h1 {
+  margin: 0; font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1;
+  color: var(--green); letter-spacing: -.01em;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(20,40,30,.12);
+}
+.brand .tag { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 16px; }
+nav.tabs { display: flex; gap: 6px; }
+nav.tabs a {
+  text-decoration: none; color: var(--ink);
+  font-family: var(--sc); font-weight: 500; letter-spacing: .08em; text-transform: lowercase;
+  font-size: 18px; padding: 10px 16px 8px; border-radius: 2px; position: relative;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+nav.tabs a:hover { color: var(--green); }
+nav.tabs a[aria-current="page"] { color: var(--green); }
+nav.tabs a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--green);
+}
+.count {
+  font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; font-weight: 700;
+  font-size: 13px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: var(--ox); color: #fbefe6; display: inline-grid; place-items: center; letter-spacing: 0;
+}
+.mailbox { justify-self: end; text-align: right; font-family: var(--sans); font-size: 14px; color: var(--muted); line-height: 1.3; }
+.mailbox b { color: var(--ink); font-weight: 500; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green-2); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(44,101,80,.15); }
+
+main { height: calc(100vh - var(--mast)); }
+section.view { display: none; height: 100%; }
+section.view.on { display: block; animation: fadeUp .45s ease backwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------------- Inbox ---------------- */
+.inbox { display: grid; grid-template-columns: 360px minmax(0, 1fr) 448px; height: 100%; }
+.list { border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; }
+.list-head { padding: 22px 24px 14px; border-bottom: 1px solid var(--rule); }
+.waiting { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.waiting { align-items: center !important; }
+.waiting .big {
+  flex: none; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--sans); font-weight: 700; font-size: 40px; line-height: 1; color: #fdf1e8; background: var(--ox);
+  font-variant-numeric: lining-nums tabular-nums;
+  box-shadow: inset 0 0 0 3px var(--ox), inset 0 0 0 4.5px rgba(253,241,232,.55), 0 3px 0 #561520, 0 10px 20px -10px rgba(90,20,30,.7);
+}
+.waiting .big.zero { background: var(--green); box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 4.5px rgba(253,241,232,.55), 0 3px 0 #10291f; }
+.waiting .lbl { font-family: var(--display); font-size: 26px; line-height: 1.05; color: var(--ink); }
+.waiting .lbl em { display: block; font-family: var(--serif); font-size: 15px; color: var(--muted); font-style: italic; margin-top: 2px; }
+.seg { display: flex; gap: 0; margin-top: 14px; border: 1px solid var(--rule); border-radius: 3px; width: max-content; }
+.seg button { background: none; border: 0; padding: 5px 12px; font-family: var(--sans); font-size: 14px; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--green); color: #f4efe0; }
+.threads.settled .thread { animation: none; }
+.threads { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+.thread {
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule-soft);
+  padding: 13px 22px 13px 24px; position: relative;
+  animation: rowIn .5s ease both;
+}
+@keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.thread:hover { background: rgba(255,252,240,.55); }
+.thread[aria-current="true"] { background: var(--sheet); box-shadow: inset 4px 0 0 var(--green); }
+.t-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.t-co { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-co { font-weight: 700; font-size: 18px; color: var(--ink); }
+.t-age { font-family: var(--sans); font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-role { font-size: 15.5px; color: var(--ink); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-from { font-family: var(--sans); font-size: 14.5px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.t-from span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state {
+  font-family: var(--sc); font-weight: 700; text-transform: lowercase; letter-spacing: .07em; font-size: 13px;
+  padding: 1px 8px 2px; border-radius: 2px; white-space: nowrap; border: 1.5px solid currentColor; line-height: 1.3;
+}
+.state.draft { color: #fbefe6; background: var(--ox); border-color: var(--ox); }
+.state.follow { color: #fbefe6; background: var(--ox); border-color: var(--ox); box-shadow: inset 0 0 0 1.5px var(--ox), inset 0 0 0 2.5px rgba(251,239,230,.6); }
+.state.replied { color: var(--green); }
+.state.ignored { color: var(--muted); border-style: dashed; }
+.thread.is-ignored .t-co, .thread.is-ignored .t-role { color: var(--muted); }
+
+/* reading pane */
+.read { overflow: auto; padding: 26px 36px 48px; min-width: 0; }
+.back { display: none; }
+.subj { font-family: var(--display); font-weight: 400; font-size: 36px; line-height: 1.05; margin: 0 0 8px; color: var(--ink); }
+.subj .co { display: block; }
+.subj .ro { display: block; font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--green); margin-top: 4px; line-height: 1.2; }
+.subjline { font-style: italic; font-family: var(--serif); }
+.meta { font-family: var(--sans); color: var(--muted); font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.meta b { color: var(--ink); font-weight: 500; }
+.docket {
+  margin: 18px 0 22px; background: var(--sheet); border: 1px solid var(--rule); box-shadow: var(--shadow);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative;
+}
+.docket::before {
+  content: "Extracted by Jobs"; position: absolute; top: -10px; left: 14px; background: var(--paper);
+  padding: 0 8px; font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-size: 13px; color: var(--green); font-weight: 700;
+}
+.docket { grid-template-columns: 1fr 1fr 1.35fr 1.65fr !important; }
+.field { border-top: 1px solid var(--rule-soft); }
+.field.f-role, .field.f-level { border-top: 0; }
+.field.f-level { border-right: 0; }
+.field.f-location { border-right: 1px solid var(--rule-soft); }
+.field dd { font-size: 14.5px !important; }
+.field { padding: 9px 12px 8px; border-right: 1px solid var(--rule-soft); min-width: 0; }
+.field:last-child { border-right: 0; }
+.field.f-role { grid-column: 1 / 4; }
+.field.f-role dd { font-size: 16px !important; }
+.field.f-role dd { font-weight: 500; }
+.field dt { font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-size: 13px; color: var(--muted); font-weight: 500; }
+.field dd { margin: 2px 0 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.field.comp dd.none { color: var(--ox); font-style: italic; }
+.field.comp dd.has { font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; font-weight: 500; }
+.cp {
+  margin: -6px 0 22px; border: 1.5px solid var(--green); background: var(--green-wash); padding: 12px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 4px 18px; align-items: center;
+}
+.cp .seal { width: 44px; height: 44px; }
+.cp-floor .linkbtn { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 14.5px; }
+.cp-floor span { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink); font-size: 14.5px; }
+.cp-floor { grid-column: 1 / -1; border-top: 1px dashed rgba(122,31,42,.4); padding-top: 7px; margin-top: 6px !important; font-family: var(--sc) !important; text-transform: lowercase; letter-spacing: .06em; font-weight: 700; color: var(--ox) !important; font-size: 13.5px !important; display: flex; align-items: center; gap: 7px; }
+.cp h4 { margin: 0; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-size: 15px; color: var(--green); }
+.cp p { margin: 0; font-family: var(--sans); font-size: 14px; color: var(--ink); }
+.cp .figs { display: flex; gap: 18px; font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; text-align: right; }
+.cp .figs span { display: block; font-size: 13px; color: var(--muted); font-family: var(--sc); text-transform: lowercase; letter-spacing: .06em; }
+.cp .figs b { font-size: 18px; font-weight: 700; }
+.mail { margin: 0 0 18px; padding: 18px 22px 16px; background: rgba(252,248,238,.6); border: 1px solid var(--rule-soft); border-radius: 1px; max-width: 760px; }
+.mail.mine { background: transparent; border-style: dashed; }
+.mail-h { display: flex; justify-content: space-between; gap: 10px; font-family: var(--sans); font-size: 15px; color: var(--muted); margin-bottom: 10px; border-bottom: 1px solid var(--rule-soft); padding-bottom: 8px; }
+.mail-h b { color: var(--ink); font-weight: 500; }
+.mail-b { white-space: pre-line; font-size: 16.5px; line-height: 1.55; max-width: 64ch; }
+.mail.mine .mail-b { font-family: var(--mono); font-size: 14.5px; line-height: 1.55; color: #3a352d; }
+.sent-mark { font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; color: var(--green); font-weight: 700; font-size: 13px; }
+
+/* draft column */
+.desk { background: rgba(214,198,160,.35); border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; }
+.desk-h { padding: 18px 26px 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.desk-h h3 { margin: 0; font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-size: 16px; color: var(--ox); font-weight: 700; }
+.desk-h h3.ok { color: var(--green); }
+.desk-h span { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.desk-scroll { flex: 1; overflow: auto; padding: 4px 22px 18px; min-height: 0; }
+.letter {
+  background: var(--sheet); box-shadow: var(--shadow), 0 0 0 1px rgba(160,135,90,.25);
+  padding: 22px 26px 26px; position: relative; overflow: hidden;
+}
+.letter .hdr { font-family: var(--mono); font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--rule-soft); padding-bottom: 10px; margin-bottom: 14px; line-height: 1.5; }
+.letter .hdr b { color: var(--ink); font-weight: 400; }
+.letter .hdr div { display: grid; grid-template-columns: 4ch 1fr; }
+.letter .hdr div b { overflow-wrap: anywhere; }
+.letter .body { font-family: var(--serif); font-size: 17.5px; line-height: 1.5; white-space: pre-wrap; color: #23201b; outline: none; min-height: 120px; }
+.letter .body[contenteditable="true"] { background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(29,70,54,.35); border-radius: 2px; padding: 4px 8px; margin: -4px -8px; caret-color: var(--ox); }
+.letter .sig { margin-top: 10px; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+.checks { list-style: none; margin: 12px 2px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.checks li { font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: #12352a; background: var(--green-wash); border: 1.5px solid rgba(29,70,54,.6); border-radius: 12px; padding: 2px 10px 2px 8px; }
+.checks li::before { content: "\2713"; font-weight: 700; margin-right: 5px; }
+.why { margin: 10px 2px 0; font-family: var(--sans); font-size: 15px; color: var(--muted); line-height: 1.45; display: flex; gap: 8px; }
+.why .priv { color: var(--ox); font-weight: 700; }
+.actions {
+  padding: 16px 0 4px;
+  display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: stretch;
+}
+kbd { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-left: 8px; opacity: .75; line-height: 1.4; }
+.btn.send[disabled] { background: #b9a79b; border-color: #b9a79b; box-shadow: inset 0 0 0 3px #b9a79b, inset 0 0 0 4px rgba(253,241,232,.45), 0 3px 0 #8f7f74; cursor: not-allowed; color: #fdf6f0; }
+.held { grid-column: 1 / -1; margin: 0; font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: var(--ox); display: none; }
+.held.on { display: block; }
+.checks li.bad { color: #fff3ee; background: var(--ox); border-color: var(--ox); }
+.checks li.bad::before { content: "\2715"; }
+.checks li { transition: background .2s, color .2s; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--green); color: #f6f0e0; padding: 10px 16px; font-family: var(--sans); font-weight: 700; border-radius: 3px; text-decoration: none; }
+.skip:focus { top: 12px; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 16px;
+  background: var(--ink); color: #f6f0e0; padding: 12px 14px 12px 20px; border-radius: 4px; box-shadow: 0 14px 34px -12px rgba(20,15,5,.6);
+  font-family: var(--sans); font-size: 15.5px; animation: toastIn .3s ease both;
+}
+.toast[hidden] { display: none; }
+.toast b { font-variant-numeric: tabular-nums; }
+.toast button { background: #f6f0e0; color: var(--ink); border: 0; border-radius: 3px; padding: 8px 14px; font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-weight: 700; font-size: 15px; min-height: 40px; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.next-btn { background: var(--green) !important; border-color: var(--green) !important; color: #f6f0e0 !important; white-space: nowrap; }
+.next-btn:hover { background: var(--green-2) !important; }
+.btn {
+  border: 1.5px solid var(--green); background: transparent; color: var(--green);
+  font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-weight: 700; font-size: 17px;
+  padding: 12px 18px; border-radius: 3px; min-height: 52px; transition: background .15s, transform .1s;
+}
+.btn:hover { background: rgba(29,70,54,.07); }
+.btn:active { transform: translateY(1px); }
+.btn.quiet { border-color: var(--rule); color: var(--muted); }
+.btn.quiet:hover { color: var(--ink); border-color: var(--muted); }
+.actions .btn:not(.send) { border: 2px solid var(--ink); color: var(--ink); background: var(--sheet); }
+.actions .btn:not(.send):hover { background: #fffdf5; }
+.actions .btn.done { background: var(--green); border-color: var(--green); color: #f6f0e0; box-shadow: 0 3px 0 #10291f; }
+.actions .btn.done:hover { background: var(--green-2); }
+.editing-badge { font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-weight: 700; font-size: 13px; color: #f6f0e0 !important; background: var(--green); padding: 2px 10px 3px; border-radius: 2px; }
+.letter.editing { background: #fff3d2; box-shadow: 0 0 0 2px var(--green), 0 10px 26px -12px rgba(29,70,54,.5); }
+.letter.editing .hdr::after { content: "Editing. Your changes are sent as written."; display: block; margin-top: 6px; font-family: var(--sans); font-size: 13.5px; color: var(--green); font-weight: 500; }
+.btn.send {
+  background: var(--ox); border-color: var(--ox); color: #fdf1e8; display: flex; align-items: center; justify-content: center; gap: 12px;
+  box-shadow: inset 0 0 0 3px var(--ox), inset 0 0 0 4px rgba(253,241,232,.45), 0 3px 0 #561520, 0 8px 18px -8px rgba(90,20,30,.6);
+  font-size: 19px;
+}
+.btn.send:hover { background: var(--ox-2); }
+.btn.send:active { transform: translateY(2px); box-shadow: inset 0 0 0 3px var(--ox), inset 0 0 0 4px rgba(253,241,232,.45), 0 1px 0 #561520; }
+.btn.send:focus-visible { outline-color: var(--ink); }
+.btn.send svg { width: 26px; height: 26px; flex: none; }
+.act-note { grid-column: 1 / -1; margin: 0; font-family: var(--sans); font-size: 14px; color: var(--muted); }
+.done-note { padding: 16px 0 4px; font-family: var(--sans); font-size: 14.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+.stamp {
+  position: absolute; right: 22px; bottom: 16px; transform: rotate(-7deg);
+  border: 3px double var(--ox); color: var(--ox); padding: 8px 16px 6px; border-radius: 6px;
+  font-family: var(--sc); font-weight: 700; text-transform: lowercase; letter-spacing: .14em; font-size: 28px; line-height: 1.05; text-align: center;
+  mix-blend-mode: multiply; opacity: .9; border-width: 5px; padding: 10px 22px 8px; pointer-events: none;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/><feComponentTransfer><feFuncA type='discrete' tableValues='1 1 1 0 1 1 1 1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/><feComponentTransfer><feFuncA type='discrete' tableValues='1 1 1 0 1 1 1 1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+.letter.sent { padding-bottom: 112px; }
+.letter.sent::after { content: ""; position: absolute; left: 26px; right: 26px; bottom: 100px; border-top: 1px dashed var(--rule); }
+.stamp small { display: block; font-size: 15px; letter-spacing: .12em; margin-top: 2px; font-family: var(--sans); text-transform: uppercase; font-weight: 700; }
+.stamp.green { border-color: var(--green); color: var(--green); }
+.stamp.grey { border-color: var(--muted); color: var(--muted); border-style: dashed; }
+.stamp.press { animation: press .55s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes press {
+  0% { opacity: 0; transform: rotate(-16deg) scale(2.3); }
+  60% { opacity: .95; transform: rotate(-8deg) scale(.94); }
+  100% { opacity: .9; transform: rotate(-9deg) scale(1); }
+}
+.letter.pressed { animation: thud .35s ease .3s both; }
+@keyframes thud { 0%,100% { transform: none; } 40% { transform: translateY(2px) scale(.995); } }
+
+/* ---------------- Roles ---------------- */
+.roles { display: grid; grid-template-columns: 284px minmax(0,1fr); height: 100%; }
+.rail { border-right: 1px solid var(--rule); padding: 24px 24px; overflow: auto; }
+.sheet-h, .sheet-btn, .scrim, .fields-toggle { display: none; }
+.rail h3 { margin: 0 0 8px; font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-size: 15px; color: var(--green); }
+.rail .grp { margin-bottom: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--rule); background: rgba(252,248,238,.6); padding: 4px 11px; border-radius: 14px; font-family: var(--sans); font-size: 14.5px; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--green); color: #f4efe0; border-color: var(--green); }
+.check { display: flex; gap: 10px; align-items: center; font-family: var(--sans); font-size: 15px; cursor: pointer; }
+.check input { accent-color: var(--green); width: 18px; height: 18px; margin: 0; }
+.sources { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-size: 14.5px; }
+.sources li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dotted var(--rule); }
+.sources li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sources li.blocked { color: var(--ox); font-weight: 500; display: block; border-bottom: 0; margin-top: 8px; padding: 8px 10px; border: 1.5px dashed var(--ox); background: var(--ox-wash); border-radius: 2px; }
+.sources li.blocked span { color: var(--ox) !important; display: block; }
+.sources li.blocked small { display: block; color: var(--ink); font-weight: 400; font-size: 13px; margin-top: 2px; }
+.roles-main { overflow: auto; padding: 22px 34px 40px; }
+.page-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 14px; }
+.page-h h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; }
+.page-h p { margin: 4px 0 0; color: var(--muted); font-style: italic; }
+.page-h .right { font-family: var(--sans); font-size: 15px; color: var(--muted); text-align: right; }
+table { border-collapse: collapse; width: 100%; }
+.rtable th, .mtable th {
+  text-align: left; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 500;
+  font-size: 13.5px; color: var(--muted); padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap;
+}
+.rtable td { padding: 9px 10px; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; font-family: var(--sans); font-size: 15px; }
+.rtable tr { animation: rowIn .45s ease both; }
+.rtable tr:hover td { background: rgba(252,248,238,.7); }
+.rank { font-family: var(--display); font-size: 22px; color: var(--green); width: 44px; font-variant-numeric: oldstyle-nums; }
+.r-title { font-family: var(--serif); font-size: 16.5px; font-weight: 500; line-height: 1.2; }
+.r-co { font-family: var(--serif); font-weight: 700; }
+.c-fit { width: 64px; }
+.c-fit b { display: block; font-family: var(--sans); font-size: 17px; font-weight: 700; color: var(--green); line-height: 1.1; }
+.fitbar { display: block; width: 44px; height: 4px; background: var(--rule-soft); margin-top: 3px; border-radius: 2px; overflow: hidden; }
+.fitbar i { display: block; height: 100%; background: var(--green); }
+.fit-pill { display: none; }
+.r-why { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 15px; }
+.pay { font-variant-numeric: tabular-nums lining-nums; font-weight: 500; white-space: nowrap; }
+.pay.unk { color: var(--muted); font-weight: 400; font-style: italic; }
+.src { white-space: nowrap; }
+.age { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.open { white-space: nowrap; text-decoration: none; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 700; font-size: 14px; border-bottom: 1px solid currentColor; }
+.empty { padding: 30px 10px; color: var(--muted); font-style: italic; }
+
+/* ---------------- Market ---------------- */
+.market { display: grid; grid-template-columns: minmax(0,1fr) 384px; height: 100%; }
+.m-main { overflow: auto; padding: 22px 30px 40px 34px; }
+.m-side { border-left: 1px solid var(--rule); overflow: auto; padding: 22px 26px 30px; background: rgba(214,198,160,.22); }
+.m-tools { display: flex; gap: 18px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.mtable td { padding: 8px 10px; border-bottom: 1px solid var(--rule-soft); font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; font-size: 15px; vertical-align: middle; white-space: nowrap; }
+.mtable th.r, .mtable td.r { text-align: right; }
+.mtable tr.bk { animation: rowIn .45s ease both; }
+.settled tr.bk, .settled tr { animation: none !important; }
+.bucket { font-family: var(--serif); white-space: normal !important; }
+.bucket b { font-weight: 700; font-size: 16px; }
+.bucket span { display: block; color: var(--muted); font-size: 14.5px; font-family: var(--sans); }
+.v b { display: block; font-weight: 700; font-size: 15.5px; }
+.v span { display: block; font-size: 14px; color: var(--muted); font-weight: 500; }
+.v.tot b { color: var(--ink); font-size: 17px; }
+.bar { position: relative; height: 26px; min-width: 200px; }
+.bar .track { position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: var(--rule-soft); }
+.bar .rng { position: absolute; top: 8px; height: 9px; background: rgba(29,70,54,.22); border: 1px solid var(--green); border-radius: 1px; }
+.bar .med { position: absolute; top: 4px; width: 3px; height: 17px; background: var(--green); margin-left: -1px; }
+.bar .floor { position: absolute; top: -8px; bottom: -8px; border-left: 2px dashed var(--ox); opacity: .85; }
+.axis { position: relative; height: 16px; font-size: 13px; color: var(--muted); font-family: var(--sans); text-transform: none; letter-spacing: 0; }
+.axis { height: 24px !important; }
+.axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.axis span.t::after { content: ""; position: absolute; left: 50%; top: 17px; height: 6px; border-left: 1px solid var(--muted); }
+.bar, .axis { margin: 0 22px 0 20px; }
+.bar .gl { position: absolute; top: 0; bottom: 0; border-left: 1px dotted var(--rule); }
+.bar .ticks { display: none; }
+.axis span.f { color: var(--ox); font-weight: 700; white-space: nowrap; }
+tr.hidden td { color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(122,31,42,.045) 7px 8px); }
+tr.hidden .bucket b { color: var(--muted); }
+.hid-reason { font-family: var(--serif); font-style: italic; color: var(--ox); font-size: 15px; white-space: normal; }
+.legend { display: flex; gap: 16px; font-family: var(--sans); font-size: 13px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+.legend i { display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.lg-rng { width: 22px; height: 9px; background: rgba(29,70,54,.22); border: 1px solid var(--green); }
+.lg-med { width: 3px; height: 14px; background: var(--green); }
+.lg-floor { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--ox); }
+.side-card { background: var(--sheet); box-shadow: var(--shadow), 0 0 0 1px rgba(160,135,90,.25); padding: 18px 20px; margin-bottom: 18px; }
+.side-card h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 22px; }
+.side-card p { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+.side-card label { font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-size: 13.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+select {
+  width: 100%; font-family: var(--sans); font-size: 15px; padding: 9px 10px; border: 1px solid var(--rule); background: #fffdf6; color: var(--ink); border-radius: 2px;
+}
+.cmp-row { margin-top: 14px; }
+.cmp-row .lab { display: flex; justify-content: space-between; font-family: var(--sans); font-size: 14px; }
+.cmp-row .lab b { font-variant-numeric: tabular-nums; }
+.cbar { position: relative; height: 34px; margin-top: 4px; }
+.cbar .track { position: absolute; left: 0; right: 0; top: 16px; height: 1px; background: var(--rule); }
+.cbar .rng { position: absolute; top: 10px; height: 13px; background: rgba(29,70,54,.18); border: 1px solid var(--green); }
+.cbar .med { position: absolute; top: 5px; height: 23px; width: 3px; background: var(--green); margin-left: -1px; }
+.cbar .band { position: absolute; top: 13px; height: 7px; background: var(--ox); border-radius: 1px; box-shadow: 0 0 0 2px var(--sheet); }
+.cbar .cfloor { position: absolute; top: 0; height: 30px; border-left: 2px dashed var(--ox); }
+.cbar .cfloor span { position: absolute; top: 28px; left: 0; transform: translateX(-50%); white-space: nowrap; font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--ox); background: var(--sheet); padding: 0 3px; z-index: 1; }
+.cbar .tick { position: absolute; top: 28px; font-size: 13px; color: var(--muted); font-family: var(--sans); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.verdict { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule-soft); font-size: 15.5px; line-height: 1.45; }
+.verdict b { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.floor-card { border: 1.5px dashed var(--ox); background: var(--ox-wash); padding: 14px 16px; margin-bottom: 18px; }
+.floor-card .row { display: flex; justify-content: space-between; align-items: baseline; }
+.floor-card b { font-family: var(--sans); font-size: 22px; color: var(--ox); font-variant-numeric: tabular-nums; }
+.floor-card .k { font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; color: var(--ox); font-weight: 700; font-size: 14px; }
+.floor-card p { margin: 6px 0 10px; font-family: var(--sans); font-size: 13.5px; color: var(--ink); }
+.muted-note { color: var(--muted); }
+.floor-val { font-family: var(--sans); font-size: 14px; color: var(--ox); display: inline-flex; align-items: center; gap: 6px; }
+.floor-val[hidden] { display: none; }
+.floor-val b { font-weight: 700; }
+.m-scale { display: none; font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
+.floor-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 7px 10px; border: 1px dashed var(--ox); border-radius: 2px; background: rgba(240,220,210,.45); }
+.floor-tag { font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 700; font-size: 14px; color: var(--ox); display: inline-flex; align-items: center; gap: 7px; }
+.floor-tag b { font-family: var(--sans); letter-spacing: 0; }
+.linkbtn { background: none; border: 0; padding: 4px 2px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: var(--ox); text-decoration: underline; text-underline-offset: 3px; }
+.rule-note { font-size: 14px; color: var(--muted); font-style: italic; line-height: 1.45; }
+
+/* ---------------- Settings ---------------- */
+.settings { max-width: 860px; margin: 0 auto; padding: 30px 34px; overflow: auto; height: 100%; }
+.settings dl { display: grid; grid-template-columns: 220px 1fr; gap: 0; margin: 0 0 26px; background: var(--sheet); box-shadow: var(--shadow); }
+.settings dt, .settings dd { padding: 12px 18px; border-bottom: 1px solid var(--rule-soft); margin: 0; }
+.settings dt { font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; color: var(--muted); }
+.settings h3 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0 0 10px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------- Phone ---------------- */
+@media (max-width: 820px) {
+  :root { --mast: 104px; }
+  .mast { grid-template-columns: 1fr auto; grid-template-rows: auto auto; height: auto; min-height: var(--mast); padding: 12px 16px 0; row-gap: 6px; }
+  .brand h1 { font-size: 32px; }
+  .brand .tag { display: none; }
+  .mailbox { font-size: 12.5px; }
+  nav.tabs { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 0; margin: 0 -6px; }
+  nav.tabs a { font-size: 17px; padding: 10px 10px 10px; }
+  main { height: auto; min-height: calc(100vh - var(--mast)); }
+  .inbox { display: block; }
+  .list { border-right: 0; }
+  .list-head { padding: 18px 18px 12px; }
+  .waiting .lbl { font-size: 24px; }
+  .thread { padding: 14px 18px; }
+  .thread[aria-current="true"] { background: none; box-shadow: none; }
+  .read, .desk { display: none; }
+  body.thread-open .list, body.thread-open .mast { display: none; }
+  body.thread-open main { min-height: 100vh; }
+  body.thread-open .inbox { display: flex; flex-direction: column; padding-bottom: 110px; }
+  body.thread-open .read { display: contents; }
+  .read-top { order: 1; padding: 0 18px 4px; }
+  .read-mails { order: 3; padding: 18px 18px 12px; }
+  .read-top .meta { font-size: 14.5px; }
+  .back { margin-bottom: 10px !important; padding: 6px 18px !important; }
+  .read-mails::before { content: "The thread"; display: block; font-family: var(--sc); text-transform: lowercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+  body.thread-open .desk { display: flex; order: 2; border-left: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: rgba(214,198,160,.35); }
+  .cp { margin-bottom: 18px; }
+  .back {
+    display: flex; position: sticky; top: 0; z-index: 3; margin: 0 -18px 14px; padding: 12px 18px; background: rgba(243,236,219,.96);
+    border-bottom: 3px double var(--green); align-items: center; gap: 10px; backdrop-filter: blur(4px);
+  }
+  .back button { background: none; border: 0; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 700; color: var(--green); font-size: 17px; padding: 6px 4px; min-height: 44px; }
+  .back span { margin-left: auto; }
+  .subj { font-size: 26px; margin-bottom: 4px; }
+  .subj .ro { font-size: 18px; }
+  .subjline { display: none; }
+  .docket { grid-template-columns: 1fr 1fr !important; margin: 14px 0 14px; box-shadow: none; }
+  .docket::before { display: none; }
+  .field { padding: 6px 10px 5px; border-top: 0 !important; border-right: 1px solid var(--rule-soft) !important; border-bottom: 1px solid var(--rule-soft) !important; }
+  .field dt { font-size: 11.5px; }
+  .field dd { font-size: 14px; line-height: 1.3; margin-top: 0; }
+  .field.f-role { display: none; }
+  .read-top .docket { display: none; }
+  .read-top.fields-open .docket { display: grid; }
+  .fields-toggle {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 12px; min-height: 44px;
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px; padding: 8px 12px; text-align: left;
+    font-family: var(--sans); font-size: 14.5px; color: var(--ink);
+  }
+  .ft-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ft-text b { font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; color: var(--muted); font-size: 13px; margin-right: 4px; }
+  .ft-more { flex: none; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 700; color: var(--green); font-size: 14px; }
+  .ft-more::after { content: " \25BE"; }
+  .fields-open .ft-more::after { content: " \25B4"; }
+  .field:nth-child(2n+1) { border-right: 0 !important; }
+  .field.comp { grid-column: 1 / -1; border-bottom: 0 !important; border-right: 0 !important; }
+  .cp { grid-template-columns: auto 1fr; }
+  .cp .figs { grid-column: 1 / -1; justify-content: space-between; text-align: left; }
+  .mail { padding: 14px 14px; }
+  .mail-b { font-size: 16px; }
+  .desk-h { padding: 12px 18px 6px; }
+  .desk-scroll { padding: 4px 14px 12px; overflow: visible; }
+  .letter { padding: 12px 16px 18px; }
+  .letter .hdr { font-size: 12.5px; padding-bottom: 6px; margin-bottom: 10px; }
+  .letter .body { font-size: 17px; }
+  .actions, .done-note {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 24px -14px rgba(60,40,10,.5); background: #efe6d1; border-top: 3px double var(--green);
+  }
+  .actions { grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; padding-top: 10px; }
+  .actions .btn { min-height: 56px; padding: 8px 6px; font-size: 16px; }
+  .actions .btn.send { font-size: 18px; gap: 8px; }
+  .act-note { display: none; }
+  kbd { display: none; }
+  .actions .held.on { order: -1; font-size: 14.5px; background: var(--ox); color: #fff3ee; padding: 8px 12px; border-radius: 3px; }
+  .actions .held.on::before { content: "\2715  "; font-weight: 700; }
+  .done-note { padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .toast { bottom: 108px; width: calc(100% - 28px); justify-content: space-between; }
+  .roles, .market { display: block; height: auto; }
+  .rail {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 82vh; overflow: auto;
+    background: var(--paper); border-top: 3px double var(--green); border-right: 0; padding: 0 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 40px -16px rgba(40,25,5,.45); border-radius: 12px 12px 0 0;
+    transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); visibility: hidden;
+  }
+  .rail.is-open { transform: none; visibility: visible; }
+  .sheet-h { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--paper); padding: 14px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--rule); z-index: 1; }
+  .sheet-h h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; }
+  .sheet-h .btn { min-height: 44px; padding: 6px 16px; font-size: 15px; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 29; background: rgba(36,33,28,.35); }
+  .scrim[hidden] { display: none; }
+  .sheet-btn {
+    display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; margin-top: 4px;
+    background: var(--sheet); border: 1.5px solid var(--green); border-radius: 3px; padding: 8px 14px;
+    font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-weight: 700; color: var(--green); font-size: 15px;
+  }
+  .sheet-btn .warn { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; color: var(--ox); background: var(--ox-wash); border: 1px dashed var(--ox); padding: 1px 8px; border-radius: 10px; }
+  .roles-main .page-h p { display: none; }
+  .roles-main .page-h { gap: 6px; margin-bottom: 6px; }
+  .roles-main .page-h > div:first-child { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+  .roles-main, .m-main { padding: 14px 16px; overflow-x: visible; }
+  .roles-main .page-h { flex-direction: column; align-items: stretch; }
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody { display: block; }
+  .rtable tr {
+    display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "role role role" "loc rem lvl" "pay pay src" "age age link";
+    gap: 3px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule-soft); align-items: baseline;
+  }
+  .rtable tr:hover td { background: none; }
+  .rtable td { border: 0; padding: 0; font-size: 14.5px; }
+  .rtable td.rank, .rtable td.c-fit { display: none; }
+  .rtable td.c-role { grid-area: role; }
+  .rtable td.c-loc { grid-area: loc; } .rtable td.c-rem { grid-area: rem; } .rtable td.c-lvl { grid-area: lvl; }
+  .rtable td.pay { grid-area: pay; }
+  .rtable td.src { grid-area: src; text-align: right; color: var(--muted); }
+  .fit-pill { display: inline-block; font-family: var(--sans); font-weight: 700; font-size: 14px; color: #f6f0e0; background: var(--green); border-radius: 3px; padding: 1px 7px; margin-right: 8px; vertical-align: 2px; font-variant-numeric: tabular-nums; }
+  .rtable td.c-age { grid-area: age; color: var(--muted); }
+  .rtable td.c-age::after { content: " old"; }
+  .rtable td.c-link { grid-area: link; text-align: right; }
+  .rtable td.c-link .open { display: inline-block; padding: 8px 0 2px; }
+  .rtable td.empty { grid-column: 1 / -1; }
+  .m-side { border-left: 0; padding: 18px 16px 30px; }
+  .mtable, .mtable tbody { display: block; }
+  .mtable thead { display: none; }
+  .m-tools { gap: 10px 14px; }
+  .mtable tr.bk {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "name name tot" "bar bar bar" "base bonus eq" "cp us us";
+    gap: 6px 10px; background: var(--sheet); box-shadow: var(--shadow), 0 0 0 1px rgba(160,135,90,.25); padding: 12px 14px; margin-bottom: 10px;
+  }
+  .mtable td { border: 0; padding: 0; white-space: normal; text-align: left !important; }
+  .mtable .c-name { grid-area: name; }
+  .mtable .c-tot { grid-area: tot; text-align: right !important; }
+  .mtable .c-tot b { font-size: 24px; }
+  .mtable .c-bar { grid-area: bar; }
+  .mtable .c-bar .bar { margin-left: 0; min-width: 0; }
+  .mtable .c-base { grid-area: base; } .mtable .c-bonus { grid-area: bonus; } .mtable .c-eq { grid-area: eq; }
+  .mtable .c-cp { grid-area: cp; } .mtable .c-us { grid-area: us; }
+  .mtable .c-why { grid-area: why; }
+  .mtable td[data-l]::before { content: attr(data-l); display: block; font-family: var(--sc); text-transform: lowercase; letter-spacing: .07em; font-size: 12px; color: var(--muted); }
+  .mtable .c-tot::before { color: var(--ink) !important; font-weight: 700; }
+  .mtable .c-cp, .mtable .c-us { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--rule-soft); padding-top: 6px; }
+  .mtable .c-cp::before, .mtable .c-us::before { display: inline !important; margin-right: 6px; }
+  .mtable tr.hidden { grid-template-areas: "name name name" "why why why" "cp us us"; }
+  .mtable .c-bar .bar { height: 40px !important; margin: 0 2px 8px; }
+  .mtable .c-bar .gl { display: none; }
+  .bar .ticks { display: block; position: absolute; left: 0; right: 0; top: 24px; height: 16px; font-size: 12.5px; color: var(--muted); font-family: var(--sans); }
+  .bar .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .bar .ticks span:first-child { transform: none; }
+  .bar .ticks span:last-child { transform: translateX(-100%); }
+  .bar .ticks span::before { content: ""; position: absolute; top: -6px; left: 50%; height: 5px; border-left: 1px solid var(--muted); }
+  .bar .ticks span:first-child::before { left: 0; }
+  .bar .ticks span:last-child::before { left: auto; right: 0; }
+  .m-main .page-h p { display: none; }
+  .mtable tr.bk { gap: 4px 10px; padding: 10px 14px; }
+  .mtable .c-tot span { display: inline; margin-left: 0; }
+  .settings dl { grid-template-columns: 1fr; }
+  .page-h { flex-direction: column; align-items: flex-start; }
+  .page-h .right { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a href="#inbox" class="skip" id="skipDraft">Skip to the Draft</a>
+<div class="toast" id="toast" role="status" hidden></div>
+<header class="mast">
+  <div class="brand">
+    <h1>Jobs</h1>
+    <span class="tag">the correspondence desk</span>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#inbox" data-tab="inbox">Inbox <span class="count" id="navCount" aria-label="Drafts waiting">4</span></a>
+    <a href="#roles" data-tab="roles">Roles</a>
+    <a href="#market" data-tab="market">Market</a>
+    <a href="#settings" data-tab="settings">Settings</a>
+  </nav>
+  <div class="mailbox">
+    <div><span class="dot"></span><b>Connected Mailbox</b> · Gmail</div>
+    <div>read 4 min ago · Digest at 08:00</div>
+  </div>
+</header>
+
+<main>
+  <!-- INBOX -->
+  <section class="view" id="view-inbox" aria-label="Inbox">
+    <div class="inbox">
+      <div class="list">
+        <div class="list-head">
+          <p class="waiting"><span class="big num" id="waitN">4</span><span class="lbl"><span id="waitWord">Drafts waiting</span><em>for your Approval</em></span></p>
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-f="all" aria-pressed="true">All threads</button>
+            <button type="button" data-f="wait" aria-pressed="false">Waiting only</button>
+          </div>
+        </div>
+        <ul class="threads" id="threads" aria-label="Recruiter Threads"></ul>
+      </div>
+      <article class="read" id="read" aria-live="polite"></article>
+      <aside class="desk" id="desk" aria-label="Draft" tabindex="-1"></aside>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="view" id="view-roles" aria-label="Roles">
+    <div class="roles">
+      <div class="scrim" id="scrim" hidden></div>
+      <aside class="rail" id="rail" aria-label="Filters and Job Sources">
+        <div class="sheet-h"><h2>Filters and Job Sources</h2><button type="button" class="btn quiet" id="sheetDone">Done</button></div>
+        <div class="grp"><h3>Location</h3><div class="chips" data-filter="loc"></div></div>
+        <div class="grp"><h3>Level</h3><div class="chips" data-filter="level"></div></div>
+        <div class="grp"><h3>Remote</h3><div class="chips" data-filter="remote"></div></div>
+        <div class="grp"><label class="check"><input type="checkbox" id="hasPay"> Has pay</label></div>
+        <div class="grp" style="margin-top:26px">
+          <h3>Job Sources</h3>
+          <ul class="sources">
+            <li><span>Greenhouse</span><span>312 Roles</span></li>
+            <li><span>Lever</span><span>141 Roles</span></li>
+            <li><span>Ashby</span><span>208 Roles</span></li>
+            <li><span>HN Who's Hiring</span><span>96 Roles</span></li>
+            <li><span>LinkedIn</span><span>451 Roles</span></li>
+            <li class="blocked"><span>levels.fyi: blocked since 15 Nov</span><small>No new Comp Points from it until access returns.</small></li>
+          </ul>
+        </div>
+      </aside>
+      <div class="roles-main">
+        <div class="page-h">
+          <div><h2>Roles</h2><p>Openings from every Job Source, ranked by fit to your Profile (out of 100): Staff or Senior, London, Go, distributed systems.</p></div>
+          <div class="right"><span id="roleCount" class="num">12</span> of 12 shown<br>refreshed 06:10 today</div>
+          <button type="button" class="sheet-btn" id="filtBtn" aria-controls="rail" aria-expanded="false">Filters and Job Sources<span class="warn">levels.fyi blocked</span></button>
+        </div>
+        <table class="rtable">
+          <thead><tr><th>№</th><th>Fit</th><th>Role</th><th>Location</th><th>Remote</th><th>Level</th><th>Pay</th><th>Job Source</th><th>Age</th><th><span class="sr">Link</span></th></tr></thead>
+          <tbody id="roleRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section class="view" id="view-market" aria-label="Market">
+    <div class="market">
+      <div class="m-main">
+        <div class="page-h">
+          <div><h2>Market</h2><p>Yearly pay in GBP by company, level and location, pooled from every User's Comp Points.</p></div>
+          <div class="right"><span class="num">86</span> Comp Points · <span class="num">34</span> Users<br>medians, with low to high range</div>
+        </div>
+        <div class="m-tools">
+          <div class="chips" id="lvlChips"></div>
+          <label class="check"><input type="checkbox" id="showHidden" checked> Show hidden buckets</label>
+          <label class="check"><input type="checkbox" id="showFloor"> Show my Floor <span class="muted-note">(private)</span></label>
+          <span class="floor-val" id="floorVal" hidden><i class="lg-floor"></i>Your Floor <b class="num">£190k</b>, private to you</span>
+        </div>
+        <div class="legend" style="margin:4px 0 10px">
+          <span><i class="lg-rng"></i>total range</span><span><i class="lg-med"></i>median</span>
+          <span id="lgFloor"><i class="lg-floor"></i>your Floor, private to you</span>
+        </div>
+        <table class="mtable">
+          <thead>
+            <tr>
+              <th>Market Bucket</th><th class="r">Base</th><th class="r">Bonus</th><th class="r">Equity / yr</th><th class="r">Total</th>
+              <th style="width:30%"><div class="axis" id="axis"></div></th>
+              <th class="r">Comp Points</th><th class="r">Users</th>
+            </tr>
+          </thead>
+          <tbody id="mRows"></tbody>
+        </table>
+
+      </div>
+      <aside class="m-side">
+        <div class="side-card">
+          <h3>Compare a band</h3>
+          <p>Compare a recruiter's band with its Market Bucket.</p>
+          <label for="cmpSel">Recruiter Thread</label>
+          <select id="cmpSel"></select>
+          <div id="cmpOut"></div>
+        </div>
+        <p class="rule-note">A Market Bucket shows once it holds 3 or more Comp Points, and its Comp Points from recruiter mail come from 2 or more Users. Equity is valued per year at grant price.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings" aria-label="Settings">
+    <div class="settings">
+      <h3>Profile</h3>
+      <dl>
+        <dt>Level</dt><dd>Senior, aiming for Staff</dd>
+        <dt>Target locations</dt><dd>London, Remote UK</dd>
+        <dt>Stack</dt><dd>Go, Kafka, Postgres, Kubernetes</dd>
+        <dt>Floor</dt><dd><span class="num">£190k</span> total a year · <span style="color:var(--ox)">private to you</span></dd>
+      </dl>
+      <h3>Connected Mailbox</h3>
+      <dl>
+        <dt>Mailbox</dt><dd>Gmail, linked 2 Nov</dd>
+        <dt>History Scan</dt><dd>Done, back to 1 Jan 2025 · 41 Comp Points recorded</dd>
+        <dt>Digest</dt><dd>Daily at 08:00, skipped on empty days</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="seal" viewBox="0 0 40 40">
+      <path d="M20 2c3 0 4 2 6.5 2.6S31 4 33 6.2s1.4 4.6 2.4 6.8S38 16.6 38 20s-2.2 4.6-2.6 7-0.2 4.6-2.4 6.8-4 1.2-6.5 2S23 38 20 38s-4-1.6-6.5-2.2-4.5.4-6.5-1.8-1.6-4.6-2.4-6.8S2 23.4 2 20s2.4-4.6 2.8-7S4.6 8.4 6.8 6.2 11 5 13.5 4.4 17 2 20 2z" fill="#f6e4d9"/>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="#7a1f2a" stroke-width="1.2"/>
+      <text x="20" y="26" text-anchor="middle" font-family="Libre Caslon Display, Georgia, serif" font-size="18" fill="#7a1f2a">J</text>
+    </symbol>
+    <symbol id="sealg" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#1d4636" stroke-width="2"/>
+      <circle cx="20" cy="20" r="14" fill="none" stroke="#1d4636" stroke-width="1"/>
+      <path d="M13 20.5l4.5 4.5L27.5 15" fill="none" stroke="#1d4636" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+const ME = "Viktor";
+const threads = [
+  {
+    id: "monzo", co: "Monzo", role: "Staff Backend Engineer", who: "Hannah Pryce", org: "Kestrel & Hart", kind: "agency", age: "2h", state: "draft",
+    subject: "Staff Backend Engineer @ Monzo | exclusive, moving fast",
+    fields: { Role: "Staff Backend Engineer, Payments Platform", Level: "Staff", Location: "London", Remote: "Hybrid, 2 days in office", Stack: "Go, Cassandra, Kafka, Kubernetes", Comp: null },
+    mails: [{ from: "Hannah Pryce", addr: "hannah.pryce@kestrelhart.co.uk", when: "Today 09:12", body:
+`Hi Viktor,
+
+Hope you're well! I came across your profile and I'm genuinely impressed by your distributed systems background. I'm working exclusively with Monzo on a Staff Backend Engineer hire in their Payments Platform team. It's a really exciting time to join, they're scaling fast and this role has huge visibility with the CTO.
+
+Stack is Go, Cassandra and Kafka on Kubernetes. Hybrid, 2 days a week in the London office. The package is very competitive and there's flexibility for the right person.
+
+Do you have 15 minutes tomorrow or Thursday for a quick call? This one is moving quickly so I'd suggest we speak sooner rather than later.
+
+Best,
+Hannah Pryce
+Senior Consultant, Kestrel & Hart` }],
+    draft: { kind: "Probe Reply", to: "hannah.pryce@kestrelhart.co.uk", body:
+`Hi Hannah,
+
+Thanks for getting in touch. Before a call, could you send over:
+
+1. The base pay band, bonus and equity
+2. The level, and how Monzo maps it internally
+3. Office location and how many days in
+4. Which team it is and who it reports to
+
+I'll take it from there once I have those.
+
+Viktor` },
+    why: "Probe Reply: no pay was stated, so it asks for the band, level, location, remote policy and team."
+  },
+  {
+    id: "hrt", compShort: "£170k–£185k base + 25% bonus", co: "Hudson River Trading", role: "Senior Software Engineer, Core Infrastructure", who: "Priya Lal", org: "Northbank Search", kind: "agency", age: "5h", state: "follow",
+    subject: "Re: Senior SWE, Core Infra | top proprietary trading firm",
+    fields: { Role: "Senior Software Engineer, Core Infrastructure", Level: "Senior (no formal ladder)", Location: "London, City office", Remote: "Hybrid, 3 days in office", Stack: "C++, Python, Linux, low-latency networking", Comp: "£170k–£185k base · 25% target bonus · no equity" },
+    cp: { base: "£178k", bonus: "£44k", equity: "£0", total: "£222k", bucket: "Hudson River Trading · Senior · London" },
+    mails: [
+      { from: "Priya Lal", addr: "priya@northbanksearch.com", when: "1 Dec 16:40", body:
+`Hi Viktor,
+
+I'm partnered with one of the top proprietary trading firms in the world on a Senior Software Engineer role in their London Core Infrastructure team. Brilliant engineering culture, very flat, and comp is genuinely market-leading.
+
+They work in C++ and Python on Linux, lots of low-latency networking. I think your background is a superb match. Are you open to a confidential chat this week?
+
+Kind regards,
+Priya` },
+      { mine: true, from: ME, when: "Sent 1 Dec 18:02 · Probe Reply", body:
+`Hi Priya,
+
+Thanks. Could you share the base band, bonus and equity, the level, the office location and days in, and which team this sits in?
+
+Viktor` },
+      { from: "Priya Lal", addr: "priya@northbanksearch.com", when: "Today 07:55", body:
+`Hi Viktor,
+
+Thanks for the quick reply! It's Hudson River Trading. Base is £170k to £185k depending on interview, with a discretionary target bonus of around 25%. No equity as it's a private partnership.
+
+They don't use formal levels, it maps to senior. Hybrid, 3 days a week in their City office. Team is Core Infrastructure, reporting to the London infra lead.
+
+Are you free to speak with the hiring manager this week? They're keen to move.
+
+Priya` }
+    ],
+    draft: { kind: "Follow-up Reply", to: "priya@northbanksearch.com", body:
+`Hi Priya,
+
+Thanks, that's clear and enough for a first conversation.
+
+I'm free Tuesday or Wednesday next week after 2pm. Could you send a 30 minute slot with the hiring manager, and an outline of the interview stages?
+
+Viktor` },
+    why: "Follow-up Reply: written from the band the recruiter sent.",
+    priv: true
+  },
+  {
+    id: "iso", co: "Isomorphic Labs", role: "Senior ML Infrastructure Engineer", who: "Tom Achebe", org: "Isomorphic Labs", kind: "in-house", age: "9h", state: "draft",
+    subject: "ML infrastructure at Isomorphic Labs",
+    fields: { Role: "Senior ML Infrastructure Engineer", Level: "Senior", Location: "London, King's Cross", Remote: "On-site, 4 days", Stack: "Python, JAX, Kubernetes, GCP", Comp: null },
+    mails: [{ from: "Tom Achebe", addr: "tachebe@isomorphiclabs.com", when: "Today 02:31", body:
+`Hi Viktor,
+
+I lead technical recruiting at Isomorphic Labs. We're growing the team that runs training and inference infrastructure for our drug discovery models, and your work on large Kubernetes platforms stood out.
+
+We're mostly Python and JAX on GCP, and the team works from King's Cross four days a week. Compensation is competitive and includes equity.
+
+Would you be open to an intro call with the hiring manager?
+
+Thanks,
+Tom` }],
+    draft: { kind: "Probe Reply", to: "tachebe@isomorphiclabs.com", body:
+`Hi Tom,
+
+Thanks for the note. Before an intro call, could you send:
+
+1. The base band, bonus and equity range
+2. The level this is hired at
+3. Whether four days on-site is fixed
+4. The team size and who it reports to
+
+Viktor` },
+    why: "Probe Reply: equity was mentioned without numbers, so it asks for the band."
+  },
+  {
+    id: "rev", compShort: "£105k–£120k base", co: "Revolut", role: "Senior Software Engineer, Payments", who: "Oscar Fenn", org: "Revolut", kind: "in-house", age: "1d", state: "draft",
+    subject: "Senior Engineer, Payments | Revolut London",
+    fields: { Role: "Senior Software Engineer, Payments", Level: "Senior", Location: "London, Canary Wharf", Remote: "Hybrid", Stack: "Java, Kotlin, Postgres", Comp: "£105k–£120k base · bonus and RSUs, no figures" },
+    mails: [{ from: "Oscar Fenn", addr: "oscar.fenn@revolut.com", when: "Yesterday 11:20", body:
+`Hey Viktor,
+
+Revolut is hiring Senior Engineers into Payments in London and I think you'd be a great fit. We move fast, ownership is huge, and you'd be shipping to 50M+ customers.
+
+Base is £105k to £120k plus bonus and RSUs. Java and Kotlin, Postgres, hybrid from Canary Wharf.
+
+Can I book you in for a 20 minute screen? I have slots tomorrow.
+
+Oscar` }],
+    draft: { kind: "Probe Reply", to: "oscar.fenn@revolut.com", body:
+`Hi Oscar,
+
+Thanks. Could you add the bonus target and the yearly RSU value to the base you mentioned, the level on Revolut's ladder, the office days expected, and which payments team this is?
+
+Viktor` },
+    why: "Probe Reply: base was stated, bonus and equity were not."
+  },
+  {
+    id: "stripe", co: "Stripe", role: "Staff Software Engineer, Ledger", who: "Ellie Marsh", org: "Stripe", kind: "in-house", age: "4d", state: "replied",
+    subject: "Staff Engineer, Ledger (London)",
+    fields: { Role: "Staff Software Engineer, Ledger", Level: "Staff", Location: "London", Remote: "Hybrid", Stack: "Ruby, Java, Scala", Comp: null },
+    mails: [{ from: "Ellie Marsh", addr: "emarsh@stripe.com", when: "22 Dec 10:04", body:
+`Hi Viktor,
+
+I'm on the Stripe recruiting team in London. Our Ledger team is hiring a Staff Engineer and your experience with high-volume financial systems looks very relevant. Would you be up for a chat in the new year?
+
+Ellie` }],
+    sent: { kind: "Probe Reply", to: "emarsh@stripe.com", when: "22 Dec", body:
+`Hi Ellie,
+
+Thanks. Could you share the base band, bonus and equity, the level, office days and which team this reports into?
+
+Viktor` }
+  },
+  {
+    id: "cleo", co: "Cleo", role: "Senior Backend Engineer", who: "Jack Moreno", org: "Fenwick Lane Recruitment", kind: "agency", age: "6d", state: "ignored",
+    subject: "URGENT: Senior Backend role, AI fintech, £££",
+    fields: { Role: "Senior Backend Engineer", Level: "Senior", Location: "London", Remote: "Remote UK", Stack: "Python, Django", Comp: null },
+    mails: [{ from: "Jack Moreno", addr: "jack@fenwicklane.io", when: "20 Dec 08:15", body:
+`Viktor!!
+
+Huge opportunity with a fast-growing AI fintech, they're smashing it. Python/Django, fully remote. Salary is great. Let me know ASAP, interviews are this week!!
+
+Jack` }]
+  },
+  {
+    id: "meta", compShort: "£190k base + 15% + RSUs", co: "Meta", role: "Production Engineer, E6", who: "Rosa Lindqvist", org: "Ardent Talent", kind: "agency", age: "1w", state: "replied",
+    subject: "Production Engineering E6 at Meta London",
+    fields: { Role: "Production Engineer", Level: "E6 (Staff)", Location: "London", Remote: "Hybrid, 3 days", Stack: "Python, C++, Linux", Comp: "£190k base · 15% bonus · £120k/yr RSU" },
+    mails: [{ from: "Rosa Lindqvist", addr: "rosa@ardenttalent.com", when: "18 Dec 14:30", body:
+`Hi Viktor,
+
+Following up on my message last week. Meta has opened E6 Production Engineering headcount in London. Base is around £190k with a 15% bonus and roughly £120k a year in RSUs.
+
+Shall I put you forward?
+
+Rosa` }],
+    sent: { kind: "Follow-up Reply", to: "rosa@ardenttalent.com", when: "19 Dec", body:
+`Hi Rosa,
+
+Thanks for the numbers. Happy to talk. Could you set up 30 minutes with the hiring manager in the week of 5 January?
+
+Viktor` }
+  }
+];
+
+const stateLabel = { draft: "Draft waiting", follow: "Follow-up waiting", replied: "Replied", ignored: "Ignored" };
+let selected = "monzo";
+let filter = "all";
+let editing = false;
+const isPhone = () => matchMedia("(max-width: 820px)").matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function waitingCount() { return threads.filter(t => t.state === "draft" || t.state === "follow").length; }
+
+function renderCounts() {
+  const n = waitingCount();
+  document.getElementById("waitN").textContent = n;
+  document.getElementById("waitN").classList.toggle("zero", n === 0);
+  document.getElementById("waitWord").textContent = n === 1 ? "Draft waiting" : "Drafts waiting";
+  const c = document.getElementById("navCount");
+  c.textContent = n; c.style.display = n ? "" : "none";
+  c.setAttribute("aria-label", n + " Drafts waiting");
+}
+
+let listDrawn = false;
+function renderList() {
+  const ul = document.getElementById("threads");
+  if (listDrawn) ul.classList.add("settled");
+  listDrawn = true;
+  const rows = threads.filter(t => filter === "all" || t.state === "draft" || t.state === "follow");
+  ul.innerHTML = rows.map((t, i) => `
+    <li><button type="button" class="thread ${t.state === "ignored" ? "is-ignored" : ""}" data-id="${t.id}" aria-current="${t.id === selected}" style="animation-delay:${i * 45}ms">
+      <div class="t-top"><span class="t-co">${esc(t.co)}</span><span class="state ${t.state}">${stateLabel[t.state]}</span></div>
+      <div class="t-role">${esc(t.role)}</div>
+      <div class="t-from"><span>${esc(t.who)} · ${t.kind === "agency" ? "via " + esc(t.org) : "in-house"}</span><span class="t-age">${t.age}</span></div>
+    </button></li>`).join("");
+}
+
+function fieldsHTML(t) {
+  const order = ["Role", "Level", "Location", "Remote", "Stack", "Comp"];
+  return `<dl class="docket" id="docket">${order.map(k => {
+    const v = t.fields[k];
+    if (k === "Comp") return `<div class="field comp"><dt>Comp</dt><dd class="${v ? "has" : "none"}">${v ? esc(v) : "not stated"}</dd></div>`;
+    return `<div class="field f-${k.toLowerCase()}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+  }).join("")}</dl>`;
+}
+
+function renderRead() {
+  const t = threads.find(x => x.id === selected);
+  const r = document.getElementById("read");
+  const n = waitingCount();
+  r.innerHTML = `
+    <div class="read-top"><div class="back"><button type="button" id="backBtn">‹ Inbox</button><span class="state ${t.state}">${stateLabel[t.state]}</span></div>
+    <h2 class="subj"><span class="co">${esc(t.co)}</span><span class="ro">${esc(t.role)}</span></h2>
+    <div class="meta"><span><b>${esc(t.who)}</b> · ${t.kind === "agency" ? "via " + esc(t.org) + ", agency" : esc(t.org) + ", in-house"}</span><span>${t.mails.length} ${t.mails.length === 1 ? "mail" : "mails"} · ${t.age} ago</span><span class="subjline">“${esc(t.subject)}”</span></div>
+    <button type="button" class="fields-toggle" aria-expanded="false" aria-controls="docket"><span class="ft-text"><b>Comp</b> ${esc(t.compShort || "not stated")} · ${esc(t.fields.Level)} · ${esc(t.fields.Remote)}</span><span class="ft-more">More</span></button>
+    ${fieldsHTML(t)}</div>
+    <div class="read-mails">${t.cp ? `<div class="cp"><svg class="seal" aria-hidden="true"><use href="#sealg"/></svg>
+      <div><h4>Comp Point recorded</h4><p>Pooled into <b>${esc(t.cp.bucket)}</b></p></div>
+      <div class="figs"><div><span>base</span><b>${t.cp.base}</b></div><div><span>bonus</span><b>${t.cp.bonus}</b></div><div><span>equity</span><b>${t.cp.equity}</b></div><div><span>total</span><b>${t.cp.total}</b></div></div>${t.priv ? `<p class="cp-floor"><i class="lg-floor"></i>Floor · private${mf.floor ? `<span><b class="num">£190k</b>. This band clears it.</span><button type="button" class="linkbtn" data-floor="0">Hide</button>` : `<button type="button" class="linkbtn" data-floor="1">Show my Floor</button>`}</p>` : ""}</div>` : ""}
+    ${t.mails.slice().reverse().map(m => `
+      <div class="mail ${m.mine ? "mine" : ""}">
+        <div class="mail-h"><span>${m.mine ? `<span class="sent-mark">You</span>` : `<b>${esc(m.from)}</b> &lt;${esc(m.addr)}&gt;`}</span><span class="num">${esc(m.when)}</span></div>
+        <div class="mail-b">${esc(m.body)}</div>
+      </div>`).join("")}</div>
+  `;
+  document.getElementById("backBtn").addEventListener("click", closeThread);
+  r.querySelector(".fields-toggle").addEventListener("click", e => {
+    const top = r.querySelector(".read-top"); const open = !top.classList.contains("fields-open");
+    top.classList.toggle("fields-open", open); e.currentTarget.setAttribute("aria-expanded", open);
+    e.currentTarget.querySelector(".ft-more").textContent = open ? "Less" : "More";
+  });
+}
+
+const checkDefs = [
+  { k: "nums", ok: "no numbers about you", bad: "number about you" },
+  { k: "floor", ok: "Floor not stated", bad: "Floor stated" },
+  { k: "yn", ok: "neither yes nor no", bad: "says yes or no", follow: "asks for a call, commits to nothing" }
+];
+function audit(text, kind) {
+  const out = {}; let m;
+  if ((m = text.match(/£\s?\d[\d,.]*\s?k?/i))) out.nums = "“" + m[0].trim() + "”";
+  else if ((m = text.match(/\b\d+(?:[.,]\d+)?\s?k\b/i))) out.nums = "“" + m[0] + "”";
+  else if (/\bsalary\b/i.test(text)) out.nums = "“salary”";
+  if (/\b190\s?k\b|£\s?190\b|\b190,?000\b/i.test(text)) out.floor = "190k";
+  if ((m = text.match(/\b(?:i'?m|i am)\s+(?:very\s+|really\s+)?(?:not\s+)?(?:interested|keen)\b|\bno thanks\b|\bnot for me\b/i))) out.yn = "“" + m[0] + "”";
+  return out;
+}
+function runChecks() {
+  const t = threads.find(x => x.id === selected);
+  const body = document.getElementById("draftBody"); if (!body) return;
+  const res = audit(body.innerText, t.draft.kind);
+  checkDefs.forEach(c => {
+    const li = document.querySelector(`.checks li[data-k="${c.k}"]`);
+    const bad = res[c.k];
+    li.classList.toggle("bad", !!bad);
+    li.textContent = bad ? `${c.bad}: ${bad}` : (c.k === "yn" && t.draft.kind !== "Probe Reply" ? c.follow : c.ok);
+  });
+  const held = Object.keys(res).length > 0;
+  const send = document.getElementById("sendBtn");
+  send.disabled = held;
+  send.setAttribute("aria-describedby", held ? "heldNote" : "");
+  const hn = document.getElementById("heldNote");
+  hn.classList.toggle("on", held);
+  if (held) { const c = checkDefs.find(c => res[c.k]); hn.textContent = `Send is held. ${c.bad[0].toUpperCase() + c.bad.slice(1)}: ${res[c.k]}. Remove it to send.`; }
+}
+function nextWaiting() {
+  const i = threads.findIndex(x => x.id === selected);
+  for (let j = 1; j <= threads.length; j++) {
+    const t = threads[(i + j) % threads.length];
+    if (t.state === "draft" || t.state === "follow") return t;
+  }
+  return null;
+}
+function nextHTML() {
+  const n = nextWaiting();
+  return n ? `<button type="button" class="btn next-btn" id="nextBtn">Next Draft → ${esc(n.co)}<kbd>N</kbd></button>` : `<span>No Drafts waiting.</span>`;
+}
+function wireNext() { const b = document.getElementById("nextBtn"); if (b) b.addEventListener("click", () => openThread(nextWaiting().id)); }
+
+function renderDesk(pressed) {
+  const t = threads.find(x => x.id === selected);
+  const d = document.getElementById("desk");
+  editing = false;
+  if (t.draft && (t.state === "draft" || t.state === "follow")) {
+    d.innerHTML = `
+      <div class="desk-h"><h3>${t.draft.kind} · Draft</h3><span id="deskState">awaiting your Approval</span></div>
+      <div class="desk-scroll">
+        <div class="letter" id="letter">
+          <div class="hdr"><div>To: <b>${esc(t.draft.to)}</b></div><div>Re: <b>${esc(t.subject.replace(/^Re: /, ""))}</b></div></div>
+          <div class="body" id="draftBody" aria-label="Draft text">${esc(t.draft.body)}</div>
+        </div>
+        <ul class="checks" aria-label="Draft checks" aria-live="polite">${checkDefs.map(c => `<li data-k="${c.k}"></li>`).join("")}</ul>
+        <div class="actions">
+          <button type="button" class="btn send" id="sendBtn"><svg aria-hidden="true"><use href="#seal"/></svg>Send<kbd>S</kbd></button>
+          <button type="button" class="btn" id="editBtn" aria-pressed="false">Edit<kbd>E</kbd></button>
+          <button type="button" class="btn quiet" id="ignoreBtn">Ignore<kbd>I</kbd></button>
+          <p class="held" id="heldNote">Send is held until the red check is fixed.</p>
+          <p class="act-note">Send approves this Draft and mails it from your Connected Mailbox.</p>
+        </div>
+        <p class="why"><span>${esc(t.why)}${t.priv && mf.floor ? ` <span class="priv">The band clears your Floor of £190k, so it asks for a call.</span>` : ""}</span></p>
+      </div>`;
+    document.getElementById("sendBtn").addEventListener("click", approve);
+    document.getElementById("editBtn").addEventListener("click", toggleEdit);
+    document.getElementById("ignoreBtn").addEventListener("click", ignore);
+    document.getElementById("draftBody").addEventListener("input", runChecks);
+    runChecks();
+    return;
+  }
+  if (t.state === "ignored") {
+    d.innerHTML = `
+      <div class="desk-h"><h3 class="ok" style="color:var(--muted)">Ignored</h3><span>no reply sent</span></div>
+      <div class="desk-scroll"><div class="letter" style="min-height:220px">
+        <div class="hdr">No Draft. You ignored this Recruiter Thread, so nothing was sent and no Comp Point was recorded.</div>
+        <div class="stamp grey ${pressed ? "press" : ""}" style="top:90px;bottom:auto;right:auto;left:60px">Ignored<small>${pressed ? "26 Dec" : "20 Dec"}</small></div>
+      </div>
+      <div class="done-note">${t.draft ? `<button type="button" class="btn" id="restoreBtn">Restore</button>` : `<span>Ignored ${t.age} ago.</span>`}${nextHTML()}</div></div>`;
+    const rb = document.getElementById("restoreBtn");
+    if (rb) rb.addEventListener("click", () => { t.state = t.draft.kind === "Follow-up Reply" ? "follow" : "draft"; refresh(); });
+    wireNext();
+    return;
+  }
+  const s = t.sent;
+  d.innerHTML = `
+    <div class="desk-h"><h3 class="ok">${esc(s.kind)} · Sent</h3><span>approved ${esc(s.when)}</span></div>
+    <div class="desk-scroll"><div class="letter sent ${pressed ? "pressed" : ""}">
+      <div class="hdr"><div>To: <b>${esc(s.to)}</b></div><div>Re: <b>${esc(t.subject.replace(/^Re: /, ""))}</b></div></div>
+      <div class="body">${esc(s.body)}</div>
+      <div class="stamp ${pressed ? "press" : "green"}">Approved<small>sent ${esc(s.when)}</small></div>
+    </div>
+    <p class="why"><span>Waiting for ${esc(t.who.split(" ")[0])} to answer. A Follow-up Reply is drafted when they do.</span></p>
+    <div class="done-note">${nextHTML()}</div></div>`;
+  wireNext();
+}
+
+let toastTimer = null;
+function showToast(msg, onUndo) {
+  const el = document.getElementById("toast");
+  clearInterval(toastTimer);
+  let n = 10;
+  const draw = () => { el.innerHTML = `<span>${msg}&nbsp;<b>${n}</b>&nbsp;s</span><button type="button" id="undoBtn">Undo<kbd>U</kbd></button>`; document.getElementById("undoBtn").addEventListener("click", () => { hideToast(); onUndo(); }); };
+  draw(); el.hidden = false;
+  toastTimer = setInterval(() => { n--; if (n <= 0) hideToast(); else el.querySelector("b").textContent = n; }, 1000);
+}
+function hideToast() { clearInterval(toastTimer); document.getElementById("toast").hidden = true; }
+
+function approve() {
+  const btn = document.getElementById("sendBtn"); if (!btn || btn.disabled) return;
+  const t = threads.find(x => x.id === selected);
+  const prev = { state: t.state, age: t.age, body: t.draft.body };
+  const body = document.getElementById("draftBody").innerText;
+  t.draft.body = body;
+  t.sent = { kind: t.draft.kind, to: t.draft.to, when: "26 Dec", body };
+  t.state = "replied"; t.age = "now";
+  renderList(); renderCounts(); renderRead(); renderDesk(true);
+  showToast(`Approved. Sending to ${esc(t.who.split(" ")[0])} in`, () => {
+    t.state = prev.state; t.age = prev.age; delete t.sent; selected = t.id; refresh();
+  });
+}
+function ignore() {
+  const t = threads.find(x => x.id === selected);
+  const prev = t.state;
+  t.state = "ignored";
+  renderList(); renderCounts(); renderRead(); renderDesk(true);
+  showToast(`Ignored ${esc(t.co)}. Undo within`, () => { t.state = prev; selected = t.id; refresh(); });
+}
+function toggleEdit() {
+  const b = document.getElementById("draftBody");
+  const btn = document.getElementById("editBtn");
+  editing = !editing;
+  b.setAttribute("contenteditable", editing ? "true" : "false");
+  btn.innerHTML = editing ? "Done<kbd>Esc</kbd>" : "Edit<kbd>E</kbd>";
+  btn.classList.toggle("done", editing);
+  btn.setAttribute("aria-pressed", editing);
+  document.getElementById("letter").classList.toggle("editing", editing);
+  document.getElementById("deskState").innerHTML = editing ? '<span class="editing-badge">Editing</span>' : "awaiting your Approval";
+  if (editing) { b.focus(); const r = document.createRange(); r.selectNodeContents(b); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  else runChecks();
+}
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("view-inbox").classList.contains("on")) return;
+  const tgt = e.target;
+  const typing = tgt.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(tgt.tagName);
+  if (typing) { if (e.key === "Escape" && editing) { e.preventDefault(); toggleEdit(); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const map = { s: "sendBtn", e: "editBtn", i: "ignoreBtn", n: "nextBtn", u: "undoBtn" };
+  const id = map[e.key.toLowerCase()]; if (!id) return;
+  const b = document.getElementById(id);
+  if (b && !b.disabled && b.offsetParent !== null) { e.preventDefault(); b.click(); }
+});
+document.getElementById("skipDraft").addEventListener("click", e => {
+  e.preventDefault();
+  if (location.hash !== "#inbox") location.hash = "#inbox";
+  setTimeout(() => {
+    if (isPhone()) openThread(selected);
+    const target = document.getElementById("draftBody") ? document.getElementById("letter") : document.getElementById("desk");
+    target.setAttribute("tabindex", "-1"); target.focus();
+  }, 0);
+});
+function refresh() { renderList(); renderCounts(); renderRead(); renderDesk(); }
+function openThread(id) {
+  selected = id; refresh();
+  if (isPhone()) { document.body.classList.add("thread-open"); window.scrollTo(0, 0); }
+}
+function closeThread() { document.body.classList.remove("thread-open"); window.scrollTo(0, 0); }
+
+document.getElementById("threads").addEventListener("click", e => {
+  const b = e.target.closest(".thread"); if (b) openThread(b.dataset.id);
+});
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderList();
+}));
+
+/* ---------- Roles ---------- */
+const roles = [
+  { co: "Monzo", title: "Staff Backend Engineer, Payments Platform", loc: "London", remote: "Hybrid", level: "Staff", pay: "£130k–£150k", src: "Greenhouse", age: "2d", why: "Go · Kafka · Staff · London" },
+  { co: "Anthropic", title: "Software Engineer, Infrastructure", loc: "London", remote: "Hybrid", level: "Senior", pay: "£175k–£210k", src: "Ashby", age: "2d", why: "Kubernetes · distributed systems" },
+  { co: "Stripe", title: "Staff Software Engineer, Ledger", loc: "London", remote: "Hybrid", level: "Staff", pay: null, src: "Greenhouse", age: "1d", why: "Staff · payments · London" },
+  { co: "GoCardless", title: "Staff Engineer, Payments Core", loc: "London", remote: "Hybrid", level: "Staff", pay: "£140k–£160k", src: "Lever", age: "4d", why: "Go · Postgres · Staff" },
+  { co: "Synthesia", title: "Staff Engineer, Platform", loc: "London", remote: "Hybrid", level: "Staff", pay: "£150k–£175k", src: "Ashby", age: "6d", why: "Kubernetes · Staff" },
+  { co: "Isomorphic Labs", title: "Senior ML Infrastructure Engineer", loc: "London", remote: "On-site", level: "Senior", pay: null, src: "Greenhouse", age: "5d", why: "Kubernetes · GCP" },
+  { co: "Wise", title: "Senior Engineer, Platform Reliability", loc: "London", remote: "Hybrid", level: "Senior", pay: "£95k–£115k", src: "Greenhouse", age: "3d", why: "Go · Kafka" },
+  { co: "PostHog", title: "Senior Product Engineer, Data Pipeline", loc: "Remote UK", remote: "Remote", level: "Senior", pay: "£110k–£140k", src: "HN Who's Hiring", age: "3d", why: "Kafka · Postgres · remote" },
+  { co: "Hudson River Trading", title: "Senior Software Engineer, Core Infrastructure", loc: "London", remote: "On-site", level: "Senior", pay: null, src: "Greenhouse", age: "1w", why: "Linux · networking" },
+  { co: "Arm", title: "Staff Software Engineer, Cloud Tooling", loc: "Cambridge", remote: "Hybrid", level: "Staff", pay: "£120k–£145k", src: "LinkedIn", age: "9d", why: "Staff · Go" },
+  { co: "Man Group", title: "Senior Python Engineer, Data Platform", loc: "London", remote: "Hybrid", level: "Senior", pay: null, src: "LinkedIn", age: "1w", why: "Kafka · data platform" },
+  { co: "Cleo", title: "Senior Backend Engineer", loc: "Remote UK", remote: "Remote", level: "Senior", pay: "£100k–£120k", src: "Lever", age: "2w", why: "Python · remote" }
+];
+const rf = { loc: "All", level: "All", remote: "All", pay: false };
+const rOpts = { loc: ["All", "London", "Cambridge", "Remote UK"], level: ["All", "Senior", "Staff"], remote: ["All", "On-site", "Hybrid", "Remote"] };
+document.querySelectorAll("[data-filter]").forEach(box => {
+  const k = box.dataset.filter;
+  box.innerHTML = rOpts[k].map(o => `<button type="button" class="chip" aria-pressed="${o === "All"}" data-v="${o}">${o}</button>`).join("");
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    rf[k] = b.dataset.v;
+    box.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    renderRoles();
+  });
+});
+document.getElementById("hasPay").addEventListener("change", e => { rf.pay = e.target.checked; renderRoles(); });
+let rolesDrawn = false;
+function renderRoles() {
+  document.getElementById("roleRows").classList.toggle("settled", rolesDrawn); rolesDrawn = true;
+  const FIT = [96, 94, 92, 90, 87, 85, 83, 80, 77, 74, 71, 66];
+  const rows = roles.map((r, i) => ({ ...r, rank: i + 1, fit: FIT[i] })).filter(r =>
+    (rf.loc === "All" || r.loc === rf.loc) && (rf.level === "All" || r.level === rf.level) &&
+    (rf.remote === "All" || r.remote === rf.remote) && (!rf.pay || r.pay));
+  document.getElementById("roleCount").textContent = rows.length;
+  document.getElementById("roleRows").innerHTML = rows.length ? rows.map((r, i) => `
+    <tr style="animation-delay:${i * 35}ms">
+      <td class="rank">${r.rank}</td>
+      <td class="c-fit" aria-label="Fit ${r.fit} out of 100"><b class="num">${r.fit}</b><span class="fitbar"><i style="width:${r.fit}%"></i></span></td>
+      <td class="c-role"><div class="r-title"><span class="fit-pill" aria-hidden="true">${r.fit} fit</span><span class="r-co">${esc(r.co)}</span> · ${esc(r.title)}</div><div class="r-why">${esc(r.why)}</div></td>
+      <td class="c-loc">${esc(r.loc)}</td><td class="c-rem">${esc(r.remote)}</td><td class="c-lvl">${esc(r.level)}</td>
+      <td class="pay ${r.pay ? "" : "unk"}">${r.pay ? r.pay + " base" : "not stated"}</td>
+      <td class="src">${esc(r.src)}</td><td class="age c-age">${r.age}</td>
+      <td class="c-link"><a class="open" href="#roles" onclick="return false" aria-label="Open ${esc(r.co)} Role">Open ↗</a></td>
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">No Roles match these filters.</td></tr>`;
+}
+
+const rail = document.getElementById("rail"), scrim = document.getElementById("scrim"), filtBtn = document.getElementById("filtBtn");
+function sheet(open) {
+  rail.classList.toggle("is-open", open); scrim.hidden = !open; filtBtn.setAttribute("aria-expanded", open);
+  if (open) document.getElementById("sheetDone").focus(); else filtBtn.focus();
+}
+filtBtn.addEventListener("click", () => sheet(true));
+document.getElementById("sheetDone").addEventListener("click", () => sheet(false));
+scrim.addEventListener("click", () => sheet(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && rail.classList.contains("is-open")) sheet(false); });
+
+/* ---------- Market ---------- */
+const MIN = 100, MAX = 400, FLOOR = 190;
+const pct = v => ((Math.min(MAX, Math.max(MIN, v)) - MIN) / (MAX - MIN) * 100).toFixed(2) + "%";
+const buckets = [
+  { id: "gdm-staff", co: "Google DeepMind", level: "Staff", loc: "London", base: [195, 182, 210], bonus: [39, 30, 52], eq: [140, 110, 150], tot: [372, 330, 400], cp: 4, users: 3 },
+  { id: "meta-staff", co: "Meta", level: "Staff (E6)", lv: "Staff", loc: "London", base: [182, 165, 200], bonus: [27, 22, 34], eq: [120, 90, 150], tot: [330, 290, 378], cp: 8, users: 7 },
+  { id: "stripe-staff", co: "Stripe", level: "Staff", loc: "London", base: [168, 150, 185], bonus: [0, 0, 0], eq: [110, 85, 140], tot: [280, 240, 318], cp: 5, users: 4 },
+  { id: "hrt-senior", co: "Hudson River Trading", level: "Senior", loc: "London", base: [178, 160, 200], bonus: [52, 38, 60], eq: [0, 0, 0], tot: [235, 205, 262], cp: 6, users: 4 },
+  { id: "iso-senior", co: "Isomorphic Labs", level: "Senior", loc: "London", base: [150, 138, 165], bonus: [15, 10, 25], eq: [55, 40, 75], tot: [220, 195, 252], cp: 3, users: 2 },
+  { id: "monzo-staff", co: "Monzo", level: "Staff", loc: "London", base: [138, 125, 150], bonus: [0, 0, 8], eq: [38, 25, 55], tot: [178, 160, 200], cp: 4, users: 3 },
+  { id: "rev-senior", co: "Revolut", level: "Senior", loc: "London", base: [112, 100, 125], bonus: [14, 8, 22], eq: [30, 15, 45], tot: [156, 130, 182], cp: 9, users: 6 },
+  { id: "wise-senior", co: "Wise", level: "Senior", loc: "London", base: [102, 95, 115], bonus: [0, 0, 6], eq: [26, 15, 40], tot: [128, 115, 145], cp: 11, users: 8 },
+  { id: "cleo-senior", co: "Cleo", level: "Senior", loc: "London", base: [106, 98, 118], bonus: [0, 0, 5], eq: [12, 5, 20], tot: [120, 112, 132], cp: 3, users: 3 },
+  { id: "js-staff", co: "Jane Street", level: "Staff", loc: "London", hidden: "fewer than 3 Comp Points", cp: 2, users: 2 },
+  { id: "wayve-senior", co: "Wayve", level: "Senior", loc: "London", hidden: "fewer than 3 Comp Points", cp: 1, users: 1 },
+  { id: "cit-senior", co: "Citadel Securities", level: "Senior", loc: "London", hidden: "recruiter-mail Comp Points from only 1 User", cp: 4, users: 1 }
+];
+const mf = { level: "All", hidden: true, floor: false };
+const k = v => v === 0 ? "£0" : "£" + Math.round(v) + "k";
+const rng = (a, b) => a === b ? k(a) : (a === 0 ? "£0" : k(a)) + "–" + k(b);
+const v3 = a => a[2] === 0 ? `<b>£0</b><span>none</span>` : `<b>${k(a[0])}</b><span>${rng(a[1], a[2])}</span>`;
+function renderAxis() {
+  document.getElementById("axis").innerHTML = [100, 200, 300, 400].map(v => `<span class="t" style="left:${pct(v)}">£${v}k</span>`).join("") +
+    (mf.floor ? `<span class="f" style="left:${pct(FLOOR)};top:-18px">Floor · private</span>` : "");
+}
+let marketDrawn = false;
+function renderMarket() {
+  renderAxis();
+  document.getElementById("mRows").classList.toggle("settled", marketDrawn); marketDrawn = true;
+  const lv = b => b.lv || b.level;
+  const rows = buckets.filter(b => (mf.level === "All" || lv(b) === mf.level) && (mf.hidden || !b.hidden));
+  document.getElementById("mRows").innerHTML = rows.map((b, i) => {
+    const name = `<td class="bucket c-name"><b>${esc(b.co)}</b><span>${esc(b.level)} · ${esc(b.loc)}</span></td>`;
+    if (b.hidden) return `<tr class="hidden bk" style="animation-delay:${i * 35}ms">${name}<td colspan="5" class="hid-reason c-why">Hidden: ${esc(b.hidden)}</td><td class="r c-cp" data-l="Comp Points">${b.cp}</td><td class="r c-us" data-l="Users">${b.users}</td></tr>`;
+    const [m, lo, hi] = b.tot;
+    return `<tr class="bk" style="animation-delay:${i * 35}ms">${name}
+      <td class="r v c-base" data-l="Base">${v3(b.base)}</td><td class="r v c-bonus" data-l="Bonus">${v3(b.bonus)}</td><td class="r v c-eq" data-l="Equity / yr">${v3(b.eq)}</td><td class="r v tot c-tot" data-l="Total">${v3(b.tot)}</td>
+      <td class="c-bar"><div class="bar" role="img" aria-label="Total ${lo} to ${hi}, median ${m}"><div class="track"></div>${[200, 300].map(v => `<div class="gl" style="left:${pct(v)}"></div>`).join("")}
+        <div class="rng" style="left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)})"></div><div class="med" style="left:${pct(m)}"></div>
+        ${mf.floor ? `<div class="floor" style="left:${pct(FLOOR)}"></div>` : ""}<div class="ticks" aria-hidden="true"><span style="left:0">£100k</span><span style="left:50%">£250k</span><span style="left:100%">£400k</span></div></div></td>
+      <td class="r c-cp" data-l="Comp Points">${b.cp}</td><td class="r c-us" data-l="Users">${b.users}</td></tr>`;
+  }).join("");
+  document.getElementById("lgFloor").style.display = mf.floor ? "" : "none";
+  document.getElementById("floorVal").hidden = !mf.floor;
+}
+document.getElementById("lvlChips").innerHTML = ["All", "Senior", "Staff"].map(o => `<button type="button" class="chip" aria-pressed="${o === "All"}" data-v="${o}">${o === "All" ? "All levels" : o}</button>`).join("");
+document.getElementById("lvlChips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  mf.level = b.dataset.v;
+  document.querySelectorAll("#lvlChips .chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderMarket();
+});
+document.getElementById("showHidden").addEventListener("change", e => { mf.hidden = e.target.checked; renderMarket(); });
+function setFloor(v) {
+  mf.floor = v; document.getElementById("showFloor").checked = v;
+  renderMarket(); renderCompare();
+  renderRead(); if (!editing) renderDesk();
+}
+document.getElementById("showFloor").addEventListener("change", e => setFloor(e.target.checked));
+document.getElementById("read").addEventListener("click", e => { const b = e.target.closest("[data-floor]"); if (b) setFloor(b.dataset.floor === "1"); });
+
+const bands = [
+  { id: "hrt", label: "Hudson River Trading · Priya Lal, Northbank Search", bucket: "hrt-senior", base: [170, 185], tot: [213, 231] },
+  { id: "meta", label: "Meta · Rosa Lindqvist, Ardent Talent", bucket: "meta-staff", base: [190, 190], tot: [338, 338] },
+  { id: "rev", label: "Revolut · Oscar Fenn, in-house", bucket: "rev-senior", base: [105, 120], tot: null },
+  { id: "monzo", label: "Monzo · Hannah Pryce, Kestrel & Hart", bucket: "monzo-staff", base: null, tot: null }
+];
+const sel = document.getElementById("cmpSel");
+sel.innerHTML = bands.map(b => `<option value="${b.id}">${esc(b.label)}</option>`).join("");
+sel.addEventListener("change", renderCompare);
+function cbar(label, bk, band) {
+  const withF = label === "Total" && mf.floor;
+  const lo = Math.min(bk[1], band[0], withF ? FLOOR : Infinity) - 15, hi = Math.max(bk[2], band[1], withF ? FLOOR : -Infinity) + 15;
+  const p = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  const bw = band[0] === band[1] ? "6px" : `calc(${p(band[1])} - ${p(band[0])})`;
+  const floor = withF ? `<div class="cfloor" style="left:${p(FLOOR)}"><span>Floor £190k</span></div>` : "";
+  return `<div class="cmp-row"><div class="lab"><span class="sc" style="font-weight:700">${label}</span><span class="num">band <b style="color:var(--ox)">${rng(band[0], band[1])}</b> · median <b style="color:var(--green)">${k(bk[0])}</b></span></div>
+    <div class="cbar"><div class="track"></div><div class="rng" style="left:${p(bk[1])};width:calc(${p(bk[2])} - ${p(bk[1])})"></div>
+    <div class="med" style="left:${p(bk[0])}"></div>${floor}<div class="band" style="left:${p(band[0])};width:${bw}"></div>
+    ${[bk[1], bk[2]].filter(v => !withF || Math.abs(v - FLOOR) / (hi - lo) > .16).map(v => `<span class="tick" style="left:${p(v)}">${k(v)}</span>`).join("")}</div></div>`;
+}
+function renderCompare() {
+  const b = bands.find(x => x.id === sel.value);
+  const bk = buckets.find(x => x.id === b.bucket);
+  const out = document.getElementById("cmpOut");
+  const head = `<p style="margin:14px 0 0;font-size:14px;color:var(--muted)">Bucket: <b style="color:var(--ink)">${esc(bk.co)} · ${esc(bk.level)} · ${esc(bk.loc)}</b>, ${bk.cp} Comp Points</p>`;
+  if (!b.base) { out.innerHTML = head + `<p class="verdict">No band yet. The Probe Reply asking for it is waiting for your Approval in the Inbox.</p>`; return; }
+  let html = head + cbar("Base", bk.base, b.base);
+  let verdict;
+  if (b.tot) {
+    html += cbar("Total", bk.tot, b.tot);
+    const mid = (b.tot[0] + b.tot[1]) / 2, diff = Math.round(mid - bk.tot[0]);
+    verdict = `The band's total is <b>${rng(b.tot[0], b.tot[1])}</b>, <b>${k(Math.abs(diff))}</b> ${diff < 0 ? "under" : "over"} the bucket median of <b>${k(bk.tot[0])}</b> and inside its range.`;
+    if (mf.floor) verdict += ` <span style="color:var(--ox)">It clears your private Floor.</span>`;
+  } else {
+    const mid = (b.base[0] + b.base[1]) / 2, diff = Math.round(mid - bk.base[0]);
+    verdict = `Only base is known. Its midpoint is <b>${k(Math.abs(diff))}</b> ${diff < 0 ? "under" : "over"} the bucket's median base of <b>${k(bk.base[0])}</b>. Total waits on the bonus and RSU figures.`;
+  }
+  const fl = b.tot ? `<div class="floor-row">${mf.floor
+      ? `<span class="floor-tag"><i class="lg-floor"></i>Floor · private <b class="num">£190k</b></span><button type="button" class="linkbtn" data-floor="0">Hide</button>`
+      : `<span class="floor-tag"><i class="lg-floor"></i>Floor · private</span><button type="button" class="linkbtn" data-floor="1">Show my Floor</button>`}</div>` : "";
+  out.innerHTML = html + fl + `<p class="verdict">${verdict}</p>`;
+}
+document.getElementById("cmpOut").addEventListener("click", e => {
+  const b = e.target.closest("[data-floor]"); if (!b) return;
+  setFloor(b.dataset.floor === "1");
+});
+
+/* ---------- Tabs ---------- */
+const TABS = ["inbox", "roles", "market", "settings"];
+function route() {
+  const h = location.hash.slice(1);
+  const tab = TABS.includes(h) ? h : "inbox";
+  TABS.forEach(t => {
+    document.getElementById("view-" + t).classList.toggle("on", t === tab);
+    const a = document.querySelector(`nav.tabs a[data-tab="${t}"]`);
+    if (t === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  if (tab !== "inbox") { document.body.classList.remove("thread-open"); hideToast(); }
+}
+window.addEventListener("hashchange", route);
+if (!location.hash) history.replaceState(null, "", "#inbox");
+
+refresh(); renderRoles(); renderMarket(); renderCompare(); route();
+</script>
+</body>
+</html>

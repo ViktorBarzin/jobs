@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Libre+Franklin:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FDF0E4;
+  --paper-2:#F7E3D1;
+  --paper-3:#F0D4BD;
+  --ink:#1C1814;
+  --ink-2:#372E27;
+  --muted:#5C4E44;
+  --hair:#D8BFA9;
+  --rule:#1C1814;
+  --claret:#8E1238;
+  --claret-deep:#6E0C2A;
+  --claret-ink:#FFF5EC;
+  --teal:#0A5A63;
+  --up:#0B6347;
+  --down:#9E1430;
+  /* Bodoni only at 24px and above; Newsreader below */
+  --display:"Bodoni Moda", "Didot", serif;
+  --text:"Newsreader", "Georgia", serif;
+  --data:"Libre Franklin", "Franklin Gothic Medium", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45;
+  font-optical-sizing:auto;-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.38;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .22  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.num,td.n{font-family:var(--data);font-variant-numeric:tabular-nums lining-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--claret);outline-offset:2px}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* ---------- masthead ---------- */
+.page{max-width:1440px;margin:0 auto;padding:0 32px}
+nav.bar{border-top:0;padding-top:5px;padding-bottom:1px}
+
+/* sticky one-line bar: nav + chip, wordmark appears once scrolled */
+nav.bar{
+  position:sticky;top:0;z-index:30;background:var(--paper);
+  border-top:3px double var(--rule);border-bottom:1px solid var(--rule);
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  transition:box-shadow .2s;
+}
+body.scrolled nav.bar{box-shadow:0 6px 14px -10px rgba(28,24,20,.35)}
+.brand{display:flex;align-items:baseline;gap:14px;min-width:0}
+.ed{font-family:var(--data);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.mini{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap;font-variation-settings:"opsz" 10}
+.mini i{font-weight:500;color:var(--claret)}
+.tabs{display:flex}
+.tabs a{
+  font-family:var(--data);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 26px 8px;text-decoration:none;color:var(--ink-2);position:relative;border-left:1px solid var(--hair);
+}
+.tabs a:first-child{border-left:0}
+.tabs a:hover{color:var(--claret)}
+.tabs a[aria-current="page"]{color:var(--claret)}
+.tabs a[aria-current="page"]::after{content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:4px;background:var(--claret)}
+.tabs a.settings{color:var(--muted)}
+.chip{
+  justify-self:end;display:inline-flex;align-items:baseline;gap:6px;text-decoration:none;
+  background:var(--claret);color:var(--claret-ink);padding:5px 12px 5px 10px;border-radius:2px;
+  font-family:var(--data);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transition:background .15s;
+}
+.chip b{font-size:16px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--claret-deep)}
+.chip.none{background:transparent;color:var(--muted);border:1px solid var(--hair)}
+
+/* ---------- views ---------- */
+.view{display:none}
+.view.on{display:block}
+body.boot .view.on .reveal{animation:ink .5s cubic-bezier(.2,.7,.2,1) both}
+body.boot .view.on .reveal.d1{animation-delay:.05s}
+body.boot .view.on .reveal.d2{animation-delay:.12s}
+body.boot .view.on .reveal.d3{animation-delay:.19s}
+body.boot .view.on .reveal.d4{animation-delay:.26s}
+@keyframes ink{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes swap{from{opacity:.35}to{opacity:1}}
+.swap{animation:swap .18s ease-out}
+@media (prefers-reduced-motion:reduce){body.boot .view.on .reveal,.swap{animation:none}}
+.kicker{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--claret)}
+.label{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.private{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1px dashed var(--claret);color:var(--claret);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.showfloor{background:none;border:0;border-bottom:1.5px dotted var(--claret);color:var(--claret);font-family:var(--data);font-size:11.5px;font-weight:700;padding:0 0 1px;cursor:pointer;margin-left:6px}
+.showfloor:hover{border-bottom-style:solid}
+.floorval{font-family:var(--data);font-weight:700;color:var(--claret);font-variant-numeric:tabular-nums;margin-left:6px}
+
+/* ---------- inbox ---------- */
+.inbox{display:grid;grid-template-columns:372px minmax(0,1fr);padding-top:12px}
+.threads{border-right:1px solid var(--rule);padding-right:22px}
+.threads-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rule);padding-bottom:6px}
+.threads-head h2{margin:0;font-family:var(--display);font-size:24px;font-weight:700;font-variation-settings:"opsz" 10}
+.threads-head .label{color:var(--ink-2)}
+.waiting-banner{display:none}
+.trow{
+  display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);
+  padding:9px 10px 9px 12px;cursor:pointer;position:relative;transition:background .15s;
+}
+.trow:hover{background:var(--paper-2)}
+.trow[aria-current="true"]{background:var(--paper-3)}
+.trow[aria-current="true"]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--claret)}
+.trow .l1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.trow .co{font-family:var(--text);font-weight:650;font-size:18px;line-height:1.15;letter-spacing:-.005em}
+.trow .age{font-family:var(--data);font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.trow .ti{font-size:15px;line-height:1.25;margin-top:1px;color:var(--ink-2)}
+.trow .l3{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}
+.trow .by{font-size:13px;color:var(--muted);font-style:italic;min-width:0;line-height:1.3}
+.state{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding:2px 6px;border:1px solid currentColor;border-radius:2px;flex:none}
+.state.s-draft{background:var(--claret);color:var(--claret-ink);border-color:var(--claret)}
+.state.s-follow{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.state.s-replied{color:var(--teal)}
+.state.s-ignored{color:var(--muted);border-style:dashed}
+.cp-chip{display:inline-block;font-family:var(--data);font-size:11px;font-weight:700;color:var(--paper);background:var(--teal);margin-left:10px;vertical-align:3px;padding:2px 7px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em}
+.mbx{display:block;font-family:var(--data);font-style:normal;font-size:11.5px;color:var(--ink-2);margin-bottom:3px}
+.mbx .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:6px}
+.threads-foot{font-size:13px;font-style:italic;color:var(--muted);padding:10px 0 0;line-height:1.35}
+
+.thread{padding-left:28px;min-width:0}
+.back{display:none}
+.t-head{border-bottom:1px solid var(--rule);padding-bottom:8px}
+.t-head h2{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:32px;line-height:1.06;letter-spacing:-.005em;font-variation-settings:"opsz" 12;text-wrap:balance}
+.t-head h2 em{font-weight:500}
+.byline{font-size:14.5px;color:var(--ink-2)}
+.byline b{font-weight:600}
+.byline .sep{color:var(--muted);margin:0 8px}
+.mfacts{display:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"letter draft" "facts draft";grid-template-rows:auto 1fr;padding-top:10px}
+.c-letter{grid-area:letter}.c-facts{grid-area:facts;padding-top:14px}.c-draft{grid-area:draft}
+.col{min-width:0}
+.c-letter,.c-facts{padding-right:24px}
+.c-draft{padding-left:24px;border-left:1px solid var(--hair)}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:8px}
+
+.letter p{margin:0 0 9px;font-size:15.5px;line-height:1.46;hyphens:auto}
+.letter .meta{font-family:var(--data);font-size:11.5px;color:var(--muted);margin:0 0 6px;letter-spacing:.02em}
+.earlier{border:1px solid var(--hair);margin:0 0 10px;background:color-mix(in srgb,var(--paper-2) 60%,transparent)}
+.earlier summary{cursor:pointer;padding:6px 10px;font-family:var(--data);font-size:12px;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.earlier summary::-webkit-details-marker{display:none}
+.earlier summary::after{content:"+";font-weight:700}
+.earlier[open] summary::after{content:"\2212"}
+.earlier .body{padding:0 10px 8px;font-size:14px;line-height:1.4;white-space:pre-line;color:var(--ink-2)}
+
+dl.facts{margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+dl.facts div{display:grid;grid-template-columns:1fr;gap:1px;padding:5px 0;border-bottom:1px dotted var(--hair);align-items:baseline}
+dl.facts div.wide{grid-column:span 2}
+dl.facts dt{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:0;font-size:15px;line-height:1.3}
+dl.facts dd.missing{font-style:italic;color:var(--claret)}
+dl.facts .comp dd{font-family:var(--data);font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
+dl.facts .comp dd.missing{font-family:var(--text);font-weight:400;font-size:15px}
+.research{
+  margin-top:10px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:none;border:1px solid var(--rule);padding:8px 10px;cursor:pointer;text-align:left;font-family:var(--data);font-size:12.5px;font-weight:600
+}
+.research small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.research:hover{background:var(--paper-2)}
+
+.cpbox{margin-top:10px;border-top:3px solid var(--teal);background:color-mix(in srgb,var(--paper-2) 70%,transparent);padding:8px 10px 10px}
+.cpbox .label{color:var(--teal)}
+.cpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:5px 0 4px}
+.cpgrid .label{display:block;font-size:11px}
+.cpgrid b{font-size:16px;font-weight:700;display:block;line-height:1.2}
+.cpgrid .tot b{font-size:19px;font-weight:800}
+.cpgrid .tot{border-left:1px solid var(--ink);padding-left:10px}
+.flq{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic}
+.c-draft .cpbox{margin:0 0 12px}
+.cpbox td{padding:3px 0;font-size:13.5px;border-bottom:1px dotted var(--hair)}
+.cpbox td.n{text-align:right;font-weight:600}
+.cpbox tr.tot td{border-bottom:0;border-top:1px solid var(--ink);font-weight:700;padding-top:5px}
+.cpbox tr.tot td.n{font-size:16px}
+.cpbox .vs{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.4}
+
+.draft{border:1.5px solid var(--rule);background:#FFF8F1;box-shadow:4px 4px 0 var(--paper-3);display:flex;flex-direction:column}
+.draft-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--paper);padding:6px 12px}
+.draft-h .kicker{color:var(--paper)}
+.draft-h .ns{font-family:var(--data);font-size:11px;letter-spacing:.04em;opacity:.9}
+.draft-to{font-family:var(--data);font-size:12px;color:var(--muted);padding:6px 14px;border-bottom:1px dotted var(--hair);overflow-wrap:anywhere}
+.draft-body{padding:10px 16px;font-size:15.5px;line-height:1.45;white-space:pre-line;min-height:150px;outline:none}
+.draft-body[contenteditable="true"]{background:repeating-linear-gradient(transparent 0 20px,rgba(142,18,56,.13) 20px 21px);box-shadow:inset 0 0 0 2px var(--claret)}
+.actions{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--hair);background:var(--paper-2)}
+.btn{
+  border:1.5px solid var(--ink);background:transparent;padding:11px 10px;cursor:pointer;
+  font-family:var(--data);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+  transition:transform .08s, background .15s, color .15s;min-height:46px;
+}
+.btn:active{transform:translateY(1px)}
+.btn.send{background:var(--claret);border-color:var(--claret);color:var(--claret-ink);font-size:14.5px}
+@media (hover:hover){.btn.send:hover{background:var(--claret-deep)}}
+.btn.send:focus-visible,.chip:focus-visible,.waiting-banner:focus-visible,.toast button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;z-index:80;background:var(--ink);color:var(--paper);padding:10px 14px;font-family:var(--data);font-weight:700;font-size:13px;text-decoration:none}
+.skip:focus{top:8px;outline:3px solid var(--claret);outline-offset:2px}
+.draft:focus{outline:3px solid var(--ink);outline-offset:3px}
+.btn.edit:hover,.btn.edit[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn.ignore{border-color:var(--muted);color:var(--muted);border-style:dashed}
+.btn.ignore:hover{color:var(--ink);border-color:var(--ink)}
+.checks{list-style:none;margin:0;padding:4px 12px 10px;background:var(--paper-2);display:flex;flex-wrap:wrap;gap:5px 16px;font-family:var(--data);font-size:13px;font-weight:500;color:var(--ink)}
+.checks li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.checks li.bad{color:var(--down);font-weight:700}
+.checks li.bad::before{content:"\00d7";width:auto;height:auto;border:0;transform:none;font-size:16px;line-height:1;color:var(--down)}
+.checks .why{font-weight:500;font-style:italic;font-family:var(--text);font-size:13.5px}
+.held{margin:0;padding:0 12px 10px;background:var(--paper-2);font-family:var(--data);font-size:12.5px;font-weight:700;color:var(--down)}
+.btn:disabled{background:repeating-linear-gradient(-45deg,var(--paper-3) 0 6px,var(--paper-2) 6px 12px)!important;border-color:var(--muted)!important;color:var(--muted)!important;cursor:not-allowed}
+.btn kbd{font-family:var(--data);font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:2px;padding:0 3px;margin-left:7px;opacity:.75;vertical-align:1px;letter-spacing:0}
+.checks li::before{content:"";width:10px;height:5px;border-left:2.5px solid var(--up);border-bottom:2.5px solid var(--up);transform:rotate(-45deg) translateY(-2px)}
+.settled{border:1px solid var(--hair);padding:12px 14px;background:color-mix(in srgb,var(--paper-2) 60%,transparent)}
+.settled-bar{display:flex;gap:8px;background:none;border:0;padding:14px 0 0}
+.settled-bar .btn{padding:11px 20px}
+.settled-bar [data-act="back"]{display:none}
+.settled .body{white-space:pre-line;font-size:15px;line-height:1.45;color:var(--ink-2);margin-top:6px}
+.settled.ign{border-style:dashed}
+
+/* ---------- section heads ---------- */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:14px 0 10px;border-bottom:2px solid var(--rule)}
+.sec-head h2{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.004em;font-variation-settings:"opsz" 12}
+.sec-head h2 em{font-weight:500}
+.sec-head .dek{font-size:15px;font-style:italic;color:var(--ink-2);max-width:520px;text-align:right;line-height:1.35;margin:0}
+.side h3{margin:0 0 4px;font-family:var(--text);font-size:19px;font-weight:650;border-bottom:1px solid var(--rule);padding-bottom:4px}
+
+/* ---------- roles ---------- */
+.filter-toggle{display:none}
+.blocked-note{display:none;align-items:baseline;gap:8px;font-family:var(--data);font-size:12.5px;color:var(--down);font-weight:600;padding:8px 10px;margin:8px 0 0;background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(158,20,48,.07) 6px 12px);border-left:3px solid var(--down)}
+.blocked-note span{color:var(--ink-2);font-weight:400}
+.filters{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}
+.filters label.f{display:flex;align-items:center;gap:8px}
+.filters select{
+  appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:1.5px solid var(--ink);
+  padding:3px 22px 2px 2px;font-family:var(--text);font-size:15px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat;
+}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+.check input{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1.5px solid var(--ink);margin:0;display:grid;place-items:center;cursor:pointer;background:transparent}
+.check input:checked{background:var(--ink)}
+.check input:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:rotate(-45deg) translate(1px,-1px)}
+.filters .count{margin-left:auto;font-family:var(--data);font-size:12px;color:var(--muted)}
+.roles-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px}
+.roles-main{padding-right:24px;border-right:1px solid var(--rule);min-width:0}
+.tbl-wrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse}
+table.data thead th{
+  font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  text-align:left;padding:8px 8px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:bottom
+}
+table.data th.n,table.data td.n{text-align:right}
+table.data tbody td,table.data tbody th{padding:7px 8px;border-bottom:1px solid var(--hair);font-size:14.5px;vertical-align:middle;text-align:left}
+table.data tbody tr{transition:background .12s}
+table.data td.rk{font-family:var(--text);font-weight:600;font-size:17px;color:var(--muted);width:30px}
+table.data td.co{font-family:var(--text);font-weight:650;font-size:16.5px;white-space:nowrap}
+table.data td.ti{color:var(--ink-2);line-height:1.25}
+table.data td.sm{font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+table.data td.pay{font-weight:600;white-space:nowrap;font-size:13.5px}
+table.data td.pay.none{font-family:var(--text);font-style:italic;font-weight:400;color:var(--muted)}
+#rolesTbl tbody tr:hover{background:var(--paper-2)}
+.match{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.match i{display:block;width:38px;height:5px;background:var(--hair);position:relative}
+.match i b{position:absolute;left:0;top:0;bottom:0;background:var(--teal)}
+.src{font-family:var(--data);font-size:12px;white-space:nowrap}
+.out{font-family:var(--data);font-size:12px;font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--claret);color:var(--claret);white-space:nowrap}
+.out:hover{background:var(--claret);color:var(--claret-ink)}
+.side{padding-left:22px;padding-top:10px}
+.side .box{margin-bottom:18px}
+.srcs{list-style:none;margin:0;padding:0}
+.srcs li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dotted var(--hair);font-size:14px}
+.srcs li .st{width:8px;height:8px;border-radius:50%;background:var(--up);display:inline-block}
+.srcs li .c{font-family:var(--data);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.srcs li.blocked{background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(158,20,48,.07) 6px 12px)}
+.srcs li.blocked .st{background:transparent;border:1.5px solid var(--down);border-radius:0;transform:rotate(45deg)}
+.srcs li.blocked .c{color:var(--down);font-weight:700}
+.side p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.profile-line{font-size:14px;line-height:1.6}
+.profile-line b{font-family:var(--data);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;display:inline-block;width:62px}
+.empty{padding:24px 8px;font-style:italic;color:var(--muted)}
+
+/* ---------- market ---------- */
+.market-grid{display:grid;grid-template-columns:minmax(0,1fr) 344px}
+.market-main{padding-right:24px;border-right:1px solid var(--rule);min-width:0}
+table.mkt tbody td,table.mkt tbody th{padding:5px 8px}
+table.mkt tbody{border-bottom:1px solid var(--ink-2)}
+table.mkt th.co{font-family:var(--text);font-weight:650;font-size:16px;vertical-align:top;padding-top:8px;white-space:nowrap;border-bottom:0;width:150px}
+table.mkt tbody tr:last-child th.co{border-bottom:0}
+table.mkt td.lv{font-style:italic;font-size:14px;color:var(--ink-2);white-space:nowrap}
+table.mkt tbody tr.live:hover td{background:var(--paper-2)}
+.med{font-weight:700;font-size:14.5px;display:block;line-height:1.15}
+.rng{font-size:11.5px;color:var(--muted);display:block;line-height:1.2;min-height:1.2em}
+td.tot .med{font-size:16px}
+th.barh{min-width:220px;position:relative}
+.axis{position:relative;height:13px;margin-top:3px;font-weight:600;letter-spacing:0;color:var(--muted);font-size:11px;text-transform:none}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:nth-child(4){transform:translateX(-100%)}
+.floorlab{display:none;position:absolute;top:5px;color:var(--claret);font-size:11px;letter-spacing:.08em;white-space:nowrap;line-height:1.5}
+.floorlab.shown{display:block;left:calc(10px + (100% - 20px) * .5);padding-left:5px;border-left:1.5px dashed var(--claret)}
+td.bar{position:relative;min-width:220px;padding-left:10px!important;padding-right:10px!important}
+.rb{position:relative;height:18px}
+.rb .track{position:absolute;left:0;right:0;top:8px;height:1px;background:var(--hair)}
+.rb .span{position:absolute;top:4px;height:9px;background:var(--paper-3);border:1px solid var(--ink-2)}
+.rb .md{position:absolute;top:0;width:2.5px;height:18px;background:var(--ink)}
+.rb .fl{position:absolute;top:-7px;bottom:-7px;width:0;border-left:1.5px dashed var(--claret)}
+tr.selb td{background:color-mix(in srgb,var(--teal) 9%,transparent)}
+tr.hid td{color:var(--muted);background:repeating-linear-gradient(-45deg,transparent 0 7px,rgba(92,78,68,.06) 7px 14px)}
+tr.hid td.why{font-style:italic;font-size:13.5px}
+tr.hid td.why b{font-family:var(--data);font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--muted);padding:1px 5px;border-radius:2px;margin-right:8px}
+.mkt-notes{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:13px;color:var(--muted);font-style:italic;padding:8px 0}
+.floor-key{display:flex;align-items:center;gap:6px;font-family:var(--data);font-size:11.5px;font-style:normal;color:var(--claret)}
+.floor-key i{display:none;width:0;height:14px;border-left:1.5px dashed var(--claret)}
+body.floor-on .floor-key i,body.floor-on .card-key i{display:inline-block}
+.mkt-cards{display:none}
+main{display:block;min-height:100vh}
+#stickSentinel{height:1px;margin-bottom:-1px}
+.card-key{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--hair);font-family:var(--data);font-size:11.5px;color:var(--muted)}
+.jump{margin-left:auto;background:none;border:1px solid var(--ink);font-family:var(--data);font-size:11.5px;font-weight:700;padding:0 10px;min-height:36px;cursor:pointer;color:var(--ink)}
+.card-key{flex-wrap:wrap}
+.card-key i{display:none;width:0;height:14px;border-left:1.5px dashed var(--claret)}
+
+.cmp select{width:100%;appearance:none;-webkit-appearance:none;border:1px solid var(--ink);background:#FFF8F1;padding:7px 28px 7px 9px;font-size:14px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-size:5px 5px;background-repeat:no-repeat;}
+.cmp .verdict{font-family:var(--text);font-size:22px;font-weight:650;line-height:1.15;margin:10px 0 4px;letter-spacing:-.005em}
+.cmp .verdict em{font-weight:450}
+.cmp svg{display:block;width:100%;height:auto;margin:6px 0 2px}
+.cmp table{width:100%;border-collapse:collapse;margin-top:6px}
+.cmp th{font-family:var(--data);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:3px 0;border-bottom:1px solid var(--ink);font-weight:700}
+.cmp th:first-child{text-align:left}
+.cmp td{padding:4px 0;border-bottom:1px dotted var(--hair);font-size:13.5px;text-align:right}
+.cmp td:first-child{text-align:left;font-family:var(--text)}
+.wk{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dotted var(--hair);font-size:14px}
+.wk .num{font-size:13px;font-weight:600}
+.cmp .fl-line{font-size:13px;margin-top:8px;line-height:1.5}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--paper);padding:10px 16px 10px 14px;border-left:5px solid var(--claret);
+  font-family:var(--data);font-size:13.5px;transition:all .25s;z-index:60;max-width:calc(100vw - 32px)
+}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.toast button{background:none;border:1.5px solid var(--paper);color:var(--paper);font-family:var(--data);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;cursor:pointer;white-space:nowrap;min-height:36px}
+.toast button:hover{background:var(--paper);color:var(--ink)}
+.toast.act .bar10{display:block}
+.toast b{letter-spacing:.12em;text-transform:uppercase;font-size:11px;margin-right:8px;color:#FFB3C2}
+.settings-p{padding:24px 0;max-width:640px}
+
+/* ---------- phone ---------- */
+.short{display:none}
+@media (max-width:760px){
+  .page{padding:0 14px}
+  .ed{display:none}
+  nav.bar{grid-template-columns:auto 1fr auto;gap:8px;border-top:0;margin:0 -14px;padding:0 10px 0 14px;box-shadow:0 1px 0 var(--rule)}
+  .mini{font-size:25px}
+  .mini .long{display:none}
+  .tabs{justify-content:center}
+  .tabs a{padding:0 7px;min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:650;letter-spacing:0;text-transform:none;border-left:0}
+  body.tab-inbox .chip{visibility:hidden}
+  .threads-head .label{display:none}
+  .blocked-note{display:block}
+  .blocked-note span{margin-left:6px}
+  .tabs a.settings{display:none}
+  .tabs a[aria-current="page"]::after{left:5px;right:5px}
+  .chip{padding:6px 8px;font-size:11px;letter-spacing:.04em}
+  .chip .long{display:none}
+  .short{display:inline}
+  .inbox{grid-template-columns:minmax(0,1fr);padding-top:10px}
+  .threads{border-right:0;padding-right:0}
+  .waiting-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--claret);color:var(--claret-ink);
+    padding:10px 14px;margin-bottom:10px;border:0;width:100%;text-align:left;cursor:pointer
+  }
+  .waiting-banner .big{font-family:var(--display);font-weight:700;font-size:27px;line-height:1;font-variation-settings:"opsz" 10}
+  .waiting-banner .s{display:block;font-family:var(--data);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+  .waiting-banner .go{font-family:var(--data);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--claret-ink);padding:8px 10px;white-space:nowrap}
+  .trow{padding:12px 6px 12px 12px}
+  .trow .co{font-size:19px}
+  .trow .ti{font-size:15.5px}
+  .thread{display:none;padding-left:0}
+  body.t-open .threads{display:none}
+  body.t-open .thread{display:block;padding-bottom:100px}
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 0 4px;font-family:var(--data);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--claret);min-height:40px}
+  .t-head{padding-bottom:8px}
+  .t-head h2{font-size:24px;line-height:1.1;margin:2px 0 3px}
+  .byline{font-size:13.5px;line-height:1.35}
+  .byline .rcv,.byline .rcv-sep,.byline .coname,.byline .co-sep{display:none}
+  .cols{display:flex;flex-direction:column;gap:16px;padding-top:12px}
+  .col{padding:0;border-left:0}
+  .col.c-draft{order:1}.col.c-facts{order:2}.col.c-letter{order:3}
+  .c-draft .col-h{display:none}
+  body.boot .view.on .c-draft.reveal{animation:none}
+  .draft{box-shadow:none}
+  .draft-to{padding:5px 12px}
+  .draft-body{padding:8px 12px;font-size:15.5px;line-height:1.42;min-height:0}
+  .mfacts{display:block;margin-top:10px;border:1px solid var(--ink);background:var(--paper-2)}
+  .mfacts summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;min-height:48px;cursor:pointer}
+  .mfacts summary::-webkit-details-marker{display:none}
+  .mf-c{font-size:15px;line-height:1.3;min-width:0}
+  .mf-c b{font-family:var(--data);font-size:14.5px;font-weight:700}
+  .mf-c b.miss{color:var(--claret)}
+  .mf-o{color:var(--ink-2);font-style:italic}
+  .mf-x{font-family:var(--data);font-size:12px;font-weight:700;color:var(--claret);white-space:nowrap}
+  .mf-x::after{content:" \25BE"}
+  .mfacts[open] .mf-x::after{content:" \25B4"}
+  .mf-body{padding:0 12px 10px;border-top:1px dotted var(--hair)}
+  .mf-body .cpbox{margin-top:10px}
+  .col.c-facts{display:none}
+  .c-draft > .cpbox{display:none}
+  .settled{padding-bottom:4px}
+  .draft .actions,.settled-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;border-top:2px solid var(--ink);
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--paper);
+    box-shadow:0 -6px 18px rgba(28,24,20,.14)
+  }
+  .checks{padding:8px 12px 10px}
+  .btn{min-height:52px}
+  dl.facts{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  dl.facts div{grid-template-columns:1fr;gap:0;padding:5px 0}
+  dl.facts div.wide{grid-column:span 2}
+  dl.facts dd{font-size:14.5px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 0 8px}
+  .sec-head h2{font-size:26px}
+  .sec-head .dek{display:none}
+  .roles-grid,.market-grid{grid-template-columns:minmax(0,1fr)}
+  .roles-main,.market-main{padding-right:0;border-right:0}
+  .side{padding-left:0;padding-top:18px}
+  .toast{left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateY(12px);max-width:none;border-left:0;border-top:3px solid var(--claret);padding:10px 14px;justify-content:space-between}
+  .toast.on{transform:none}
+  .toast span{flex:1;min-width:0}
+  .toast button{min-height:44px}
+  .settled-bar{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+  .settled-bar [data-act="back"]{display:block}
+  .settled-bar .btn{padding:11px 10px}
+  /* roles: collapsed filter bar, cards */
+  .filter-toggle{
+    display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;border-bottom:1px solid var(--hair);
+    padding:10px 0;cursor:pointer;text-align:left;min-height:44px
+  }
+  .filter-toggle .ft-l{font-family:var(--data);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .filter-toggle .ft-s{font-size:14px;color:var(--ink-2);font-style:italic;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filter-toggle .ft-c{font-family:var(--data);font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .filter-toggle .ft-c::after{content:" \25BE"}
+  .filter-toggle[aria-expanded="true"] .ft-c::after{content:" \25B4"}
+  .filters{display:none;flex-direction:column;align-items:stretch;gap:10px;padding:10px 0 12px;background:var(--paper-2);margin:0 -14px;padding-left:14px;padding-right:14px}
+  .filters.open{display:flex}
+  .filters label.f{justify-content:space-between}
+  .filters select{min-width:170px;font-size:16px;padding:6px 22px 5px 2px}
+  .filters .count{display:none}
+  #rolesTbl thead{display:none}
+  #rolesTbl,#rolesTbl tbody{display:block}
+  #rolesTbl tr{display:flex;flex-wrap:wrap;align-items:baseline;padding:10px 0 10px 26px;border-bottom:1px solid var(--hair);position:relative;row-gap:2px}
+  #rolesTbl td{border:0;padding:0;display:block}
+  #rolesTbl td.rk{position:absolute;left:0;top:11px;font-size:16px}
+  #rolesTbl td.co{flex:1;font-size:17px;min-width:0;white-space:normal}
+  #rolesTbl td.pay{font-size:13.5px;order:1;margin-left:8px}
+  #rolesTbl td.ti{flex-basis:100%;font-size:15px;margin:1px 0 2px}
+  #rolesTbl td.ti,#rolesTbl td.sm,#rolesTbl td.src,#rolesTbl td:last-child{order:2}
+  #rolesTbl td.sm,#rolesTbl td.src{font-family:var(--data);font-size:12.5px;color:var(--muted)}
+  #rolesTbl td.sm::after,#rolesTbl td.src::after{content:"\00b7";margin:0 6px}
+  #rolesTbl td.n.sm::after{content:none}
+  #rolesTbl td:nth-child(10){display:none}
+  #rolesTbl td:last-child{margin-left:auto}
+  #rolesTbl .out{display:inline-flex;align-items:center;min-height:44px;min-width:64px;justify-content:flex-end;border-bottom:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;margin:-12px 0}
+  #rolesTbl tr{padding-bottom:12px}
+  #rolesTbl td.empty{flex-basis:100%}
+  /* market: cards */
+  #mktTbl{display:none}
+  .mkt-cards{display:block}
+  .mkt-notes{flex-direction:column;align-items:flex-start;gap:4px}
+  .mkt-notes .floor-key{display:none}
+  .mcard{border-bottom:1px solid var(--hair);padding:11px 0 12px}
+  .mcard.selb{background:color-mix(in srgb,var(--teal) 8%,transparent);margin:0 -14px;padding-left:14px;padding-right:14px}
+  .mcard .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .mcard .co{font-weight:650;font-size:17px;line-height:1.2}
+  .mcard .co span{font-weight:400;font-style:italic;font-size:14px;color:var(--ink-2)}
+  .mcard .cnt{font-family:var(--data);font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mcard .tot{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+  .mcard .tot .v{flex:none}
+  .mcard .tot .v .label{display:block;font-size:11px}
+  .mcard .tot .v b{font-family:var(--data);font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;display:block}
+  .mcard .tot .v small{font-family:var(--data);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mcard .tot .rbw{flex:1;position:relative;padding-bottom:14px}
+  .ticks{position:absolute;left:0;right:0;bottom:0;height:12px;font-size:11px;color:var(--muted)}
+  .ticks span{position:absolute;transform:translateX(-50%)}
+  .ticks span:first-child{transform:none}
+  .ticks span:last-child{transform:translateX(-100%)}
+  .btn kbd{display:none}
+  .c-draft{display:flex;flex-direction:column}
+  .c-draft .cpbox{order:3;margin:14px 0 0}
+  .cpgrid{grid-template-columns:repeat(2,1fr)}
+  .cpgrid .tot{border-left:0;padding-left:0}
+  .mcard .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dotted var(--hair);padding-top:6px}
+  .mcard .parts .label{font-size:11px;display:block}
+  .mcard .parts b{font-family:var(--data);font-size:14.5px;font-variant-numeric:tabular-nums;display:block;line-height:1.2}
+  .mcard .parts small{font-family:var(--data);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mcard.hid{color:var(--muted);background:repeating-linear-gradient(-45deg,transparent 0 7px,rgba(92,78,68,.06) 7px 14px);margin:0 -14px;padding-left:14px;padding-right:14px}
+  .mcard.hid .co{color:var(--muted)}
+  .mcard.hid .why{font-style:italic;font-size:14px;margin-top:3px}
+  .mcard.hid .why b{font-family:var(--data);font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--muted);padding:1px 5px;border-radius:2px;margin-right:8px}
+}
+</style>
+</head>
+<body class="boot">
+<a class="skip" href="#inbox" id="skipDraft">Skip to Draft</a>
+<div class="page">
+  <div id="stickSentinel" aria-hidden="true"></div>
+  <nav class="bar" aria-label="Sections">
+    <div class="brand"><a class="mini" href="#inbox" aria-label="Jobs, Inbox">Jobs</a><span class="ed">Sat 26 Dec 2026 &middot; London edition</span></div>
+    <div class="tabs">
+      <a href="#inbox" data-tab="inbox">Inbox</a>
+      <a href="#roles" data-tab="roles">Roles</a>
+      <a href="#market" data-tab="market">Market</a>
+      <a href="#settings" data-tab="settings" class="settings">Settings</a>
+    </div>
+    <a class="chip" href="#inbox" id="chip"><b id="chipCount">4</b><span class="long" id="chipLong">Drafts waiting</span><span class="short" id="chipShort">Drafts</span></a>
+  </nav>
+
+  <main>
+  <!-- INBOX -->
+  <section class="view" id="v-inbox" aria-label="Inbox">
+    <div class="inbox">
+      <div class="threads reveal">
+        <button class="waiting-banner" id="mBanner" type="button">
+          <span><span class="big" id="mBig">4 Drafts waiting</span><span class="s">for your Approval</span></span>
+          <span class="go" aria-hidden="true">Review &#8594;</span>
+        </button>
+        <div class="threads-head">
+          <h2>Recruiter Threads</h2>
+          <span class="label" id="threadSummary">7 threads</span>
+        </div>
+        <div id="threadList" role="list"></div>
+        <p class="threads-foot"><span class="mbx"><span class="dot" aria-hidden="true"></span>Connected Mailbox: Gmail, read 4 min ago.</span> Jobs keeps the full text of Recruiter Threads only. Other mail is never stored.</p>
+      </div>
+      <article class="thread" id="thread" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="view" id="v-roles" aria-label="Roles">
+    <div class="sec-head reveal">
+      <div>
+        <div class="kicker">Openings &middot; ranked for your Profile</div>
+        <h2>Roles worth a look <em>this week</em></h2>
+      </div>
+      <p class="dek">The shared catalogue, gathered from every Job Source and ordered by how closely each Role fits your Profile.</p>
+    </div>
+    <div class="blocked-note" role="note">levels.fyi: blocked since 15 Nov <span>Its Comp Points stop there.</span></div>
+    <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filters">
+      <span class="ft-l">Filters</span><span class="ft-s" id="filterSummary">All Roles</span><span class="ft-c" id="filterCount">12 shown</span>
+    </button>
+    <div class="filters reveal d1" id="filters" role="group" aria-label="Filter Roles">
+      <label class="f"><span class="label">Location</span>
+        <select id="fLoc"><option value="">Anywhere</option><option>London</option><option>Remote UK</option><option>Cambridge</option><option>Edinburgh</option></select></label>
+      <label class="f"><span class="label">Level</span>
+        <select id="fLvl"><option value="">Any level</option><option>Senior</option><option>Staff</option><option>Principal</option></select></label>
+      <label class="f"><span class="label">Remote</span>
+        <select id="fRem"><option value="">Any policy</option><option>Remote</option><option>Hybrid</option><option>Office</option></select></label>
+      <label class="check"><input type="checkbox" id="fPay"> Has pay</label>
+      <span class="count" id="roleCount"></span>
+    </div>
+    <div class="roles-grid">
+      <div class="roles-main reveal d2">
+        <div class="tbl-wrap">
+          <table class="data" id="rolesTbl">
+            <thead><tr>
+              <th scope="col">#</th><th scope="col">Company</th><th scope="col">Title</th><th scope="col">Location</th><th scope="col">Remote</th><th scope="col">Level</th><th scope="col" class="n">Pay</th><th scope="col">Job Source</th><th scope="col" class="n">Age</th><th scope="col" class="n">Fit</th><th scope="col"><span class="sr">Link</span></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="side reveal d3">
+        <div class="box">
+          <h3>Job Sources</h3>
+          <ul class="srcs">
+            <li><span class="st"></span><span>Greenhouse</span><span class="c">412 Roles</span></li>
+            <li><span class="st"></span><span>Lever</span><span class="c">168 Roles</span></li>
+            <li><span class="st"></span><span>Ashby</span><span class="c">233 Roles</span></li>
+            <li><span class="st"></span><span>HN Who's Hiring</span><span class="c">96 Roles</span></li>
+            <li><span class="st"></span><span>LinkedIn</span><span class="c">501 Roles</span></li>
+            <li class="blocked"><span class="st"></span><span>levels.fyi</span><span class="c">blocked since 15 Nov</span></li>
+          </ul>
+          <p>levels.fyi refuses our requests. Its Comp Points stop at 15 Nov; the Market screen uses what came before.</p>
+        </div>
+        <div class="box">
+          <h3>Your Profile</h3>
+          <div class="profile-line"><b>Level</b> Staff</div>
+          <div class="profile-line"><b>Places</b> London, Remote UK</div>
+          <div class="profile-line"><b>Stack</b> Go, Kotlin, Kafka, Postgres</div>
+          <div class="profile-line"><b>Floor</b> <span class="private">Floor &middot; private</span><span class="floorslot"></span></div>
+        </div>
+        <div class="box">
+          <h3>Tomorrow's Digest</h3>
+          <p>4 Drafts waiting for Approval and 6 new Roles that match. Mailed at 07:00 if anything is still in it.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section class="view" id="v-market" aria-label="Market">
+    <div class="sec-head reveal">
+      <div>
+        <div class="kicker">Markets &middot; pay data &middot; GBP a year</div>
+        <h2>What London pays: <em>by company, level and place</em></h2>
+      </div>
+      <p class="dek">Pooled from every User's Comp Points. A Market Bucket shows once it holds 3 Comp Points and its recruiter mail figures come from 2 or more Users.</p>
+    </div>
+    <div class="market-grid">
+      <div class="market-main reveal d1">
+        <div class="tbl-wrap">
+          <table class="data mkt" id="mktTbl">
+            <thead><tr>
+              <th scope="col">Company</th>
+              <th scope="col">Level, place</th>
+              <th scope="col" class="n">Total<br><span style="font-weight:500;letter-spacing:.04em;text-transform:none">median, range</span></th>
+              <th scope="col" class="barh">Total range
+                <div class="axis num"><span style="left:0">£100k</span><span style="left:33.3%">£200k</span><span style="left:66.6%">£300k</span><span style="left:100%">£400k</span></div>
+                <span class="floorlab" id="floorLab">Floor &middot; private</span>
+              </th>
+              <th scope="col" class="n">Base</th>
+              <th scope="col" class="n">Bonus</th>
+              <th scope="col" class="n">Equity</th>
+              <th scope="col" class="n">Comp<br>Points</th>
+              <th scope="col" class="n">Users</th>
+            </tr></thead>
+          </table>
+        </div>
+        <div class="mkt-cards" id="mktCards"></div>
+        <div class="mkt-notes">
+          <span class="floor-key"><i aria-hidden="true"></i><span class="private">Floor &middot; private</span><span class="floorslot"></span></span>
+          <span>Equity is the yearly vest at grant value. Hidden buckets stay greyed until they qualify.</span>
+        </div>
+      </div>
+      <aside class="side cmp reveal d2">
+        <div class="box" id="cmpBox" tabindex="-1">
+          <h3>Compare a band</h3>
+          <label class="label" for="cmpSel" style="display:block;margin:6px 0 4px">Recruiter band from your threads</label>
+          <select id="cmpSel"></select>
+          <div id="cmpOut"></div>
+        </div>
+        <div class="box week">
+          <h3>This week, London</h3>
+          <div class="wk"><span>Staff, total median</span><span class="num">£298k <span class="up">&#9650;3.8%</span></span></div>
+          <div class="wk"><span>Senior, total median</span><span class="num">£205k <span class="up">&#9650;1.9%</span></span></div>
+          <div class="wk"><span>New Comp Points</span><span class="num">41</span></div>
+          <div class="wk"><span>Buckets shown, hidden</span><span class="num">11, 4</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-settings" aria-label="Settings">
+    <div class="sec-head"><div><div class="kicker">Settings</div><h2>Profile and Connected Mailbox</h2></div></div>
+    <div class="settings-p"><p>Profile, Floor, Connected Mailbox and LLM Key settings live here. Not part of this mock.</p>
+      <div class="side" style="padding:0;max-width:360px"><div class="box"><h3>Digest</h3>
+        <div class="wk"><span>Drafts waiting</span><span class="num" id="setCount">4</span></div>
+        <div class="wk"><span>New Roles that match</span><span class="num">6</span></div>
+        <div class="wk"><span>Mailed at</span><span class="num">07:00, only when there is something in it</span></div></div></div></div>
+  </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+
+var threads = [
+  {
+    id:"monzo", company:"Monzo", role:"Staff Backend Engineer, Payments Core", recruiter:"Tom Ashworth", org:"Harnham", agency:true,
+    age:"2 hrs", received:"today, 08:14", state:"draft",
+    headline:"Monzo wants a Staff Backend Engineer <em>for Payments Core</em>",
+    facts:{Role:"Staff Backend Engineer, Payments Core", Level:"Staff", Location:"London", Remote:"Hybrid, 2 days in office", Stack:"Go, Kafka, Postgres, AWS", Comp:null},
+    letters:[{from:"Tom Ashworth", date:"Today, 08:14", body:[
+      "Hi Viktor, hope you're well!",
+      "Monzo have asked me, exclusively, to find a Staff Backend Engineer for their Payments Core team. They're rebuilding the ledger that moves every penny for 12 million customers, so it's a genuinely career-defining piece of work.",
+      "Hybrid, 2 days a week in the London office. Go and Kafka on AWS, which lines up really well with your background.",
+      "The package is very competitive and they'll flex for the right person. Do you have 15 minutes for a quick call this week? They want shortlists by Friday so things are moving fast!",
+      "Best, Tom"
+    ]}],
+    draft:{kind:"Probe Reply", to:"Tom Ashworth <tom.ashworth@harnham.com>", body:"Hi Tom,\n\nThanks for getting in touch. Before a call, could you send me:\n\n- the base, bonus and equity band\n- the level, and who the role reports to\n- where the team sits and how many office days are fixed\n- what Payments Core owns and how big the team is\n\nWith that I can tell you quickly whether it's worth a call.\n\nViktor"}
+  },
+  {
+    id:"stripe", company:"Stripe", role:"Staff Software Engineer, Ledger", recruiter:"Priya Nair", org:"Stripe", agency:false,
+    age:"1 day", received:"yesterday, 16:42", state:"follow",
+    headline:"Stripe names its band <em>for the Ledger role</em>",
+    facts:{Role:"Staff Software Engineer, Ledger", Level:"Staff (L4)", Location:"London", Remote:"Hybrid, 3 days in office", Stack:"Ruby, Java, Scala", Comp:"£170k–£185k base, 10% bonus, £360k RSUs over 4 yrs"},
+    letters:[
+      {from:"Priya Nair", date:"17 Dec", collapsed:true, body:"Hi Viktor,\n\nI'm on the infrastructure recruiting team at Stripe. We're growing the Ledger team in London and your profile stood out. Would you be open to hearing more? Happy to share details on a call."},
+      {from:"You, Probe Reply", date:"18 Dec", collapsed:true, body:"Hi Priya,\n\nThanks for the note. Before a call, could you send the base, bonus and equity band, the level, the office pattern and what the Ledger team owns?\n\nViktor"},
+      {from:"Priya Nair", date:"Yesterday, 16:42", body:[
+        "Hi Viktor, thanks for the clear questions!",
+        "The role is Staff (L4). Base is £170k to £185k, annual bonus target is 10%, and the RSU grant is around £360k vesting over four years. Ledger is 9 engineers in London, 3 days a week in the office, and owns the double-entry system behind every Stripe balance.",
+        "Could we get you in front of the hiring manager next week? Let me know a couple of times that work.",
+        "Priya"
+      ]}
+    ],
+    comp:{base:178, bonus:18, equity:90, total:286, bucket:"Stripe, Staff, London", median:295},
+    draft:{kind:"Follow-up Reply", to:"Priya Nair <pnair@stripe.com>", body:"Hi Priya,\n\nThanks, that's clear and the band works for me to take this further.\n\nI can do a 30 minute call with the hiring manager on Tuesday or Wednesday afternoon next week. Could you send their name and the interview steps before then?\n\nViktor"}
+  },
+  {
+    id:"anthropic", company:"Anthropic", role:"Software Engineer, Inference", recruiter:"Sasha Whitfield", org:"Anthropic", agency:false,
+    age:"5 hrs", received:"today, 05:02", state:"draft",
+    headline:"Anthropic is hiring for inference <em>and states a base range</em>",
+    facts:{Role:"Software Engineer, Inference", Level:"Senior", Location:"London", Remote:"Hybrid, 25% in office", Stack:"Python, Rust, Kubernetes", Comp:"£180k–£210k base; equity not stated"},
+    letters:[{from:"Sasha Whitfield", date:"Today, 05:02", body:[
+      "Hi Viktor,",
+      "I recruit for the inference team in London. We're hiring engineers to build the serving systems behind our models: scheduling, batching and reliability at very large scale.",
+      "The salary range for this role is £180,000 to £210,000 base plus equity. We expect people in the office about a quarter of the time.",
+      "Would you be open to a 20 minute chat in the new year?",
+      "Sasha"
+    ]}],
+    draft:{kind:"Probe Reply", to:"Sasha Whitfield <sasha@anthropic.com>", body:"Hi Sasha,\n\nThanks for the note and for stating the base range. Could you also send:\n\n- the equity grant and any bonus\n- the level this maps to\n- what the inference team owns and its size\n\nThen I can tell you whether a chat makes sense.\n\nViktor"}
+  },
+  {
+    id:"wise", company:"Wise", role:"Senior Engineer, Platform", recruiter:"Hannah Cole", org:"Burns Sheehan", agency:true,
+    age:"1 day", received:"yesterday, 11:20", state:"draft",
+    headline:"Wise platform role arrives <em>with no numbers attached</em>",
+    facts:{Role:"Senior Engineer, Platform", Level:"Senior", Location:"London", Remote:"Hybrid, flexible", Stack:"Java, Kotlin, Kubernetes", Comp:null},
+    letters:[{from:"Hannah Cole", date:"Yesterday, 11:20", body:[
+      "Hi Viktor! Hope you've had a good week.",
+      "I've got an amazing Senior Platform Engineer opportunity with Wise. Super flexible hybrid setup, huge scale and a brilliant engineering culture.",
+      "Salary is market-leading and there's a great benefits package. Are you free for a quick chat today or tomorrow? I've got a few strong people in the mix already.",
+      "Hannah"
+    ]}],
+    draft:{kind:"Probe Reply", to:"Hannah Cole <hannah.c@burnssheehan.co.uk>", body:"Hi Hannah,\n\nThanks for thinking of me. Before a chat, could you send:\n\n- the base, bonus and equity band\n- the level\n- the office pattern in practice\n- which platform team it is and its size\n\nViktor"}
+  },
+  {
+    id:"janestreet", company:"Jane Street", role:"Software Engineer, Trading Systems", recruiter:"Marcus Webb", org:"Oxford Knight", agency:true,
+    age:"3 days", received:"23 Dec", state:"replied",
+    headline:"Jane Street trading systems: <em>waiting on the recruiter</em>",
+    facts:{Role:"Software Engineer, Trading Systems", Level:"Senior", Location:"London", Remote:"Office, 5 days", Stack:"OCaml", Comp:null},
+    letters:[{from:"Marcus Webb", date:"23 Dec", body:[
+      "Viktor, quick one. I've got a confidential brief from Jane Street for strong systems engineers. OCaml is taught on the job. Top of market comp, I promise it's worth a conversation. When can we speak?",
+      "Marcus"
+    ]}],
+    settled:{kind:"Probe Reply, sent 23 Dec", body:"Hi Marcus,\n\nCould you send the base and bonus range, the level and the team before we speak?\n\nViktor"}
+  },
+  {
+    id:"revolut", company:"Revolut", role:"Senior Backend Engineer, Crypto", recruiter:"Kasia Nowak", org:"Revolut", agency:false,
+    age:"5 days", received:"21 Dec", state:"ignored",
+    headline:"Revolut crypto backend role, <em>set aside</em>",
+    facts:{Role:"Senior Backend Engineer, Crypto", Level:"Senior", Location:"London", Remote:"Office, 4 days", Stack:"Java, Spring", Comp:"Up to £130k base, bonus not stated"},
+    letters:[{from:"Kasia Nowak", date:"21 Dec", body:[
+      "Hi Viktor, we are scaling our crypto team aggressively and I'd love to tell you more. Base up to £130k plus a strong bonus and share options. Interviews this week!",
+      "Kasia"
+    ]}],
+    settled:{ignored:true, kind:"Ignored 21 Dec", body:"No reply was sent. The stated base was recorded as a Comp Point."}
+  },
+  {
+    id:"deepmind", company:"Google DeepMind", role:"Senior SWE, Gemini Serving", recruiter:"Ben Okafor", org:"Lorien", agency:true,
+    age:"6 days", received:"20 Dec", state:"replied",
+    headline:"DeepMind serving role: <em>Probe Reply sent</em>",
+    facts:{Role:"Senior SWE, Gemini Serving", Level:"Senior (L5)", Location:"London, King's Cross", Remote:"Hybrid, 3 days", Stack:"C++, Python, TPU", Comp:null},
+    letters:[{from:"Ben Okafor", date:"20 Dec", body:[
+      "Hi Viktor, I'm supporting Google DeepMind on a handful of Senior SWE hires in Gemini serving. Very competitive Google package. Fancy a call before Christmas?",
+      "Ben"
+    ]}],
+    settled:{kind:"Probe Reply, sent 20 Dec", body:"Hi Ben,\n\nCould you send the level, the base, bonus and equity band, and the team before a call?\n\nViktor"}
+  }
+];
+
+var roles = [
+  {co:"Stripe", ti:"Staff Software Engineer, Ledger", loc:"London", rem:"Hybrid", lvl:"Staff", pay:"£170k–£185k", src:"Greenhouse", age:"2d", fit:94},
+  {co:"Anthropic", ti:"Software Engineer, Inference", loc:"London", rem:"Hybrid", lvl:"Senior", pay:"£180k–£210k", src:"Ashby", age:"1d", fit:92},
+  {co:"Monzo", ti:"Staff Engineer, Payments Core", loc:"London", rem:"Hybrid", lvl:"Staff", pay:null, src:"Greenhouse", age:"3d", fit:90},
+  {co:"Google DeepMind", ti:"Staff SWE, Gemini Serving", loc:"London", rem:"Hybrid", lvl:"Staff", pay:null, src:"LinkedIn", age:"5d", fit:88},
+  {co:"Cleo", ti:"Staff Backend Engineer", loc:"Remote UK", rem:"Remote", lvl:"Staff", pay:"£150k–£170k", src:"Ashby", age:"4d", fit:85},
+  {co:"Synthesia", ti:"Senior Platform Engineer", loc:"London", rem:"Hybrid", lvl:"Senior", pay:"£120k–£145k", src:"Ashby", age:"6d", fit:81},
+  {co:"Jane Street", ti:"Software Engineer", loc:"London", rem:"Office", lvl:"Senior", pay:null, src:"Greenhouse", age:"1w", fit:80},
+  {co:"Wise", ti:"Senior Engineer, Platform", loc:"London", rem:"Hybrid", lvl:"Senior", pay:"£105k–£125k", src:"Lever", age:"2d", fit:78},
+  {co:"XTX Markets", ti:"Senior Developer, Core Infrastructure", loc:"London", rem:"Office", lvl:"Senior", pay:"£180k–£200k", src:"HN Who's Hiring", age:"1w", fit:77},
+  {co:"PostHog", ti:"Senior Product Engineer", loc:"Remote UK", rem:"Remote", lvl:"Senior", pay:"£115k–£140k", src:"Ashby", age:"3d", fit:74},
+  {co:"Arm", ti:"Principal Software Engineer, Compilers", loc:"Cambridge", rem:"Hybrid", lvl:"Principal", pay:null, src:"LinkedIn", age:"2w", fit:70},
+  {co:"Skyscanner", ti:"Senior Software Engineer, Search", loc:"Edinburgh", rem:"Hybrid", lvl:"Senior", pay:"£95k–£118k", src:"Lever", age:"9d", fit:66}
+];
+
+// Market Buckets grouped by company. [median, min, max] in £k a year.
+var groups = [
+  {co:"Stripe", rows:[
+    {id:"stripe-staff", lv:"Staff", loc:"London", tot:[295,262,340], base:[182,170,195], bonus:[18,12,24], eq:[95,70,130], cp:9, u:5},
+    {id:"stripe-senior", lv:"Senior", loc:"London", tot:[217,190,245], base:[148,135,160], bonus:[14,10,18], eq:[55,40,75], cp:7, u:4}]},
+  {co:"Google DeepMind", rows:[
+    {id:"gdm-staff", lv:"Staff", loc:"London", tot:[348,300,395], base:[190,175,210], bonus:[38,30,50], eq:[120,90,150], cp:6, u:4},
+    {id:"gdm-senior", lv:"Senior", loc:"London", tot:[233,205,265], base:[150,140,165], bonus:[23,18,28], eq:[60,45,80], cp:8, u:5}]},
+  {co:"Anthropic", rows:[
+    {id:"anthropic-senior", lv:"Senior", loc:"London", tot:[335,300,360], base:[195,180,210], bonus:[0,0,0], eq:[140,110,150], cp:4, u:3}]},
+  {co:"Jane Street", rows:[
+    {id:"js-senior", lv:"Senior", loc:"London", tot:[255,225,273], base:[200,175,210], bonus:[55,40,63], eq:[0,0,0], cp:3, u:2}]},
+  {co:"XTX Markets", rows:[
+    {id:"xtx-senior", lv:"Senior", loc:"London", hidden:"recruiter Comp Points from 1 User, needs 2", cp:4, u:1}]},
+  {co:"Monzo", rows:[
+    {id:"monzo-staff", lv:"Staff", loc:"London", tot:[188,170,210], base:[155,145,170], bonus:[0,0,8], eq:[30,20,45], cp:5, u:3},
+    {id:"monzo-senior", lv:"Senior", loc:"London", tot:[148,132,165], base:[128,118,138], bonus:[0,0,6], eq:[18,10,25], cp:6, u:4},
+    {id:"monzo-staff-edi", lv:"Staff", loc:"Edinburgh", hidden:"2 Comp Points, needs 3", cp:2, u:2}]},
+  {co:"Cleo", rows:[
+    {id:"cleo-staff", lv:"Staff", loc:"Remote UK", tot:[178,160,195], base:[158,148,170], bonus:[0,0,0], eq:[20,10,30], cp:3, u:3}]},
+  {co:"Revolut", rows:[
+    {id:"revolut-senior", lv:"Senior", loc:"London", tot:[150,120,180], base:[115,100,130], bonus:[15,8,20], eq:[20,0,40], cp:5, u:3}]},
+  {co:"Wise", rows:[
+    {id:"wise-senior", lv:"Senior", loc:"London", tot:[150,125,170], base:[118,105,130], bonus:[10,5,15], eq:[22,12,30], cp:4, u:3},
+    {id:"wise-staff", lv:"Staff", loc:"London", hidden:"2 Comp Points, needs 3", cp:2, u:2}]},
+  {co:"Meta", rows:[
+    {id:"meta-staff", lv:"Staff", loc:"London", hidden:"1 Comp Point, needs 3", cp:1, u:1}]}
+];
+var bands = [
+  {id:"stripe", label:"Stripe, Priya Nair: Staff, London", bucket:"stripe-staff", who:"Priya Nair", parts:{base:178, bonus:18, eq:90, tot:286}},
+  {id:"anthropic", label:"Anthropic, Sasha Whitfield: Senior, London", bucket:"anthropic-senior", who:"Sasha Whitfield", parts:{base:195}},
+  {id:"revolut", label:"Revolut, Kasia Nowak: Senior, London", bucket:"revolut-senior", who:"Kasia Nowak", parts:{base:130}}
+];
+var FLOOR = 250; // private to this User; value shown only after "Show my Floor"
+var floorShown = false;
+
+var selected = "monzo";
+var editing = false;
+var $ = function(s){return document.querySelector(s)};
+var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var money = function(v){return v===0 ? "none" : "£"+v+"k"};
+var span = function(a){return a[1]===a[2] ? "" : a[1]===0 ? "up to £"+a[2]+"k" : "£"+a[1]+"k–£"+a[2]+"k"};
+var mq = window.matchMedia("(max-width: 760px)");
+
+var stateLabel = {draft:"Draft waiting", follow:"Follow-up waiting", replied:"Replied", ignored:"Ignored"};
+var stateClass = {draft:"s-draft", follow:"s-follow", replied:"s-replied", ignored:"s-ignored"};
+function byId(id){return threads.filter(function(t){return t.id===id})[0]}
+function waiting(){return threads.filter(function(t){return t.state==="draft"||t.state==="follow"})}
+
+function updateCounts(){
+  var n = waiting().length;
+  var word = n===1 ? "Draft" : "Drafts";
+  $("#chipCount").textContent = n;
+  $("#chipLong").textContent = word+" waiting";
+  $("#chipShort").textContent = word;
+  $("#chip").classList.toggle("none", n===0);
+  $("#chip").setAttribute("aria-label", n+" "+word+" waiting for Approval");
+  $("#setCount").textContent = n;
+  $("#mBig").textContent = n+" "+word+" waiting";
+  $("#threadSummary").textContent = n+" of "+threads.length+" waiting";
+}
+
+function renderList(){
+  $("#threadList").innerHTML = threads.map(function(t){
+    var chip = t.comp ? '<span class="cp-chip">Comp Point '+money(t.comp.total)+'</span>' : '';
+    return '<div role="listitem"><button type="button" class="trow" data-id="'+t.id+'" aria-current="'+(t.id===selected)+'">'+
+      '<div class="l1"><span class="co">'+esc(t.company)+chip+'</span><span class="age">'+t.age+'</span></div>'+
+      '<div class="ti">'+esc(t.role)+'</div>'+
+      '<div class="l3"><span class="by">'+esc(t.recruiter)+', '+(t.agency?esc(t.org)+' (agency)':'in-house')+'</span>'+
+      '<span class="state '+stateClass[t.state]+'">'+stateLabel[t.state]+'</span></div>'+
+    '</button></div>';
+  }).join("");
+}
+
+function letterHTML(t){
+  return t.letters.map(function(l){
+    if(l.collapsed){
+      return '<details class="earlier"><summary><span><b>'+esc(l.from)+'</b></span><span>'+esc(l.date)+'</span></summary><div class="body">'+esc(l.body)+'</div></details>';
+    }
+    return '<p class="meta">'+esc(l.from)+' &middot; '+esc(l.date)+'</p>'+l.body.map(function(p){return '<p>'+esc(p)+'</p>'}).join("");
+  }).join("");
+}
+
+function factsHTML(t){
+  var order = ["Role","Level","Location","Remote","Stack","Comp"];
+  return '<dl class="facts">'+order.map(function(k){
+    var v = t.facts[k], miss = v===null || v===undefined;
+    var cls = (k==="Comp"?"comp ":"")+((k==="Role"||(k==="Comp"&&!miss))?"wide":"");
+    return '<div class="'+cls+'"><dt>'+k+'</dt><dd class="'+(miss?"missing":"")+'">'+(miss?"not stated":esc(v))+'</dd></div>';
+  }).join("")+'</dl>';
+}
+
+function compHTML(t){
+  if(!t.comp) return '';
+  var c = t.comp, d = c.total - c.median;
+  var cell = function(l,v,cls){return '<div class="'+(cls||"")+'"><span class="label">'+l+'</span><b class="num">'+money(v)+'</b></div>'};
+  return '<div class="cpbox"><div class="label">Comp Point recorded &middot; from '+esc(t.recruiter.split(" ")[0])+'&rsquo;s answer</div>'+
+    '<div class="cpgrid">'+cell("Base, mid",c.base)+cell("Bonus",c.bonus)+cell("Equity / yr",c.equity)+cell("Total",c.total,"tot")+'</div>'+
+    '<div class="vs">Market Bucket '+esc(c.bucket)+': median <b class="num">'+money(c.median)+'</b>. This band sits <b class="num '+(d<0?"down":"up")+'">'+money(Math.abs(d))+(d<0?" under":" over")+'</b>.</div>'+
+    (floorShown
+      ? '<div class="flq">Your <span class="private">Floor &middot; private</span> is <b class="num">'+money(FLOOR)+'</b>: this band is <b class="'+(c.total>=FLOOR?"up":"down")+'">'+(c.total>=FLOOR?"above":"under")+' by '+money(Math.abs(c.total-FLOOR))+'</b>. <button type="button" class="showfloor" data-floor="1">Hide</button></div>'
+      : '<div class="flq"><span class="private">Floor &middot; private</span><button type="button" class="showfloor" data-floor="1">Show my Floor</button></div>')+'</div>';
+}
+
+function evalDraft(text, kind){
+  var num = text.match(/£\s?\d[\d,.]*\s?k?|\b\d+(?:[.,]\d+)?\s?k\b|\bsalar(?:y|ies)\b/i);
+  var floorRe = new RegExp("(^|[^\\d])"+FLOOR+"(k|,000)?(?![\\d])","i");
+  var commit = text.match(/\b(i'?m (?:very |really )?interested|sounds (?:great|perfect)|i accept|accept the offer|count me in|i'?m in\b|not interested|no thanks|i'?ll pass|i decline|happy to (?:proceed|move forward|accept))/i);
+  var third;
+  if(kind==="Probe Reply") third = commit ? 'found "'+commit[0]+'"' : null;
+  else third = commit ? 'found "'+commit[0]+'"' : (/\bcall\b/i.test(text) ? null : "no call request found");
+  return {num: num ? num[0].trim() : null, floor: floorRe.test(text), third: third};
+}
+function checksHTML(kind, text){
+  var r = evalDraft(text||"", kind);
+  var thirdLabel = kind==="Probe Reply" ? "neither yes nor no" : "asks for a call, commits to nothing";
+  var li = function(ok,label,why){return '<li class="'+(ok?"ok":"bad")+'">'+label+(ok?"":'<span class="why">'+esc(why)+'</span>')+'</li>'};
+  var bad = r.num||r.floor||r.third;
+  return '<ul class="checks" id="checks" aria-live="polite" aria-label="Draft checks">'+
+    li(!r.num,"no numbers about you",'found "'+r.num+'"')+
+    li(!r.floor,"Floor not stated","your Floor appears in the text")+
+    li(!r.third,thirdLabel,r.third||"")+'</ul>'+
+    (bad?'<p class="held" id="held">Send is held until the Draft passes every check.</p>':'');
+}
+function draftOk(text, kind){var r=evalDraft(text, kind);return !r.num && !r.floor && !r.third;}
+
+function draftHTML(t){
+  if(t.draft){
+    var d = t.draft;
+    return '<div class="draft" id="draftCard" tabindex="-1" aria-label="'+d.kind+' Draft"><div class="draft-h"><span class="kicker">'+d.kind+' &middot; Draft</span><span class="ns">not sent</span></div>'+
+      '<div class="draft-to">To: '+esc(d.to)+'</div>'+
+      '<div class="draft-body" id="draftBody" aria-label="'+d.kind+' text" role="textbox" aria-multiline="true" contenteditable="'+(editing?"true":"false")+'">'+esc(d.body)+'</div>'+
+      '<div class="actions" role="group" aria-label="Approval">'+
+        '<button type="button" class="btn send" data-act="send" aria-keyshortcuts="s"'+(draftOk(d.body,d.kind)?'':' disabled')+'>Send<kbd>S</kbd></button>'+
+        '<button type="button" class="btn edit" data-act="edit" aria-keyshortcuts="e" aria-pressed="'+editing+'">'+(editing?"Done":"Edit")+'<kbd>E</kbd></button>'+
+        '<button type="button" class="btn ignore" data-act="ignore" aria-keyshortcuts="i">Ignore<kbd>I</kbd></button>'+
+      '</div><div id="checkSlot">'+checksHTML(d.kind,d.body)+'</div></div>';
+  }
+  var s = t.settled;
+  var bar = '<div class="actions settled-bar" role="group" aria-label="Next">'+
+    (waiting().length ? '<button type="button" class="btn send" data-act="next">Next Draft &#8594;</button>' : '')+
+    '<button type="button" class="btn edit" data-act="back">All threads</button></div>';
+  return '<div class="settled'+(s.ignored?" ign":"")+'"><div class="label">'+esc(s.kind)+'</div><div class="body">'+esc(s.body)+'</div>'+bar+'</div>';
+}
+
+function mfactsHTML(t){
+  var c;
+  if(t.comp){ var d=t.comp.total-t.comp.median; c='<b>Comp Point '+money(t.comp.total)+' total</b> <span class="mf-o">'+money(Math.abs(d))+(d<0?' under':' over')+' bucket median</span>'; }
+  else if(t.facts.Comp==null) c='<b class="miss">Comp not stated</b> <span class="mf-o">'+esc(t.facts.Level)+', '+esc(t.facts.Location)+'</span>';
+  else c='<b>Comp</b> <span class="mf-o">'+esc(t.facts.Comp)+'</span>';
+  return '<details class="mfacts"><summary><span class="mf-c">'+c+'</span><span class="mf-x">All fields</span></summary><div class="mf-body">'+factsHTML(t)+compHTML(t)+'</div></details>';
+}
+
+function renderThread(animate){
+  var t = byId(selected);
+  var who = t.agency ? esc(t.org)+' (agency)' : 'in-house at '+esc(t.org);
+  var draftTitle = t.draft ? t.draft.kind : (t.settled.ignored ? "Approval" : "Reply");
+  var el = $("#thread");
+  el.innerHTML =
+    '<button type="button" class="back" id="backBtn">&#8592; Recruiter Threads</button>'+
+    '<header class="t-head reveal d1"><div class="kicker">Recruiter Thread &middot; '+stateLabel[t.state]+'</div>'+
+      '<h2>'+t.headline+'</h2>'+
+      '<div class="byline">From <b>'+esc(t.recruiter)+'</b>, '+who+'<span class="sep rcv-sep">|</span><span class="rcv">received '+esc(t.received)+'</span><span class="sep co-sep">|</span><span class="coname">'+esc(t.company)+'</span></div></header>'+
+    mfactsHTML(t)+
+    '<div class="cols">'+
+      '<section class="col c-letter letter reveal d2"><div class="col-h"><span class="label">'+(t.letters.length>1?"The correspondence":"The recruiter's mail")+'</span></div>'+letterHTML(t)+'</section>'+
+      '<section class="col c-facts reveal d3"><div class="col-h"><span class="label">What Jobs read</span></div>'+factsHTML(t)+
+        '<button type="button" class="research" data-act="research"><span>Request Company Research<small>Pay bands and red flags, on your LLM Key</small></span><span aria-hidden="true">&#8594;</span></button></section>'+
+      '<section class="col c-draft reveal d4"><div class="col-h"><span class="label">'+draftTitle+'</span><span class="label" style="color:var(--claret)">'+(t.draft?"Needs Approval":"")+'</span></div>'+compHTML(t)+draftHTML(t)+'</section>'+
+    '</div>';
+  if(animate){ el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+}
+
+function openThread(id, push){
+  selected = id; editing = false;
+  renderList(); renderThread(true);
+  if(mq.matches){ document.body.classList.add("t-open"); window.scrollTo(0,0); }
+  if(push) history.replaceState(null,"","#inbox/"+id);
+}
+
+function toast(kind,msg,actions,ms){
+  var el = $("#toast");
+  el.innerHTML = '<span><b>'+kind+'</b>'+esc(msg)+'</span>'+(actions||[]).map(function(a,i){return '<button type="button" data-t="'+i+'">'+a.label+'</button>'}).join("");
+  el._actions = actions||[];
+  el.classList.add("on");
+  el.classList.toggle("act", !!(actions&&actions.length));
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){el.classList.remove("on")}, ms||2600);
+}
+$("#toast").addEventListener("click",function(e){
+  var b = e.target.closest("button[data-t]"); if(!b) return;
+  var a = this._actions[+b.dataset.t]; this.classList.remove("on"); if(a) a.fn();
+});
+var lastUndo = null;
+function undoLast(){
+  if(!lastUndo) return;
+  var t = byId(lastUndo.id);
+  t.state = lastUndo.state; t.draft = lastUndo.draft; t.settled = lastUndo.settled;
+  lastUndo = null;
+  location.hash = "#inbox"; openThread(t.id,true);
+  updateCounts(); renderList(); renderThread(true);
+  toast("Undone","Nothing left your Connected Mailbox. The Draft is back.");
+}
+function settleActions(){
+  var acts = [{label:"Undo", fn:undoLast}];
+  if(waiting().length && !mq.matches) acts.push({label:"Next Draft &#8594;", fn:function(){openFirstWaiting()}});
+  return acts;
+}
+
+$("#threadList").addEventListener("click",function(e){
+  var b = e.target.closest(".trow"); if(b) openThread(b.dataset.id,true);
+});
+function openFirstWaiting(e){
+  var w = waiting();
+  if(w.length){ if(e) e.preventDefault(); location.hash = "#inbox"; openThread(w[0].id,true); }
+}
+$("#mBanner").addEventListener("click",function(){openFirstWaiting()});
+$("#chip").addEventListener("click",openFirstWaiting);
+$("#thread").addEventListener("click",function(e){
+  if(e.target.closest("#backBtn")){document.body.classList.remove("t-open");history.replaceState(null,"","#inbox");return;}
+  var a = e.target.closest("[data-act]"); if(!a) return;
+  var t = byId(selected), act = a.dataset.act;
+  if(act==="research"){toast("Queued","Company Research on "+t.company+" will be ready in about 2 minutes.");return;}
+  if(act==="edit"){
+    if(editing){ t.draft.body = $("#draftBody").innerText; editing=false; renderThread(false); }
+    else {
+      editing=true; renderThread(false);
+      var nb=$("#draftBody"); nb.focus();
+      var r=document.createRange(); r.selectNodeContents(nb); r.collapse(false);
+      var s=getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    return;
+  }
+  if(act==="next"){ openFirstWaiting(); return; }
+  if(act==="back"){ document.body.classList.remove("t-open"); history.replaceState(null,"","#inbox"); return; }
+  if(act==="send"){
+    var text = editing ? $("#draftBody").innerText : t.draft.body, kind = t.draft.kind;
+    if(!draftOk(text,kind)) return;
+    lastUndo = {id:t.id, state:t.state, draft:{kind:kind,to:t.draft.to,body:text}, settled:t.settled};
+    t.settled = {kind:kind+", sent just now", body:text};
+    t.draft = null; t.state = "replied"; editing=false;
+    updateCounts(); renderList(); renderThread(true);
+    toast("Sent",kind+" to "+t.recruiter+". Undo within 10 s.", settleActions(), 10000);
+    return;
+  }
+  if(act==="ignore"){
+    lastUndo = {id:t.id, state:t.state, draft:t.draft, settled:t.settled};
+    t.settled = {ignored:true, kind:"Ignored just now", body:"No reply was sent. "+t.recruiter+" hears nothing from you."};
+    t.draft = null; t.state = "ignored"; editing=false;
+    updateCounts(); renderList(); renderThread(true);
+    toast("Ignored",t.company+" set aside. Nothing was sent.", settleActions(), 10000);
+    return;
+  }
+  updateCounts(); renderList(); renderThread(true);
+});
+
+$("#thread").addEventListener("input",function(e){
+  if(e.target.id!=="draftBody") return;
+  var t = byId(selected), text = e.target.innerText;
+  $("#checkSlot").innerHTML = checksHTML(t.draft.kind, text);
+  $(".btn.send").disabled = !draftOk(text, t.draft.kind);
+});
+document.addEventListener("keydown",function(e){
+  if(!document.body.classList.contains("tab-inbox") || e.metaKey || e.ctrlKey || e.altKey) return;
+  var tg = e.target;
+  if(tg.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
+  var map = {s:"send", e:"edit", i:"ignore"}, act = map[e.key.toLowerCase()];
+  if(!act) return;
+  var b = document.querySelector('#thread .actions [data-act="'+act+'"]');
+  if(b && !b.disabled){ e.preventDefault(); b.click(); }
+});
+$("#skipDraft").addEventListener("click",function(e){
+  e.preventDefault();
+  if(!document.body.classList.contains("tab-inbox")) location.hash = "#inbox";
+  if(!byId(selected).draft) openFirstWaiting(); else if(mq.matches) openThread(selected,true);
+  var d = $("#draftCard"); if(d) d.focus();
+});
+
+/* ---------- roles ---------- */
+function renderRoles(){
+  var loc=$("#fLoc").value, lvl=$("#fLvl").value, rem=$("#fRem").value, pay=$("#fPay").checked;
+  var rows = roles.filter(function(r){
+    return (!loc||r.loc===loc)&&(!lvl||r.lvl===lvl)&&(!rem||r.rem===rem)&&(!pay||r.pay);
+  });
+  $("#roleCount").textContent = rows.length+" of "+roles.length+" Roles shown";
+  $("#filterCount").textContent = rows.length+" shown";
+  var parts = [loc,lvl,rem,pay?"has pay":""].filter(Boolean);
+  $("#filterSummary").textContent = parts.length ? parts.join(", ") : "All Roles";
+  var tb = $("#rolesTbl tbody");
+  if(!rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">No Role matches these filters. Widen the location or level.</td></tr>';return;}
+  tb.innerHTML = rows.map(function(r){
+    var i = roles.indexOf(r)+1;
+    return '<tr><td class="rk">'+i+'</td><td class="co">'+esc(r.co)+'</td><td class="ti">'+esc(r.ti)+'</td>'+
+      '<td class="sm">'+r.loc+'</td><td class="sm">'+r.rem+'</td><td class="sm">'+r.lvl+'</td>'+
+      '<td class="n pay '+(r.pay?"num":"none")+'">'+(r.pay?r.pay:"not stated")+'</td>'+
+      '<td class="src">'+esc(r.src)+'</td><td class="n num sm">'+r.age+'</td>'+
+      '<td class="n"><span class="match num"><i><b style="width:'+r.fit+'%"></b></i>'+r.fit+'</span></td>'+
+      '<td><a class="out" href="#roles" data-out="1" aria-label="Open '+esc(r.co)+' '+esc(r.ti)+' on '+esc(r.src)+'">Open &#8599;</a></td></tr>';
+  }).join("");
+}
+["#fLoc","#fLvl","#fRem","#fPay"].forEach(function(s){$(s).addEventListener("change",renderRoles)});
+$("#rolesTbl").addEventListener("click",function(e){ if(e.target.closest("[data-out]")) e.preventDefault(); });
+$("#filterToggle").addEventListener("click",function(){
+  var open = this.getAttribute("aria-expanded")!=="true";
+  this.setAttribute("aria-expanded",open);
+  $("#filters").classList.toggle("open",open);
+});
+
+/* ---------- floor (private) ---------- */
+function renderFloorSlots(){
+  document.body.classList.toggle("floor-on",floorShown);
+  document.querySelectorAll(".floorslot").forEach(function(el){
+    el.innerHTML = floorShown
+      ? '<span class="floorval">'+money(FLOOR)+' total</span><button type="button" class="showfloor" data-floor="1">Hide</button>'
+      : '<button type="button" class="showfloor" data-floor="1">Show my Floor</button>';
+  });
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("[data-jump]")){ var cb=$("#cmpBox"); cb.scrollIntoView({behavior:"smooth",block:"start"}); cb.focus({preventScroll:true}); return; }
+  if(e.target.closest("[data-floor]")){
+    if(editing && $("#draftBody")) byId(selected).draft.body = $("#draftBody").innerText;
+    floorShown=!floorShown; renderMarket();
+    if(document.body.classList.contains("tab-inbox")) renderThread(false);
+  }
+});
+
+/* ---------- market ---------- */
+function pos(v){return Math.max(0,Math.min(100,(v-100)/300*100))}
+function rangeBar(k){
+  return '<div class="rb" aria-label="Total range '+span(k.tot)+', median '+money(k.tot[0])+'"><span class="track"></span>'+
+    '<span class="span" style="left:'+pos(k.tot[1])+'%;width:'+(pos(k.tot[2])-pos(k.tot[1]))+'%"></span>'+
+    '<span class="md" style="left:'+pos(k.tot[0])+'%"></span>'+
+    (floorShown?'<span class="fl" style="left:'+pos(FLOOR)+'%" aria-hidden="true"></span>':'')+'</div>';
+}
+function findBucket(id){
+  for(var i=0;i<groups.length;i++) for(var j=0;j<groups[i].rows.length;j++) if(groups[i].rows[j].id===id) return {co:groups[i].co, k:groups[i].rows[j]};
+  return null;
+}
+var selBand = "stripe";
+function renderMarket(){
+  var b = bands.filter(function(x){return x.id===selBand})[0];
+  var cell = function(a){return '<td class="n num"><span class="med">'+money(a[0])+'</span><span class="rng">'+span(a)+'</span></td>'};
+  var bodies = groups.map(function(g){
+    return '<tbody>'+g.rows.map(function(k,j){
+      var head = j===0 ? '<th scope="rowgroup" class="co" rowspan="'+g.rows.length+'">'+esc(g.co)+'</th>' : '';
+      if(k.hidden){
+        return '<tr class="hid">'+head+'<td class="lv">'+k.lv+', '+k.loc+'</td>'+
+          '<td class="why" colspan="5"><b>Hidden</b>'+esc(k.hidden)+'</td>'+
+          '<td class="n num">'+k.cp+'</td><td class="n num">'+k.u+'</td></tr>';
+      }
+      return '<tr class="live'+(b.bucket===k.id?" selb":"")+'">'+head+'<td class="lv">'+k.lv+', '+k.loc+'</td>'+
+        '<td class="n num tot"><span class="med">'+money(k.tot[0])+'</span><span class="rng">'+span(k.tot)+'</span></td>'+
+        '<td class="bar">'+rangeBar(k)+'</td>'+
+        cell(k.base)+cell(k.bonus)+cell(k.eq)+
+        '<td class="n num">'+k.cp+'</td><td class="n num">'+k.u+'</td></tr>';
+    }).join("")+'</tbody>';
+  }).join("");
+  $("#floorLab").classList.toggle("shown",floorShown);
+  var tbl = $("#mktTbl");
+  tbl.querySelectorAll("tbody").forEach(function(n){n.remove()});
+  tbl.insertAdjacentHTML("beforeend",bodies);
+
+  var part = function(lab,a){return '<div><span class="label">'+lab+'</span><b>'+money(a[0])+'</b><small>'+span(a)+'</small></div>'};
+  $("#mktCards").innerHTML = '<div class="card-key"><i aria-hidden="true"></i><span class="private">Floor &middot; private</span><span class="floorslot"></span><button type="button" class="jump" data-jump="1">Compare a band &#8595;</button></div>'+groups.map(function(g){
+    return g.rows.map(function(k){
+      var title = '<div class="co">'+esc(g.co)+' <span>'+k.lv+', '+k.loc+'</span></div>';
+      var cnt = '<span class="cnt">'+k.cp+' Comp Points, '+k.u+' Users</span>';
+      if(k.hidden) return '<div class="mcard hid"><div class="h">'+title+cnt+'</div><div class="why"><b>Hidden</b>'+esc(k.hidden)+'</div></div>';
+      return '<div class="mcard'+(b.bucket===k.id?" selb":"")+'"><div class="h">'+title+cnt+'</div>'+
+        '<div class="tot"><div class="v"><span class="label">Total, median</span><b>'+money(k.tot[0])+'</b><small>'+span(k.tot)+'</small></div><div class="rbw">'+rangeBar(k)+'<div class="ticks num" aria-hidden="true"><span style="left:0">£100k</span><span style="left:33.3%">£200k</span><span style="left:66.6%">£300k</span><span style="left:100%">£400k</span></div></div></div>'+
+        '<div class="parts">'+part("Base",k.base)+part("Bonus",k.bonus)+part("Equity",k.eq)+'</div></div>';
+    }).join("");
+  }).join("");
+  renderFloorSlots();
+  renderCompare();
+}
+function renderCompare(){
+  var b = bands.filter(function(x){return x.id===selBand})[0];
+  var f = findBucket(b.bucket), k = f.k;
+  var useTot = b.parts.tot!=null;
+  var a = useTot?k.tot:k.base, v = useTot?b.parts.tot:b.parts.base;
+  var lo = useTot?100:80, hi = useTot?400:240;
+  var X=function(n){return 22+(n-lo)/(hi-lo)*256};
+  var d = v - a[0];
+  var where = v<a[1]?"below the whole range":v>a[2]?"above the whole range":Math.round((v-a[1])/(a[2]-a[1])*100)+"% of the way up the range";
+  var svg = '<svg viewBox="0 0 300 96" role="img" aria-label="'+esc(b.who)+' band against the bucket">'+
+    '<line x1="22" x2="278" y1="52" y2="52" stroke="#D8BFA9"/>'+
+    [0,1,2,3].map(function(i){var t=lo+(hi-lo)*i/3;return '<text x="'+X(t)+'" y="90" font-size="11" text-anchor="middle" fill="#5C4E44" font-family="Libre Franklin">£'+Math.round(t)+'k</text><line x1="'+X(t)+'" x2="'+X(t)+'" y1="74" y2="79" stroke="#5C4E44"/>'}).join("")+
+    '<rect x="'+X(a[1])+'" y="44" width="'+(X(a[2])-X(a[1]))+'" height="16" fill="#F0D4BD" stroke="#372E27"/>'+
+    '<rect x="'+(X(a[0])-1.5)+'" y="38" width="3" height="28" fill="#1C1814"/>'+
+    '<text x="'+X(a[0])+'" y="33" font-size="11" text-anchor="middle" fill="#1C1814" font-family="Libre Franklin" font-weight="600">median £'+a[0]+'k</text>'+
+    (useTot&&floorShown?'<line x1="'+X(FLOOR)+'" x2="'+X(FLOOR)+'" y1="8" y2="74" stroke="#8E1238" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(X(FLOOR)-4)+'" y="12" font-size="11" text-anchor="end" fill="#8E1238" font-family="Libre Franklin" font-weight="700">FLOOR · PRIVATE</text>':'')+
+    '<path d="M'+X(v)+' 45 l7 7 l-7 7 l-7 -7z" fill="#0A5A63" stroke="#FDF0E4" stroke-width="1.5"/>'+
+    '</svg>';
+  var rows = [["Base","base",k.base],["Bonus","bonus",k.bonus],["Equity","eq",k.eq],["Total","tot",k.tot]].map(function(r){
+    var bv = b.parts[r[1]];
+    if(bv==null) return '<tr><td>'+r[0]+'</td><td class="num" style="font-style:italic;color:var(--muted)">not stated</td><td class="num">'+money(r[2][0])+'</td><td class="num"></td></tr>';
+    var dd = bv-r[2][0];
+    return '<tr><td>'+r[0]+'</td><td class="num"><b>'+money(bv)+'</b></td><td class="num">'+money(r[2][0])+'</td><td class="num '+(dd<0?"down":dd>0?"up":"")+'">'+(dd===0?"level":(dd<0?"&#9660;":"&#9650;")+money(Math.abs(dd)))+'</td></tr>';
+  }).join("");
+  var fl;
+  if(!useTot) fl = '<p class="fl-line">Only base was stated, so this compares base. Your <span class="private">Floor &middot; private</span> applies to total pay.</p>';
+  else if(!floorShown) fl = '<p class="fl-line">Against your <span class="private">Floor &middot; private</span><button type="button" class="showfloor" data-floor="1">Show my Floor</button></p>';
+  else fl = '<p class="fl-line">Against your <span class="private">Floor &middot; private</span> of <b class="num">'+money(FLOOR)+'</b>: <b class="'+(v>=FLOOR?"up":"down")+'">'+(v>=FLOOR?"above":"under")+' by '+money(Math.abs(v-FLOOR))+'</b><button type="button" class="showfloor" data-floor="1">Hide</button></p>';
+  $("#cmpOut").innerHTML =
+    '<div class="verdict">'+esc(b.who)+'&rsquo;s band is <em>'+money(Math.abs(d))+' '+(d<0?"under":"over")+'</em> the bucket median</div>'+
+    '<div style="font-size:13.5px;color:var(--ink-2)">'+(useTot?"Total":"Base")+' '+money(v)+' against '+esc(f.co)+', '+k.lv+', '+k.loc+'. It sits '+where+'.</div>'+
+    svg+
+    '<table><thead><tr><th>Part</th><th>Band</th><th>Median</th><th>Diff</th></tr></thead><tbody>'+rows+'</tbody></table>'+fl;
+}
+$("#cmpSel").innerHTML = bands.map(function(b){return '<option value="'+b.id+'">'+esc(b.label)+'</option>'}).join("");
+$("#cmpSel").addEventListener("change",function(){selBand=this.value;renderMarket()});
+
+/* ---------- tabs ---------- */
+var tabs = ["inbox","roles","market","settings"];
+function route(){
+  var h = (location.hash||"").replace(/^#/,"");
+  var parts = h.split("/");
+  var tab = tabs.indexOf(parts[0])>=0 ? parts[0] : "inbox";
+  if(tabs.indexOf(parts[0])<0) history.replaceState(null,"","#inbox");
+  tabs.forEach(function(t){ $("#v-"+t).classList.toggle("on",t===tab); document.body.classList.toggle("tab-"+t,t===tab); });
+  document.querySelectorAll(".tabs a").forEach(function(a){
+    if(a.dataset.tab===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  if(tab==="inbox"){
+    if(parts[1] && byId(parts[1])) openThread(parts[1],false);
+    else { document.body.classList.remove("t-open"); renderList(); renderThread(false); }
+  }
+}
+window.addEventListener("hashchange",route);
+mq.addEventListener("change",function(){ if(!mq.matches) document.body.classList.remove("t-open"); });
+
+/* one-line masthead once the user leaves the top */
+new IntersectionObserver(function(es){
+  document.body.classList.toggle("scrolled", !es[0].isIntersecting && es[0].boundingClientRect.top < 0);
+}).observe($("#stickSentinel"));
+
+updateCounts();
+renderRoles();
+renderFloorSlots();
+renderMarket();
+route();
+setTimeout(function(){document.body.classList.remove("boot")},900);
+})();
+</script>
+</body>
+</html>
