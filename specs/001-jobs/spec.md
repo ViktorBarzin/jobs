@@ -29,6 +29,7 @@ The Inbox shows a new Recruiter Thread, what Jobs read from it (company, role, l
 5. **Given** a sent Probe Reply, **When** the answer has a band under the Floor, **Then** a Comp Point is recorded and a polite decline waits for Approval.
 6. **When** the band is at or above the Floor, **Then** a Comp Point is recorded and a reply asking for a call waits for Approval.
 7. **Given** any generated Draft, **Then** it states no number about the User: no current pay, Floor or expected pay.
+8. **Given** a recruiter mail with links, lists or emphasis, **When** the User opens its thread, **Then** the message shows them formatted as an email client would, and a link opens in a new tab.
 
 ---
 
@@ -184,6 +185,10 @@ A User deletes their account from Settings.
 - **llm.user-key**: Other Users MUST be able to add one LLM Key, an OpenAI-compatible endpoint (base URL, key, model) or an Anthropic key and model, checked by one test call before saving.
 - **llm.no-key-no-mail**: A User with no LLM Key MUST get Roles and Market, and MUST NOT have their mail read.
 - **llm.stop-on-auth-error**: On an authentication, payment or rate-limit error, Jobs MUST stop that User's mail processing for the run and show the error.
+
+**Inbox**
+
+- **inbox.message-markdown**: The Inbox MUST show each Recruiter Thread message as Markdown: bare URLs and Markdown links are clickable and open in a new tab, lists and emphasis are formatted, and line breaks are kept. Raw HTML in a message shows as text and is never rendered, `javascript:` links are dropped, and remote images are never loaded; an image shows as a link.
 
 **Drafts**
 

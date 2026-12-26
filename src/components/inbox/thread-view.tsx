@@ -15,6 +15,7 @@ import type {
 } from "#/server/inbox/inbox.functions";
 import { type DraftAction, DraftCard } from "./draft-card";
 import { age, compLine, levelLabel, remoteName } from "./format";
+import { MessageBody } from "./message-body";
 
 export function ThreadView({
 	thread,
@@ -133,9 +134,7 @@ function Messages({ messages }: { messages: ThreadMessageView[] }) {
 							{message.direction === "out" ? "You" : message.fromName}
 						</p>
 					) : null}
-					<p className="max-w-[68ch] whitespace-pre-wrap [overflow-wrap:anywhere]">
-						{message.bodyText}
-					</p>
+					<MessageBody text={message.bodyText} />
 				</div>
 			))}
 		</div>
