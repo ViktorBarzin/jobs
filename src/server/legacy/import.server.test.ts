@@ -313,6 +313,36 @@ describe.skipIf(!testAdminUrl)("legacy import (Q15)", () => {
 		expect(await t.db.$count(drafts)).toBe(0);
 	});
 
+	test("migrate.recruiter-threads: a legacy body keeps only its text part, not the HTML copy mail-parser joined after --- mail_boundary ---", async () => {
+		const [row] = await t.db
+			.select({ body: threadMessages.bodyText })
+			.from(threadMessages)
+			.where(eq(threadMessages.rfc822MessageId, "legacy-2@revolut.example"));
+		expect(row?.body).toBe(
+			"Hello, we are looking for a Staff Engineer in our London office.",
+		);
+	});
+
+	test("migrate.recruiter-threads: a re-run rewrites a body imported with the HTML copy", async () => {
+		await t.db
+			.update(threadMessages)
+			.set({
+				bodyText: "Hello\n--- mail_boundary ---\n<html><p>Hello</p></html>",
+			})
+			.where(eq(threadMessages.rfc822MessageId, "legacy-2@revolut.example"));
+		await importLegacy(t.db, {
+			adminSub: ADMIN,
+			now: new Date("2027-01-07T09:00:00.000Z"),
+		});
+		const [row] = await t.db
+			.select({ body: threadMessages.bodyText })
+			.from(threadMessages)
+			.where(eq(threadMessages.rfc822MessageId, "legacy-2@revolut.example"));
+		expect(row?.body).toBe(
+			"Hello, we are looking for a Staff Engineer in our London office.",
+		);
+	});
+
 	test("migrate.recruiter-threads: every message id of those threads is in seen_messages", async () => {
 		const rows = await t.db
 			.select({ address: mailboxes.address, key: seenMessages.messageKey })

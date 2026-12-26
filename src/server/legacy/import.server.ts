@@ -5,11 +5,12 @@
  * schemas `job_hunter` and `recruiter_responder` (restored from a dump into
  * this database) into Jobs's tables.
  *
- * Idempotent: every insert skips rows that are already there, so a second
+ * Idempotent: every insert skips rows that are already there (a re-run only
+ * rewrites legacy message bodies that changed), so a second
  * run inserts 0 rows. One transaction under an advisory lock, so a crash
  * leaves nothing half done and two runs never interleave.
  */
-import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { LEVEL_SLUGS, mapLevel } from "#/lib/levels";
@@ -300,8 +301,19 @@ function htmlToText(html: string): string {
 		.trim();
 }
 
+/**
+ * recruiter-responder stored Python mail-parser's `mail.body`, which joins
+ * every text part (text/plain, then text/html) with this line. Only the
+ * first part is the message as text.
+ */
+const MAIL_PARSER_BOUNDARY = /\n?--- mail_boundary ---\n?/;
+const LOOKS_HTML = /^\s*</;
+
 function bodyOf(message: LegacyMessage): string {
-	if (message.body_text) return message.body_text;
+	if (message.body_text) {
+		const first = message.body_text.split(MAIL_PARSER_BOUNDARY)[0] ?? "";
+		return LOOKS_HTML.test(first) ? htmlToText(first) : first.trim();
+	}
 	return message.body_html ? htmlToText(message.body_html) : "";
 }
 
@@ -407,7 +419,20 @@ async function importThreads(
 			)
 			.limit(1);
 
-		if (!already) {
+		if (already) {
+			// A re-run rewrites bodies an earlier import stored with the HTML copy.
+			for (const m of own)
+				await tx
+					.update(threadMessages)
+					.set({ bodyText: bodyOf(m) })
+					.where(
+						and(
+							eq(threadMessages.threadId, already.id),
+							eq(threadMessages.rfc822MessageId, messageKey(m.message_id)),
+							ne(threadMessages.bodyText, bodyOf(m)),
+						),
+					);
+		} else {
 			const fields = threadFields(newest.get(thread.id));
 			const incoming = own.filter((m) => m.direction === "in");
 			const firstIn = incoming[0];

@@ -166,7 +166,7 @@ Phase 0 for [plan.md](plan.md). Live checks on 2026-12-26 were read-only (`psql`
 | `job_hunter.comp_points` `levels_fyi` | 465 | `comp_points` | newest row per `(company, family, level label)`; the legacy hash included the month |
 | `job_hunter.comp_points` `self` | 2 | none | Viktor's own pay; the Admin's Profile takes current pay from current pay records |
 | `recruiter_responder.threads` with verdict `is_recruiter = true` | 33 threads (48 verdict rows) | `recruiter_threads`, state `history` | from the newest recruiter verdict: `company`, `role_title`, `role_seniority` (level), `location_hint`, `tech_stack`, `recruiter_type`, `recruiter_name`, `one_line_summary`, `salary_hint` as `stated_pay.text` |
-| their `messages` | 56 (51 in, 5 out) | `thread_messages` | all |
+| their `messages` | 56 (51 in, 5 out) | `thread_messages` | all; body is the text part only: the legacy body joins text and HTML parts with a `--- mail_boundary ---` line (Python mail-parser), 40 of 56 |
 | their `contacts` | 14 | recruiter name and email on the thread | no contacts table |
 | every `messages.message_id` of those threads | 56 | `seen_messages` of the target mailbox | never reprocessed (`mailbox.read-once`) |
 
