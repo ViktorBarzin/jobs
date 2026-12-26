@@ -41,6 +41,10 @@ One TanStack Start app on Bun, `jobs`, served at `https://jobs.viktorbarzin.me` 
 | Writes notify inside their transaction | Pass | Pass | Every write, web or worker, calls `realtime.publishInTx` in its transaction: a User's data to their `sub`, Roles and Market to `null`. Jobs that depend on a write are sent with pg-boss `{ db: fromDrizzle(tx, sql) }` (R11). |
 | One codebase for Cloud and the infra path | Pass | Pass | Only `env.server.ts` reads `process.env` (worker included); all state in Postgres. The app targets the infra path only, which the spec requires. |
 
+## Design reference
+
+The UI follows the Tide mock, `docs/design/tide/index.html` (open with `#inbox`, `#roles`, `#market`): a navy navigation rail, a light split-pane Inbox, Manrope for headings and DM Sans for text, a blue Send. Its conventions are part of the design: the Draft above a solid Send/Edit/Ignore bar on the phone with a one-line Comp summary above it, one card per Market Bucket on the phone, filters in a sheet on phone Roles, money as "£182k", the Floor hidden behind "Show my Floor" with no line or relation before the reveal, a 3-item checklist under each Draft that re-checks while editing and holds Send, and Undo plus Next Draft after Send. `docs/design/BRIEF.md` is the brief it was built to.
+
 ## Project Structure
 
 ### Documentation (this feature)

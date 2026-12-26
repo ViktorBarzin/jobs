@@ -1,6 +1,6 @@
 # Design mock brief: Jobs
 
-Each mock is one self-contained `index.html` (inline CSS and JS; Google Fonts links allowed; no build step, no frameworks, no external images). It is a static, clickable mock with fake data, not the real app.
+This brief produced the design mocks. Viktor chose Tide (`docs/design/tide/index.html`, made by Codex GPT-6.3 Astra) on 2026-12-26 over eight other directions. Each mock was one self-contained `index.html` (inline CSS and JS; Google Fonts links allowed; no build step, no frameworks, no external images). It is a static, clickable mock with fake data, not the real app.
 
 ## The product
 
