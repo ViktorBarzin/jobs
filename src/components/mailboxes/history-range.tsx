@@ -50,9 +50,7 @@ export function HistoryRange({
 				))}
 			</div>
 			<p className="mt-1.5 text-xs text-mut">
-				{value === 0
-					? "Only mail that arrives from now on is read."
-					: `Reads the last ${value === 1 ? "month" : `${value} months`} once. Every Recruiter Thread in range adds its Comp Points; Drafts are made only for threads from the last 14 days.`}
+				{value === 0 ? "New mail only." : "Drafts only for the last 14 days."}
 			</p>
 		</fieldset>
 	);

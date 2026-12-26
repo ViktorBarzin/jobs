@@ -103,10 +103,7 @@ function Market() {
 			<Title />
 			{buckets.length === 0 ? (
 				<Card className="p-6" data-testid="market-empty">
-					<p className="text-mut">
-						No Market Bucket has 3 Comp Points yet. Comp Points come from
-						recruiters' answers and from pay Job Sources.
-					</p>
+					<p className="text-mut">No Market Bucket has 3 Comp Points yet.</p>
 				</Card>
 			) : (
 				<>

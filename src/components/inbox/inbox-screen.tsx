@@ -109,13 +109,12 @@ export function InboxScreen({
 				<PageTitle title="Inbox" />
 				<Card className="p-6" data-testid="inbox-blocked">
 					<p>
-						Mail features need an LLM Key. Jobs reads your recruiter mail only
-						with one, so the calls run on your own account.{" "}
+						Jobs reads mail only with an LLM Key.{" "}
 						<Link
 							className="font-semibold text-a underline-offset-4 hover:underline"
 							to="/settings/llm"
 						>
-							Add an LLM Key in Settings
+							Add an LLM Key
 						</Link>
 						.
 					</p>
@@ -166,10 +165,7 @@ export function InboxScreen({
 			{data.llmError ? <LlmErrorBanner error={data.llmError} /> : null}
 			{threads.length === 0 && !threadId ? (
 				<Card className="p-6" data-testid="inbox-empty">
-					<p className="text-mut">
-						No Recruiter Threads yet. When a recruiter writes to a Connected
-						Mailbox, the thread and its Draft show here.
-					</p>
+					<p className="text-mut">No Recruiter Threads yet.</p>
 				</Card>
 			) : (
 				<div className="grid gap-6 desk:grid-cols-[34%_1fr]">
@@ -274,15 +270,15 @@ function LlmErrorBanner({ error }: { error: InboxLlmError }) {
 			className="mb-4 rounded-card border border-bad/30 bg-paper p-4 text-sm desk:mb-6"
 		>
 			<p className="font-semibold text-bad">
-				{what[error.errorClass] ?? "Your LLM Key gave an error"}, so Jobs
-				stopped reading mail until the next run.
+				{what[error.errorClass] ?? "Your LLM Key gave an error"}. Mail reading
+				is paused until the next run.
 			</p>
 			<p className="mt-1 text-mut [overflow-wrap:anywhere]">{error.message}</p>
 			<Link
 				to="/settings/llm"
 				className="mt-1 inline-block font-semibold text-a underline-offset-4 hover:underline"
 			>
-				Check the LLM Key in Settings
+				Check the LLM Key
 			</Link>
 		</div>
 	);

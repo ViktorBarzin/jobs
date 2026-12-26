@@ -26,22 +26,8 @@ export function DeleteAccount() {
 	return (
 		<Card className="p-5 desk:p-7" data-testid="account-delete">
 			<h2 className="mb-2">Delete my account</h2>
-			<p className="mb-3 max-w-prose text-sm">
-				This deletes, at once and for good:
-			</p>
-			<ul className="mb-4 list-disc space-y-1 pl-5 text-sm">
-				<li>your Recruiter Threads and their Drafts</li>
-				<li>
-					your Connected Mailboxes with their passwords and tokens; Jobs also
-					asks Google to revoke its access to your Gmail
-				</li>
-				<li>your LLM Key, your Profile and your Floor</li>
-				<li>your Company Research reports and your Digest history</li>
-			</ul>
 			<p className="mb-5 max-w-prose text-sm text-mut">
-				The Comp Points your mail added stay in the Market with no link to you,
-				so the pooled figures other Users see do not change. Your homelab
-				sign-in account is shared with other apps and stays.
+				Deletes your data for good. Comp Points stay in the Market, unlinked.
 			</p>
 			<form
 				className="flex max-w-md flex-col gap-3"
@@ -72,7 +58,7 @@ export function DeleteAccount() {
 				</Button>
 				{remove.isError ? (
 					<p role="alert" className="text-sm text-bad">
-						Could not delete your account. Nothing was sent anywhere; try again.
+						Could not delete. Try again.
 					</p>
 				) : null}
 			</form>

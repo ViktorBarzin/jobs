@@ -37,10 +37,7 @@ function JobSources() {
 
 	return (
 		<>
-			<h2 className="mb-1 text-[22px]">Job Sources</h2>
-			<p className="mb-4 text-[13px] text-mut">
-				Each run asks once per request and stops at the first refusal.
-			</p>
+			<h2 className="mb-4 text-[22px]">Job Sources</h2>
 			{run.isSuccess && run.variables ? (
 				<output className="block mb-3 text-a">
 					{sourceName(run.variables)}: run queued.

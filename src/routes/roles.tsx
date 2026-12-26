@@ -78,10 +78,7 @@ function Roles() {
 				<p role="alert">Could not load the Roles.</p>
 			) : roles.length === 0 ? (
 				<Card className="p-6" data-testid="roles-empty">
-					<p className="text-mut">
-						No Roles match these filters. Try "Any location", or add a company
-						below.
-					</p>
+					<p className="text-mut">No Roles match these filters.</p>
 				</Card>
 			) : (
 				<>

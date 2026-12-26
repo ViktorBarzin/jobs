@@ -107,10 +107,7 @@ export function ImapForm() {
 				IMAP and SMTP
 			</h2>
 			<p className="mb-5 max-w-prose text-sm text-mut">
-				Any mailbox: Fastmail, iCloud, Outlook, your own server, or Gmail with
-				an app password. Use an app password where your provider offers one.
-				Jobs checks both logins before saving, and stores the password
-				encrypted; it is never shown again.
+				Use an app password where your provider offers one.
 			</p>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
 				<div className="grid gap-4 desk:grid-cols-2">
@@ -128,7 +125,7 @@ export function ImapForm() {
 					<Field
 						id="imap-username"
 						label="Username"
-						hint="Usually the email address; leave empty to use it."
+						hint="Empty means the email address."
 					>
 						<input
 							id="imap-username"

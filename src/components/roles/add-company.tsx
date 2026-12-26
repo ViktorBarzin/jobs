@@ -35,9 +35,7 @@ export function AddCompany() {
 			<h2 id={`${id}-title`} className="text-[18px] desk:text-[21px]">
 				Add a company
 			</h2>
-			<p className="mt-1 text-[13px] text-mut">
-				Paste a company's job board address. Every User sees its Roles.
-			</p>
+			<p className="mt-1 text-[13px] text-mut">Paste its job board address.</p>
 			<form className="mt-3 flex flex-wrap gap-2.5" onSubmit={submit}>
 				<label className="sr-only" htmlFor={`${id}-url`}>
 					Job board address
@@ -82,8 +80,8 @@ function AddResult({
 	if (result.ok)
 		return (
 			<output className="block mt-3 text-a" data-testid="add-company-done">
-				Added {result.company.displayName}. Its Roles appear after the next
-				daily collection.
+				Added {result.company.displayName}. Roles appear after the next daily
+				run.
 			</output>
 		);
 	if (result.reason === "exists")

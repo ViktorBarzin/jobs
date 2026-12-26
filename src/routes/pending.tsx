@@ -58,9 +58,8 @@ function PendingPage() {
 			) : (
 				<>
 					<p data-testid="access-pending">
-						You are signed in as <strong>{status.username}</strong>, but this
-						account is not set up for {app.displayName} yet. Ask the Admin to
-						add it, then check again.
+						<strong>{status.username}</strong> has no access yet. Ask the Admin,
+						then check again.
 					</p>
 					{status.requestedAt ? (
 						<p className="text-sm text-muted-foreground">

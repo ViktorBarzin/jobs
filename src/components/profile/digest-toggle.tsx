@@ -17,8 +17,7 @@ export function DigestToggle({ enabled }: { enabled: boolean }) {
 			<div>
 				<h3 id="digest-label">Daily Digest</h3>
 				<p className="mt-1 text-sm text-mut">
-					One mail a day with the Drafts waiting for Approval and new Roles that
-					fit your Profile. None on days with nothing in it.
+					Drafts waiting and new Roles, once a day.
 				</p>
 				{save.isError ? (
 					<p role="alert" className="mt-1 text-sm text-bad">

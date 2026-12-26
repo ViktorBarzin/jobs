@@ -62,9 +62,7 @@ export function FloorField({
 				</p>
 			)}
 			<p id="profile-floor-hint" className="text-xs text-mut">
-				The lowest total yearly pay you would move for, in GBP. Only you see it.
-				Jobs uses it to choose a Follow-up Reply; no Draft, Digest or Market
-				figure ever states it.
+				Lowest yearly total you would move for, in GBP.
 			</p>
 		</div>
 	);

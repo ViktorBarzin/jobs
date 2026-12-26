@@ -107,13 +107,7 @@ export function AdminOps({ rekey, sync }: AdminOpsActions) {
 					)} still on the old key.`
 				}
 			>
-				<p>
-					Writes every Connected Mailbox password, Google token and LLM Key
-					again with the current key. Run it after the key changes.
-				</p>
-				<p>
-					When none are left on the old key, the previous key can leave Vault.
-				</p>
+				<p>Run after the encryption key changes.</p>
 			</Operation>
 			<Operation
 				id="cdio"
@@ -133,12 +127,7 @@ export function AdminOps({ rekey, sync }: AdminOpsActions) {
 					}`
 				}
 			>
-				<p>
-					Creates the careers-page watches that changedetection.io is missing,
-					tagged job-hunter. Their changes come back as Roles from the
-					changedetection Job Source. Watches already there are not created
-					again; any that still notify an old URL are moved to Jobs.
-				</p>
+				<p>Creates missing careers-page watches in changedetection.io.</p>
 			</Operation>
 		</div>
 	);

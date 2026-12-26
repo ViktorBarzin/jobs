@@ -45,12 +45,7 @@ export function ResearchPanel({ threadId }: { threadId: string }) {
 	else if (research.isError)
 		body = <p role="alert">Could not load Company Research.</p>;
 	else if (research.data.company === null)
-		body = (
-			<p className="text-sm text-mut">
-				This Recruiter Thread names no company, so there is nothing to research
-				yet.
-			</p>
-		);
+		body = <p className="text-sm text-mut">No company named yet.</p>;
 	else {
 		const { company, report } = research.data;
 		const running = report?.state === "running" || ask.isPending;
@@ -66,9 +61,7 @@ export function ResearchPanel({ threadId }: { threadId: string }) {
 					</p>
 				) : null}
 				{running ? (
-					<output className="text-sm text-mut">
-						Researching {company}. This takes a minute or two.
-					</output>
+					<output className="text-sm text-mut">Researching {company}...</output>
 				) : null}
 				{ask.isError ? (
 					<p role="alert" className="text-sm text-bad">
@@ -82,9 +75,6 @@ export function ResearchPanel({ threadId }: { threadId: string }) {
 						<Button onClick={() => ask.mutate()} data-testid="research-ask">
 							{report ? "Research again" : `Research ${company}`}
 						</Button>
-						<small className="text-mut">
-							One call on your LLM Key; the report is kept for 24 hours.
-						</small>
 					</div>
 				) : null}
 			</>

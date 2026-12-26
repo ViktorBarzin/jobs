@@ -1,8 +1,6 @@
 # Contract: server functions (UI RPC)
 
-`createServerFn` in `src/server/*.functions.ts`, validated with `.validator(zodSchema)` (Start 1.169 name). Every handler starts with `const user = await requireMember(getRequest())`; Admin-only ones add `await appAuth.requireAdmin(user)`. Each reads and writes only the caller's rows (data-model.md, "Per-user isolation"). A missing or foreign id throws `ApiError(404)`. Writes publish an `invalidate` event inside their transaction with keys from `src/lib/query-keys.ts`.
-
-Per the constitution, names and return shapes only grow across deploys: a new field is added, an old one is removed a release later.
+`createServerFn` in `src/server/*.functions.ts`, validated with `.validator(zodSchema)` (Start 1.169). Each handler starts with `const user = await requireMember(getRequest())`; Admin-only ones add `await appAuth.requireAdmin(user)`. Handlers touch only the caller's rows (data-model.md, "Per-user isolation"); a missing or foreign id throws `ApiError(404)`. Writes publish an `invalidate` event in their transaction with keys from `src/lib/query-keys.ts`. Names and return shapes only grow across deploys: an old field goes a release after its replacement lands.
 
 ## Query keys (`src/lib/query-keys.ts`)
 
@@ -32,7 +30,7 @@ adminKeys.all       = ["admin"]
 | `deleteLlmKey` | none | `{ ok: true }` | llm.no-key-no-mail |
 | `deleteAccount` | `{ confirm: "delete my account" }` | redirects to `/goodbye` | account.delete, account.delete-keeps-comp-points |
 
-`saveLlmKey` refuses for the Admin (`llm.admin-house-model`): the Admin's Settings shows "House model" instead of the form.
+`saveLlmKey` refuses the Admin (`llm.admin-house-model`), whose Settings shows "House model" instead.
 
 ## Mailboxes
 
@@ -43,7 +41,7 @@ adminKeys.all       = ["admin"]
 | `disconnectMailbox` | `{ id }` | `{ ok: true }`; Gmail token revoked, secret deleted | mailbox.disconnect |
 | `startHistoryScan` | `{ id, months: 1\|3\|6\|12 }` | `{ ok: true }`; enqueues `history.scan` | history.* |
 
-Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md), because it is a browser redirect.
+Gmail connect is a browser redirect, so it starts at `/api/mailboxes/google/start` (api-routes.md).
 
 ## Inbox and Drafts
 
@@ -55,7 +53,7 @@ Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md),
 | `ignoreDraft` | `{ draftId }` | `{ ok: true }` | draft.approve-edit-ignore |
 | `requestResearch` | `{ threadId }` | `{ id, cached: boolean }` | research.on-demand, research.cache-24h |
 
-`approveDraft` runs one `UPDATE drafts SET state='sending', approved_at=now(), body_sent=$body, outgoing_message_id=$id WHERE id=$draft AND user_sub=$sub AND state IN ('waiting','failed') RETURNING id`, and in the same transaction sends `draft.send` with `{ db: fromDrizzle(tx, sql) }`. No returned row means `not_waiting`, which makes a double tap safe. An edited `body` passes the numbers guard (contracts/llm.md) before the update; a failing edit is refused with the matched text, since the User may not see why it is risky.
+`approveDraft` runs `UPDATE drafts SET state='sending', approved_at=now(), body_sent=$body, outgoing_message_id=$id WHERE id=$draft AND user_sub=$sub AND state IN ('waiting','failed') RETURNING id` and, in the same transaction, sends `draft.send` with `{ db: fromDrizzle(tx, sql) }`. No row means `not_waiting`, so a double tap is safe. An edited `body` must pass the numbers guard (contracts/llm.md) first; a failing edit is refused with the matched text.
 
 ## Roles and Market
 
@@ -65,7 +63,7 @@ Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md),
 | `addCompany` | `{ boardUrl: url }` | `{ ok: true, company } \| { ok: false, reason: "unsupported_board" \| "exists" }` | jobs.add-company |
 | `getMarket` | `{ company?, level?, location? }` | `{ buckets: [{ company, level, location, points, base: {median,min,max}, bonus, equity, total }] }`, GBP, from the research R9 query | market.* |
 
-`getMarket` returns no Recruiter Thread, recruiter or User field, by type (`access.own-data-only`, US3 scenario 4).
+`getMarket`'s type has no Recruiter Thread, recruiter or User field (`access.own-data-only`, US3 scenario 4).
 
 ## Admin
 
@@ -74,5 +72,5 @@ Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md),
 | `adminUsage` | `{ days: 7 \| 30 }` | `{ users: number, mailboxes: {gmail, imap}, googleGrants: number, llmCalls: [{ backend, purpose, ok, count }], drafts: { waiting, sent, ignored, failed } }`; counts only, no other User's content | access.single-admin |
 | `adminJobSources` | none | `[{ slug, enabled, cron, lastRunAt, lastStatus, lastError, lastCount, runs: last 8 }]` | jobs.sources, outcome.jobs-parity |
 | `adminRunSource` | `{ slug }` | `{ ok: true }`; enqueues `collect.<slug>` | jobs.sources |
-| `adminSyncChangedetection` | none | `{ created, existing, updated }`; idempotent: lists watches tagged `job-hunter`, creates the missing ones from the watch list and rewrites an existing watch whose notification is not this app's webhook (PUT) | jobs.sources |
+| `adminSyncChangedetection` | none | `{ created, existing, updated }`; idempotent: lists watches tagged `job-hunter`, creates missing ones from the watch list, PUTs any whose notification is not this app's webhook | jobs.sources |
 | `adminRekeyCredentials` | none | `{ rewritten, remainingOnOldKey }` | mailbox.encrypted-credentials |

@@ -17,16 +17,14 @@ export function GmailConnect({ open }: { open: boolean }) {
 			<Card className="p-6" data-testid="gmail-closed">
 				<h2 className="mb-1">Gmail</h2>
 				<p className="max-w-prose">
-					One-click Gmail connect is closed: Google lets an unverified app reach
-					100 Users, and Jobs has reached them. Gmail still works by IMAP and
-					SMTP with an app password.{" "}
+					Gmail connect is full at 100 Users.{" "}
 					<a
 						className="font-semibold text-a underline-offset-4 hover:underline"
 						href="#imap"
 					>
-						Connect by IMAP and SMTP
-					</a>
-					.
+						Use IMAP and SMTP
+					</a>{" "}
+					with an app password.
 				</p>
 			</Card>
 		);
@@ -34,9 +32,7 @@ export function GmailConnect({ open }: { open: boolean }) {
 		<Card className="p-6" data-testid="gmail-connect">
 			<h2 className="mb-1">Gmail</h2>
 			<p className="mb-4 max-w-prose text-sm text-mut">
-				Google asks you to let Jobs read and send mail. Jobs is not verified by
-				Google, so a warning screen comes first: choose "Advanced", then
-				continue. Leave both Gmail boxes ticked.
+				On Google's warning, choose "Advanced". Leave both boxes ticked.
 			</p>
 			<div className="flex flex-col gap-4">
 				<HistoryRange name="gmail-range" value={range} onChange={setRange} />

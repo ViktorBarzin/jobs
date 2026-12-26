@@ -15,23 +15,23 @@ type Outcome = (typeof OUTCOMES)[number];
 
 const MESSAGES: Record<Outcome, { text: string; bad: boolean }> = {
 	connected: {
-		text: "Gmail is connected. Jobs reads it every 5 minutes, and the History Scan starts shortly unless you skipped it.",
+		text: "Gmail connected.",
 		bad: false,
 	},
 	denied: {
-		text: "You stopped at Google's screen, so nothing was connected.",
+		text: "Not connected: you stopped at Google's screen.",
 		bad: true,
 	},
 	closed: {
-		text: "Gmail connect is closed. Connect Gmail by IMAP and SMTP with an app password instead.",
+		text: "Gmail connect is closed. Use IMAP and SMTP.",
 		bad: true,
 	},
 	scopes: {
-		text: "Jobs needs both Gmail boxes ticked: read, to find recruiter mail, and send, for the replies you approve. Google's access is revoked again; connect once more and leave both ticked.",
+		text: "Connect again with both Gmail boxes ticked.",
 		bad: true,
 	},
 	error: {
-		text: "Google did not finish the connect. Try again, or use IMAP and SMTP below.",
+		text: "Google did not finish. Try again, or use IMAP and SMTP.",
 		bad: true,
 	},
 };
@@ -90,8 +90,7 @@ function Mailboxes() {
 			) : null}
 			{me.data && me.data.llm === "none" ? (
 				<p className="rounded-card bg-paper px-5 py-4 text-sm">
-					Jobs reads a Connected Mailbox only once you add an LLM Key, so the
-					calls run on your own account.
+					Add an LLM Key first; Jobs reads mail only with one.
 				</p>
 			) : null}
 			{boxes.isPending ? (

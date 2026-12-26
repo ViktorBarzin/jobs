@@ -110,10 +110,9 @@ export function ThreadView({
 
 function closedLine(thread: ThreadDetail): string {
 	const latest = thread.drafts[0];
-	if (latest?.state === "sent") return "Replied: the Draft was sent.";
-	if (latest?.state === "ignored") return "Ignored: nothing was sent.";
-	if (thread.state === "history")
-		return "History: older than 14 days, so no Draft was made.";
+	if (latest?.state === "sent") return "Replied.";
+	if (latest?.state === "ignored") return "Ignored.";
+	if (thread.state === "history") return "History: no Draft.";
 	return "No Draft for this thread.";
 }
 

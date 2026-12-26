@@ -22,70 +22,47 @@ export function PrivacyNotice() {
 	const askAccess = `mailto:${ADMIN_CONTACT}?subject=${encodeURIComponent("Please add me to Jobs Users")}`;
 	return (
 		<div className="flex max-w-prose flex-col gap-6 leading-relaxed">
-			<p>
-				Jobs reads recruiter mail, drafts replies you approve, and pools pay
-				figures into the Market. This page says what it keeps and who sees it.
-			</p>
-
 			<Section title="What Jobs stores">
 				<ul className="list-disc space-y-1.5 pl-5">
 					<li>
-						Your Profile: level, current pay, Floor, target locations, stack and
-						Probe Reply template. Only you see your current pay and your Floor.
-						No Draft, Digest or Market figure states them.
+						Your Profile. Only you see your current pay and Floor; no Draft,
+						Digest or Market figure states them.
 					</li>
 					<li>
-						Your LLM Key and the passwords or Google tokens of your Connected
-						Mailboxes, encrypted. They are never shown again after you save
-						them.
+						Your LLM Key and mailbox passwords or Google tokens, encrypted and
+						never shown again.
 					</li>
 					<li>
-						Recruiter Threads in full: the recruiter's messages, the details
-						Jobs reads from them, and your Drafts. Every other mail is read once
-						to decide whether a recruiter sent it; Jobs keeps only its message
-						ID, never its subject or text.
+						Recruiter Threads and your Drafts. Other mail is read once; only its
+						message ID is kept.
 					</li>
-					<li>
-						A count of your LLM calls for the Admin: purpose, model, time and
-						whether it worked. Never what was in them.
-					</li>
+					<li>A count of your LLM calls, never their content.</li>
 				</ul>
 			</Section>
 
-			<Section title="How your mail is handled">
+			<Section title="Your mail">
 				<ul className="list-disc space-y-1.5 pl-5">
-					<li>
-						Jobs reads mail only when you have an LLM Key, and runs the calls on
-						your key. The model gets no tools, files or network access.
-					</li>
-					<li>Nothing is sent from your mailbox without your Approval.</li>
-					<li>
-						You can disconnect a mailbox at any time. Its credentials are
-						deleted and Google access is revoked.
-					</li>
+					<li>Read only with your LLM Key, on your key.</li>
+					<li>Nothing is sent without your Approval.</li>
+					<li>Disconnect deletes the credentials and revokes Google access.</li>
 				</ul>
 			</Section>
 
 			<Section title="Comp Points are pooled">
 				<p>
-					When a recruiter states pay, Jobs records a Comp Point: company,
-					level, location, and base, bonus and equity. Comp Points from every
-					User are pooled into the Market with no name, mailbox or recruiter
-					attached. A Market Bucket shows only with 3 or more Comp Points, and
-					those from recruiter mail must come from 2 or more Users.
+					Pay a recruiter states becomes a Comp Point, pooled into the Market
+					with no name, mailbox or recruiter attached. A Market Bucket shows
+					only with 3 or more Comp Points; from recruiter mail, from 2 or more
+					Users.
 				</p>
 			</Section>
 
 			<Section title="Leaving Jobs">
 				<p>
-					Settings, Account deletes your Recruiter Threads, Drafts, Connected
-					Mailboxes with their credentials, LLM Key and Profile, and revokes
-					Google access. Comp Points stay in the pool after you leave, since
-					nothing in them names you.
-				</p>
-				<p>
-					Your sign-in account stays too: it is the shared viktorbarzin.me
-					account (Authentik) that other apps use. To have it removed, mail{" "}
+					Settings, Account deletes your Recruiter Threads, Drafts, mailboxes,
+					LLM Key and Profile, and revokes Google access. Comp Points stay in
+					the pool, since nothing in them names you. Your shared viktorbarzin.me
+					sign-in stays; to remove it, mail{" "}
 					<a
 						className="font-semibold text-a underline-offset-4 hover:underline"
 						href={`mailto:${ADMIN_CONTACT}`}
@@ -96,20 +73,16 @@ export function PrivacyNotice() {
 				</p>
 			</Section>
 
-			<Section title="Cannot get in?">
-				<p data-testid="ask-access">
-					If you already have a viktorbarzin.me sign-in from another app, the
-					sign-in page may say you have no access to Jobs. Sign-up adds only new
-					accounts to the Jobs Users group, so{" "}
-					<a
-						className="font-semibold text-a underline-offset-4 hover:underline"
-						href={askAccess}
-					>
-						mail the Admin
-					</a>{" "}
-					and ask to be added to Jobs Users.
-				</p>
-			</Section>
+			<p data-testid="ask-access">
+				Existing homelab account refused?{" "}
+				<a
+					className="font-semibold text-a underline-offset-4 hover:underline"
+					href={askAccess}
+				>
+					Ask the Admin
+				</a>{" "}
+				to add you to Jobs Users.
+			</p>
 		</div>
 	);
 }

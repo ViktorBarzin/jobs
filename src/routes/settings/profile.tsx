@@ -46,11 +46,7 @@ function ProfileSettings() {
 	return (
 		<div className="flex flex-col gap-5">
 			<Card className="p-5 desk:p-7">
-				<h2 className="mb-1">Profile</h2>
-				<p className="mb-5 max-w-prose text-sm text-mut">
-					Jobs ranks Roles by your level, locations and stack, and chooses each
-					Follow-up Reply by your Floor.
-				</p>
+				<h2 className="mb-5">Profile</h2>
 				<ProfileForm
 					initial={profile.data}
 					submitLabel="Save Profile"

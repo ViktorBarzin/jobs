@@ -32,8 +32,7 @@ export function HouseModel() {
 		<Card className="p-6" data-testid="house-model">
 			<h2 className="mb-2">House model</h2>
 			<p className="max-w-prose text-mut">
-				You are the Admin, so your calls go to the house model on the homelab,
-				with no tools, one at a time. You need no LLM Key.
+				Your calls use the homelab house model. No LLM Key needed.
 			</p>
 		</Card>
 	);
@@ -85,8 +84,7 @@ function CurrentKey({ summary }: { summary: LlmKeySummary }) {
 					className="mt-4 rounded-lg bg-wash px-4 py-3 text-sm text-bad"
 					data-testid="llm-key-last-error"
 				>
-					Jobs stopped reading your mail: the provider said "{summary.lastError}
-					". Save a working key to start again.
+					Mail reading stopped: "{summary.lastError}". Save a working key.
 				</p>
 			) : null}
 		</Card>
@@ -125,14 +123,9 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 	const refused = save.data && !save.data.ok ? save.data : null;
 	return (
 		<Card className="p-6">
-			<h2 className="mb-1">
+			<h2 className="mb-5">
 				{replacing ? "Replace the key" : "Add an LLM Key"}
 			</h2>
-			<p className="mb-5 max-w-prose text-sm text-mut">
-				Jobs sorts your mail and writes Follow-up Replies on your own key, so
-				the calls run on your account. Before saving, Jobs makes one test call
-				with it.
-			</p>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
 				<fieldset className="flex flex-wrap gap-2">
 					<legend className="mb-1.5 text-[13px] font-semibold text-mut">
@@ -195,7 +188,7 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 					hint={
 						kind === "anthropic"
 							? "For example claude-haiku-4-5."
-							: "For example openai/gpt-oss-120b on Groq. Groq retired llama-3.3-70b-versatile on its free tier in August 2026."
+							: "For example openai/gpt-oss-120b on Groq."
 					}
 				>
 					<input
@@ -251,10 +244,7 @@ export function LlmKeyPanel() {
 				<CurrentKey summary={key.data} />
 			) : (
 				<Card className="p-6" data-testid="llm-key-none">
-					<p>
-						No LLM Key yet. Without one, Jobs reads no mail; Roles and Market
-						work as usual.
-					</p>
+					<p>No LLM Key yet, so Jobs reads no mail.</p>
 				</Card>
 			)}
 			<KeyForm replacing={key.data !== null} />

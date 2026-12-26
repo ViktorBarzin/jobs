@@ -27,7 +27,7 @@ function months(n: number): string {
 function historyLine(box: MailboxView): string {
 	switch (box.historyState) {
 		case "skipped":
-			return "History Scan skipped: only new mail is read.";
+			return "History Scan skipped.";
 		case "not_started":
 			return `History Scan of ${months(box.historyMonths)} queued.`;
 		case "running":
@@ -134,8 +134,7 @@ function MailboxRow({ box }: { box: MailboxView }) {
 				) : null}
 				{box.status === "disconnected" ? (
 					<p className="mt-1 text-sm text-mut">
-						Its password or Google access is deleted. Connect it again below to
-						read it.
+						Credentials deleted. Connect it again to read it.
 					</p>
 				) : (
 					<>
@@ -168,10 +167,7 @@ export function MailboxList({ boxes }: { boxes: MailboxView[] }) {
 		return (
 			<Card className="p-6" data-testid="mailbox-none">
 				<h2 className="mb-1">Connected Mailboxes</h2>
-				<p className="text-mut">
-					None yet. Connect Gmail or any mailbox by IMAP and SMTP below; Jobs
-					reads it every 5 minutes for recruiter mail.
-				</p>
+				<p className="text-mut">None yet.</p>
 			</Card>
 		);
 	return (

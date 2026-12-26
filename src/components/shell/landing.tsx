@@ -12,16 +12,11 @@ export function Landing({ signInUrl }: { signInUrl: string }) {
 				<WaveMark size={48} />
 				<h1 className="text-[40px] desk:text-[56px]">{app.displayName}</h1>
 				<p className="max-w-sm text-rail-mut">
-					Recruiter replies you approve, Roles from the boards, and pay data
-					pooled from everyone who uses it.
+					Recruiter replies, Roles and pay data.
 				</p>
 			</section>
 			<section className="flex flex-col justify-center gap-5 px-6 py-10 desk:px-16">
 				<h2>Sign in to continue</h2>
-				<p className="max-w-prose text-mut">
-					Jobs drafts a reply to each recruiter who writes to you and sends
-					nothing until you approve it.
-				</p>
 				<div className="flex flex-wrap items-center gap-4">
 					<Button asChild size="lg">
 						<a href={signInUrl}>Sign in</a>

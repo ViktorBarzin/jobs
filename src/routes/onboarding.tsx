@@ -47,13 +47,9 @@ function Onboarding() {
 	});
 
 	return (
-		<article className="flex flex-col gap-2">
+		<article className="flex flex-col gap-4">
 			<Steps current="Profile" />
 			<h1>Your Profile</h1>
-			<p className="mb-4 max-w-prose text-mut">
-				Jobs ranks Roles by your level, locations and stack, and uses your Floor
-				to choose a Follow-up Reply. You can change all of it later in Settings.
-			</p>
 			<Card className="p-5 desk:p-7">
 				{profile.isPending ? (
 					<p className="text-mut">Loading...</p>

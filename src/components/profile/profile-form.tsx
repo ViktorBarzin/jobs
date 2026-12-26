@@ -124,7 +124,7 @@ export function ProfileForm({
 							<PrivateTag />
 						</>
 					}
-					hint="Total a year in GBP: base, bonus and equity. Only you see it."
+					hint="Yearly total in GBP."
 				>
 					<input
 						id={`${id}-pay`}
@@ -170,11 +170,7 @@ export function ProfileForm({
 				</div>
 			</fieldset>
 
-			<Field
-				id={`${id}-stack`}
-				label="Stack"
-				hint="Comma separated, e.g. TypeScript, Postgres, Kubernetes."
-			>
+			<Field id={`${id}-stack`} label="Stack" hint="Comma separated.">
 				<input
 					id={`${id}-stack`}
 					className={controlClass}
@@ -189,8 +185,7 @@ export function ProfileForm({
 				label="Probe Reply template"
 				hint={
 					<>
-						The first Draft for each Recruiter Thread. Jobs fills in{" "}
-						<code>{"{recruiter_first_name}"}</code>,{" "}
+						Fills in <code>{"{recruiter_first_name}"}</code>,{" "}
 						<code>{"{role_title}"}</code>, <code>{"{company}"}</code> and{" "}
 						<code>{"{user_first_name}"}</code>.{" "}
 						{template !== DEFAULT_PROBE_TEMPLATE ? (
@@ -218,8 +213,7 @@ export function ProfileForm({
 					data-testid="template-warning"
 				>
 					Your template does not ask about{" "}
-					{missing.map((t) => t.label).join("; ")}. Recruiters rarely give these
-					unasked. It will still be saved.
+					{missing.map((t) => t.label).join("; ")}.
 				</output>
 			) : null}
 

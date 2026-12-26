@@ -271,9 +271,7 @@ test("mailbox.gmail-cap: at 100 Google grants the Gmail option closes and points
 		);
 		const closed = page.getByTestId("gmail-closed");
 		await expect(closed).toContainText("100 Users");
-		await closed
-			.getByRole("link", { name: "Connect by IMAP and SMTP" })
-			.click();
+		await closed.getByRole("link", { name: "Use IMAP and SMTP" }).click();
 		await expect(page).toHaveURL(/#imap$/);
 		await expect(page.getByTestId("gmail-connect")).toHaveCount(0);
 		const start = await page.request.get("/api/mailboxes/google/start", {
@@ -322,11 +320,7 @@ test("llm.no-key-no-mail: Settings says mail waits for an LLM Key, and mailbox.p
 		"nokey-mail@example.com",
 		"/settings/mailboxes",
 	);
-	await expect(
-		page.getByText(
-			"Jobs reads a Connected Mailbox only once you add an LLM Key",
-		),
-	).toBeVisible();
+	await expect(page.getByText("Jobs reads mail only with one")).toBeVisible();
 	await fillImap(page, {
 		address: "nokey@mailbox.example",
 		username: "nokey-user",
