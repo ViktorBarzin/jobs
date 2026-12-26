@@ -1,6 +1,6 @@
-# Feature Specification: Job Hunter
+# Feature Specification: Jobs
 
-**Feature Branch**: `001-job-hunter`
+**Feature Branch**: `001-jobs`
 
 **Created**: 2026-12-26
 
@@ -8,13 +8,13 @@
 
 **Input**: Decisions from the 2026-12-26 grilling session with Viktor. Vocabulary: `GLOSSARY.md`. Reasons: `docs/adr/0001`-`0003`.
 
-Job Hunter is one web app that replaces the job-hunter and recruiter-responder services. A User connects their mailbox. Job Hunter finds recruiter mail, drafts replies that ask for the pay band, and sends only what the User approves. It collects Roles from job boards into one shared catalogue and pools Comp Points from every User into market figures.
+Jobs is one web app that replaces the job-hunter and recruiter-responder services. A User connects their mailbox. Jobs finds recruiter mail, drafts replies that ask for the pay band, and sends only what the User approves. It collects Roles from job boards into one shared catalogue and pools Comp Points from every User into market figures.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Answer a recruiter with a Probe Reply (Priority: P1)
 
-A recruiter mails a User about a role. Within minutes the Inbox shows the Recruiter Thread with what Job Hunter read from it (company, role, level, location, pay if stated) and a Probe Reply that asks for the band, level, location, remote policy and team. The User sends it, edits it, or ignores it. Every time the recruiter answers, the numbers become a Comp Point and Job Hunter drafts a Follow-up Reply.
+A recruiter mails a User about a role. Within minutes the Inbox shows the Recruiter Thread with what Jobs read from it (company, role, level, location, pay if stated) and a Probe Reply that asks for the band, level, location, remote policy and team. The User sends it, edits it, or ignores it. Every time the recruiter answers, the numbers become a Comp Point and Jobs drafts a Follow-up Reply.
 
 **Why this priority**: Answering recruiters is the reason the app exists, and every answer adds a Comp Point to the Market.
 
@@ -44,7 +44,7 @@ A stranger signs up with Google, GitHub or Facebook, reads the privacy page, fil
 
 1. **Given** a person with no account, **When** they sign up, **Then** they reach the app at once with no approval step, after the privacy page has been shown.
 2. **Given** a signed-in User, **When** they connect Gmail, **Then** one Google consent screen grants read and send access and the mailbox shows as connected.
-3. **Given** a signed-in User, **When** they enter IMAP and SMTP details with an app password, **Then** Job Hunter checks both logins before saving and shows which one failed if either does.
+3. **Given** a signed-in User, **When** they enter IMAP and SMTP details with an app password, **Then** Jobs checks both logins before saving and shows which one failed if either does.
 4. **Given** a new Connected Mailbox, **When** the User starts the History Scan with the default range, **Then** it reads 3 months back, records Comp Points from every Recruiter Thread in range, and makes Drafts only for threads from the last 14 days.
 5. **Given** a User with no LLM Key, **When** they open the Inbox, **Then** it says that mail features need an LLM Key and links to Settings, and no mail is read.
 
@@ -54,7 +54,7 @@ A stranger signs up with Google, GitHub or Facebook, reads the privacy page, fil
 
 A User opens the Market screen and sees pay by company, level and location: base, bonus and equity in GBP, pooled from all Users' Comp Points and from pay Job Sources.
 
-**Why this priority**: The pooled figures are what a User gets from Job Hunter that their own mailbox cannot give them.
+**Why this priority**: The pooled figures are what a User gets from Jobs that their own mailbox cannot give them.
 
 **Independent Test**: Seed Comp Points for one company and level from 1 and then from 2 Users and check when the Market Bucket appears.
 
@@ -69,17 +69,17 @@ A User opens the Market screen and sees pay by company, level and location: base
 
 ### User Story 4 - Browse Roles that fit (Priority: P2)
 
-A User opens Jobs and sees Roles from all Job Sources, filtered and ranked by their Profile, with pay when known. They can add a company whose job board Job Hunter does not yet read.
+A User opens the Roles screen and sees Roles from all Job Sources, filtered and ranked by their Profile, with pay when known. They can add a company whose job board Jobs does not yet read.
 
 **Why this priority**: It replaces job-hunter, which today runs with no screen at all.
 
-**Independent Test**: Run each Job Source against recorded responses, then open Jobs as a User with a set Profile and check the filter and order.
+**Independent Test**: Run each Job Source against recorded responses, then open Roles as a User with a set Profile and check the filter and order.
 
 **Acceptance Scenarios**:
 
-1. **Given** a User with a Profile, **When** they open Jobs, **Then** Roles that match their locations and level come first, and each shows company, title, location, remote policy, pay if known, and a link to the original.
+1. **Given** a User with a Profile, **When** they open Roles, **Then** Roles that match their locations and level come first, and each shows company, title, location, remote policy, pay if known, and a link to the original.
 2. **Given** a User, **When** they add a company by its job board address, **Then** the next collection run reads that board and its Roles appear for every User.
-3. **Given** a Role found by two Job Sources, **When** Jobs is shown, **Then** it appears once.
+3. **Given** a Role found by two Job Sources, **When** Roles is shown, **Then** it appears once.
 
 ---
 
@@ -114,11 +114,11 @@ From a Recruiter Thread a User asks for Company Research and gets a report on th
 
 ---
 
-### User Story 7 - Leave Job Hunter (Priority: P3)
+### User Story 7 - Leave Jobs (Priority: P3)
 
 A User deletes their account from Settings.
 
-**Why this priority**: Job Hunter holds other people's mail and keys, and they must be able to remove them.
+**Why this priority**: Jobs holds other people's mail and keys, and they must be able to remove them.
 
 **Independent Test**: Delete a test User with threads, a mailbox, a key and Comp Points, then check what remains.
 
@@ -134,8 +134,8 @@ A User deletes their account from Settings.
 - A Google refresh token is revoked or expires: the mailbox shows as disconnected with a reconnect button, and the Digest mentions it once.
 - An LLM Key fails (wrong key, no credit, rate limit): reading stops for that User after the first failure of the run, the Inbox shows the error, and nothing retries until the next run.
 - The Google app reaches 100 Users with Gmail access: the Gmail button says so and offers IMAP and SMTP instead.
-- A person who already has a homelab sign-in account but never signed up to Job Hunter is refused by the sign-in page; the privacy page says to ask the Admin, who adds them by hand.
-- A Job Source stops answering (levels.fyi has answered every request with HTTP 202 since 2026-11-15): the run stops after the first failed request and Jobs shows that source as blocked.
+- A person who already has a homelab sign-in account but never signed up to Jobs is refused by the sign-in page; the privacy page says to ask the Admin, who adds them by hand.
+- A Job Source stops answering (levels.fyi has answered every request with HTTP 202 since 2026-11-15): the run stops after the first failed request and Roles shows that source as blocked.
 - A recruiter mails the same User twice about the same role: both messages join one Recruiter Thread.
 - A recruiter states a band in another currency: the Comp Point keeps the original amounts and Market converts to GBP.
 - A recruiter states only a total, or only a base: the Comp Point records what was stated and leaves the rest empty.
@@ -160,9 +160,9 @@ A User deletes their account from Settings.
 - **mailbox.gmail-cap**: When 100 Users have granted Gmail access, the Gmail option MUST close and point to IMAP and SMTP.
 - **mailbox.imap-smtp**: Users MUST be able to connect any mailbox by IMAP and SMTP with a password or app password. Both logins are checked before saving.
 - **mailbox.encrypted-credentials**: Mailbox passwords and OAuth tokens MUST be encrypted at rest and never shown again after saving.
-- **mailbox.poll**: Job Hunter MUST check each Connected Mailbox for new mail at least every 5 minutes.
+- **mailbox.poll**: Jobs MUST check each Connected Mailbox for new mail at least every 5 minutes.
 - **mailbox.read-once**: Each message MUST be processed at most once, keyed by its message id.
-- **mailbox.recruiter-only-storage**: Job Hunter MUST store full content only for messages in Recruiter Threads. For any other message it MUST store only its message id.
+- **mailbox.recruiter-only-storage**: Jobs MUST store full content only for messages in Recruiter Threads. For any other message it MUST store only its message id.
 - **mailbox.disconnect**: Users MUST be able to disconnect a mailbox. This deletes its credentials and revokes Google access.
 
 **History Scan**
@@ -174,26 +174,26 @@ A User deletes their account from Settings.
 
 **Sorting and extraction**
 
-- **triage.recruiter-detect**: Job Hunter MUST decide for each new message whether it belongs to a Recruiter Thread, and record agency or in-house.
-- **triage.extract-fields**: For each Recruiter Thread, Job Hunter MUST extract company, role title, level, location, remote policy, stack, and any stated pay split into base, bonus and equity with currency.
+- **triage.recruiter-detect**: Jobs MUST decide for each new message whether it belongs to a Recruiter Thread, and record agency or in-house.
+- **triage.extract-fields**: For each Recruiter Thread, Jobs MUST extract company, role title, level, location, remote policy, stack, and any stated pay split into base, bonus and equity with currency.
 - **triage.no-tools**: No LLM call MUST give the model tools, file access or network access. Its output is treated as untrusted text.
 
 **LLM**
 
 - **llm.admin-house-model**: The Admin's LLM calls MUST use the house model and need no LLM Key.
-- **llm.user-key**: Every other User MUST be able to add one LLM Key: either an OpenAI-compatible endpoint (base URL, key, model) or an Anthropic key and model. Job Hunter checks it with one test call before saving.
-- **llm.no-key-no-mail**: A User with no LLM Key MUST get Jobs and Market and MUST NOT have their mail read.
-- **llm.stop-on-auth-error**: When a User's LLM Key returns an authentication, payment or rate-limit error, Job Hunter MUST stop that User's mail processing for the current run and show the error.
+- **llm.user-key**: Every other User MUST be able to add one LLM Key: either an OpenAI-compatible endpoint (base URL, key, model) or an Anthropic key and model. Jobs checks it with one test call before saving.
+- **llm.no-key-no-mail**: A User with no LLM Key MUST get Roles and Market and MUST NOT have their mail read.
+- **llm.stop-on-auth-error**: When a User's LLM Key returns an authentication, payment or rate-limit error, Jobs MUST stop that User's mail processing for the current run and show the error.
 
 **Drafts**
 
-- **draft.approval-required**: Job Hunter MUST NOT send any mail without an Approval of that Draft by its User.
+- **draft.approval-required**: Jobs MUST NOT send any mail without an Approval of that Draft by its User.
 - **draft.approve-edit-ignore**: For each Draft the User MUST be able to send it as written, edit and send it, or ignore it.
 - **draft.probe-content**: A Probe Reply MUST ask for the pay band (base, bonus, equity), level, location, remote policy and team, and MUST say neither yes nor no.
 - **draft.probe-template**: Each User MUST be able to edit their Probe Reply template. The model fills in names and the role.
 - **draft.no-user-numbers**: No Draft MUST state the User's current pay, Floor, or any expected pay.
 - **draft.style**: Drafts MUST be plain, short and first person, with no flattery or filler.
-- **draft.followup-by-floor**: When a recruiter answers a Probe Reply, Job Hunter MUST record a Comp Point from any numbers and draft a Follow-up Reply: a polite decline if the stated total is under the Floor, a request for a call if it is at or above it, and a short reply asking again for the band if no number was given.
+- **draft.followup-by-floor**: When a recruiter answers a Probe Reply, Jobs MUST record a Comp Point from any numbers and draft a Follow-up Reply: a polite decline if the stated total is under the Floor, a request for a call if it is at or above it, and a short reply asking again for the band if no number was given.
 - **draft.send-in-thread**: An approved Draft MUST be sent from the Connected Mailbox it came in on, as a reply in the same mail thread, and sent at most once.
 
 **Company Research**
@@ -206,12 +206,12 @@ A User deletes their account from Settings.
 - **profile.fields**: A Profile MUST hold level, current pay, Floor, target locations, and stack.
 - **profile.floor-private**: The Floor MUST be visible only to its User and MUST NOT appear in any Draft, Digest or Market figure.
 
-**Jobs**
+**Roles**
 
-- **jobs.sources**: Job Hunter MUST collect Roles from every Job Source that job-hunter uses today: company job boards on Greenhouse, Lever and Ashby (38 companies in its list on 2026-12-26), Hacker News "Who is hiring", LinkedIn public job pages, changedetection.io notifications, levels.fyi and UK pay surveys.
+- **jobs.sources**: Jobs MUST collect Roles from every Job Source that job-hunter uses today: company job boards on Greenhouse, Lever and Ashby (38 companies in its list on 2026-12-26), Hacker News "Who is hiring", LinkedIn public job pages, changedetection.io notifications, levels.fyi and UK pay surveys.
 - **jobs.shared-catalogue**: Roles MUST be one catalogue shared by all Users.
 - **jobs.dedupe**: A Role found by more than one Job Source MUST appear once.
-- **jobs.rank-by-profile**: The Jobs screen MUST filter and order Roles by the User's Profile.
+- **jobs.rank-by-profile**: The Roles screen MUST filter and order Roles by the User's Profile.
 - **jobs.add-company**: Users MUST be able to add a company job board to the collection list.
 
 **Market**
@@ -235,7 +235,7 @@ A User deletes their account from Settings.
 
 **Migration and cut-over**
 
-- **migrate.job-hunter-data**: At launch Job Hunter MUST hold job-hunter's Roles, companies, Comp Points, levels and FX rates. Comp Points that record the Admin's own pay are not pooled.
+- **migrate.job-hunter-data**: At launch Jobs MUST hold job-hunter's Roles, companies, Comp Points, levels and FX rates. Comp Points that record the Admin's own pay are not pooled.
 - **migrate.recruiter-threads**: At launch the Admin's Inbox MUST hold recruiter-responder's confirmed Recruiter Threads with their extracted fields, as history with no waiting Drafts. Other threads and sorting logs are not migrated.
 - **migrate.no-admin-backlog**: Mail that reached the Admin's mailbox before launch MUST NOT get Drafts.
 - **migrate.retire-python**: At launch the job-hunter and recruiter-responder services MUST be switched off.
@@ -260,11 +260,11 @@ A User deletes their account from Settings.
 - **outcome.probe-within-10min**: A recruiter mail has a Probe Reply waiting for Approval within 10 minutes of arriving.
 - **outcome.approve-in-one-tap**: A User sends a Probe Reply as written with one action from the Inbox, on a phone or a desktop.
 - **outcome.connect-under-3min**: A new User goes from sign-up to a Connected Mailbox and a running History Scan in under 3 minutes.
-- **outcome.zero-unapproved-sends**: Zero mails leave Job Hunter without an Approval.
+- **outcome.zero-unapproved-sends**: Zero mails leave Jobs without an Approval.
 - **outcome.no-user-numbers-leaked**: Zero Drafts state a User's pay or Floor, checked on a set of sample recruiter mails.
 - **outcome.comp-point-rate**: At least half of recruiter answers to a Probe Reply that contain pay produce a Comp Point with at least a base figure.
-- **outcome.jobs-parity**: After launch the Jobs catalogue holds at least as many Roles from each Job Source per weekly run as job-hunter did in its last month.
-- **outcome.zero-new-spend**: Running Job Hunter adds no paid service or subscription.
+- **outcome.jobs-parity**: After launch the Roles catalogue holds at least as many Roles from each Job Source per weekly run as job-hunter did in its last month.
+- **outcome.zero-new-spend**: Running Jobs adds no paid service or subscription.
 
 ## Assumptions
 

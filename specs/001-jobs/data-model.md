@@ -1,6 +1,6 @@
-# Data model: Job Hunter
+# Data model: Jobs
 
-Phase 1 for [plan.md](plan.md). Drizzle tables in `src/server/db/schema.server.ts`, all in schema `public` of database `job_hunter_web`, beside the identity tables from `@viktorbarzin/auth/schema` (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, `member_checks`, `access_requests`). pg-boss keeps its own schema `pgboss`. The legacy staging schemas `job_hunter` and `recruiter_responder` exist only between cut-over and the contract release (research R8).
+Phase 1 for [plan.md](plan.md). Drizzle tables in `src/server/db/schema.server.ts`, all in schema `public` of database `jobs`, beside the identity tables from `@viktorbarzin/auth/schema` (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, `member_checks`, `access_requests`). pg-boss keeps its own schema `pgboss`. The legacy staging schemas `job_hunter` and `recruiter_responder` exist only between cut-over and the contract release (research R8).
 
 Conventions: `uuid` ids with `defaultRandom()` unless noted; `timestamptz` everywhere; money as `numeric(14,2)` in the original currency; a User is keyed by `user_sub varchar(255)`, the OIDC `sub` (the dev user's name in development, as the template's `items.owner_sub`).
 
@@ -198,7 +198,7 @@ stateDiagram-v2
 
 `user_sub`, `day` date (Europe/London), `sent_at` null, `draft_count`, `role_count`, `error` null. PK `(user_sub, day)`; inserted before the send, so a retry on the same day never sends twice (`digest.daily`).
 
-## Jobs and market (shared)
+## Roles and market (shared)
 
 ### `companies` (Company)
 
@@ -232,7 +232,7 @@ stateDiagram-v2
 | `dedup_key` | char(16) | legacy-compatible (research R7) |
 | `first_seen_at`, `last_seen_at` | timestamptz | |
 
-Unique `(job_source_id, external_id)`. Indexes `(dedup_key)`, `(first_seen_at desc)`, `(location_bucket, level)`, `(company_id)`. `jobs.dedupe`: the Jobs query takes `DISTINCT ON (dedup_key)` and keeps the row with pay, then the earliest `first_seen_at`. A Role from a Recruiter Thread is not inserted here; the thread itself is the record.
+Unique `(job_source_id, external_id)`. Indexes `(dedup_key)`, `(first_seen_at desc)`, `(location_bucket, level)`, `(company_id)`. `jobs.dedupe`: the Roles query takes `DISTINCT ON (dedup_key)` and keeps the row with pay, then the earliest `first_seen_at`. A Role from a Recruiter Thread is not inserted here; the thread itself is the record.
 
 **Ranking** (`jobs.rank-by-profile`): filter to the User's `target_locations` (plus `remote_policy = 'remote'`) when the Profile has any; order by level distance from the Profile level (`abs(rank - profile rank)`, ranks from `levels`), then stack overlap count, then `first_seen_at desc`.
 

@@ -1,5 +1,5 @@
 {
-	"name": "job-hunter-web",
+	"name": "jobs",
 	"private": true,
 	"type": "module",
 	"packageManager": "bun@1.4.3",

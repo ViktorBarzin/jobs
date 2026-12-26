@@ -1,4 +1,4 @@
-# Research: Job Hunter
+# Research: Jobs
 
 Phase 0 for [plan.md](plan.md). Each entry is Decision, Rationale, Alternatives, with sources. Live checks made on 2026-12-26 were read-only: `psql` inside a `BEGIN READ ONLY` transaction on the CNPG primary `pg-cluster-v18-2` (namespace `dbaas`), Loki log reads, and Vault key names (no values). No Google, LLM or job-board API was called.
 
@@ -66,14 +66,14 @@ Phase 0 for [plan.md](plan.md). Each entry is Decision, Rationale, Alternatives,
 **Decision**
 
 - `signup_mode = "open"` on the module. The app gets `SIGNUP_MODE=open`; `@viktorbarzin/auth` then files no access request.
-- `admin_user_pks = [viktor]` and `initial_user_pks = [viktor]`. The Admin is whoever is in "Job Hunter Admins" (`user.admin`). Server code checks it with `appAuth.requireAdmin(user)`. The worker, which has no request, reads `member_checks.admin` for the User's `sub` (the auth package's last answer, refreshed on every sign-in and every 15 minutes while they use the app).
-- Existing homelab accounts: open mode adds only people who **enrol** through this app. A person who already has an Authentik account from another app and is in none of this app's groups gets Authentik's access-denied page. At launch the Admin adds such a person to "Job Hunter Users" in Authentik by hand (group membership is runtime state the module ignores after creation). The privacy page links to a mailto for this case.
+- `admin_user_pks = [viktor]` and `initial_user_pks = [viktor]`. The Admin is whoever is in "Jobs Admins" (`user.admin`). Server code checks it with `appAuth.requireAdmin(user)`. The worker, which has no request, reads `member_checks.admin` for the User's `sub` (the auth package's last answer, refreshed on every sign-in and every 15 minutes while they use the app).
+- Existing homelab accounts: open mode adds only people who **enrol** through this app. A person who already has an Authentik account from another app and is in none of this app's groups gets Authentik's access-denied page. At launch the Admin adds such a person to "Jobs Users" in Authentik by hand (group membership is runtime state the module ignores after creation). The privacy page links to a mailto for this case.
 
 **Rationale**
 
 - `config.d.ts`: `signup: "request" | "open"`, "open: the provider adds people to the group". `onVerifiedProfile` files an access request only when `cfg.signup === "request"` (`node_modules/@viktorbarzin/auth/dist/app-auth.js` lines 241-280).
 - `membershipFromGroups`: "admins are in the admins group" (`dist/membership.js`). `requireAdmin` re-checks with `adminRecheckMaxAgeMs`.
-- `modules/authentik/app_signup/main.tf` lines 8-16: in open mode the shared social-signup flow "skips the invite-code prompt, shows the Turnstile captcha and adds the person to the group", for a new person who arrives from this app's authorize request. `existing_account_state_prefix` is "Request mode only" (module `variables.tf`). No stack uses open mode yet (`git grep signup_mode stacks/`), so Job Hunter is the first caller.
+- `modules/authentik/app_signup/main.tf` lines 8-16: in open mode the shared social-signup flow "skips the invite-code prompt, shows the Turnstile captcha and adds the person to the group", for a new person who arrives from this app's authorize request. `existing_account_state_prefix` is "Request mode only" (module `variables.tf`). No stack uses open mode yet (`git grep signup_mode stacks/`), so Jobs is the first caller.
 - `admin_user_pks` is authoritative, so exactly one Admin holds (`access.single-admin`).
 
 **Alternatives**
@@ -88,8 +88,8 @@ Phase 0 for [plan.md](plan.md). Each entry is Decision, Rationale, Alternatives,
 - The Admin's LLM back end is the OpenAI-compatible adapter (R5) pointed at `http://claude-agent-restricted.claude-agent.svc.cluster.local:8080/v1/chat/completions`, with `Authorization: Bearer <CLAUDE_AGENT_TOKEN>` and body `{ model, messages, no_tools: true }`.
 - Models: `haiku` for classify and extract, `sonnet` for Follow-up Replies and Company Research.
 - Client timeout 900 s. HTTP 503 with `{error:"execution failed"}` (busy queue, timeout, CLI error) is a transient failure: the job ends and the next poll retries. HTTP 401 stops the run like a User's key (R5).
-- One house call at a time from Job Hunter: the worker holds a semaphore of 1 around the house back end, so the History Scan never fills the shared queue.
-- `CLAUDE_AGENT_TOKEN` is a copy of Vault `secret/claude-agent-service` `api_bearer_token` in `secret/job-hunter-web` `claude_agent_token`, as Basket and Wrongmove do.
+- One house call at a time from Jobs: the worker holds a semaphore of 1 around the house back end, so the History Scan never fills the shared queue.
+- `CLAUDE_AGENT_TOKEN` is a copy of Vault `secret/claude-agent-service` `api_bearer_token` in `secret/jobs` `claude_agent_token`, as Basket and Wrongmove do.
 
 **Rationale**
 
@@ -142,7 +142,7 @@ Phase 0 for [plan.md](plan.md). Each entry is Decision, Rationale, Alternatives,
 
 **Decision**
 
-- AES-256-GCM through Web Crypto (`crypto.subtle`, built into Bun). Key: 32 random bytes, base64, Vault `secret/job-hunter-web` `app_encryption_key`, env `APP_ENCRYPTION_KEY` (read only in `env.server.ts`).
+- AES-256-GCM through Web Crypto (`crypto.subtle`, built into Bun). Key: 32 random bytes, base64, Vault `secret/jobs` `app_encryption_key`, env `APP_ENCRYPTION_KEY` (read only in `env.server.ts`).
 - Stored value (`bytea`): 1 byte key id, 12-byte random IV, ciphertext with the 16-byte tag. Additional authenticated data: `<table>:<column>:<row id>:<user sub>`, so a ciphertext copied to another row or User fails to decrypt.
 - Encrypted columns: `mailboxes.secret` (IMAP/SMTP password or Google refresh token) and `llm_keys.secret`. Nothing ever returns them to the browser; server functions return only `kind`, `model`, `baseUrl`, `address` and status.
 - Rotation: optional `APP_ENCRYPTION_KEY_PREVIOUS` with its own key id. Decrypt picks the key by id; encrypt always uses the current one. An Admin-only server function re-encrypts every row with the current key in one pass; after it reports zero rows on the old id, the previous key is removed from Vault.
@@ -188,10 +188,10 @@ Phase 0 for [plan.md](plan.md). Each entry is Decision, Rationale, Alternatives,
 
 **Decision**
 
-1. **Stage by dump.** At cut-over an operator with `presence claim db:job_hunter_web` runs, inside the CNPG primary pod, `pg_dump --no-owner` of the needed tables and `psql` restore into the `job_hunter_web` database under `SET ROLE job_hunter_web`, so the copies sit in schemas `job_hunter` and `recruiter_responder` there, owned by the app role. Tables:
+1. **Stage by dump.** At cut-over an operator with `presence claim db:jobs` runs, inside the CNPG primary pod, `pg_dump --no-owner` of the needed tables and `psql` restore into the `jobs` database under `SET ROLE jobs`, so the copies sit in schemas `job_hunter` and `recruiter_responder` there, owned by the app role. Tables:
    - from `job_hunter`: `companies`, `roles`, `levels`, `comp_points`, `fx_rates`;
    - from `recruiter_responder`: `contacts`, `threads`, `messages`, `triage_logs`.
-2. **Transform in the app image.** A bundled entrypoint, run once inside the worker pod, which already has the database credentials: `kubectl -n job-hunter-web exec deploy/job-hunter-web-worker -- bun entrypoints/import-legacy.js`. It is idempotent: every insert is `ON CONFLICT DO NOTHING` on the natural keys below, and it prints counts per table.
+2. **Transform in the app image.** A bundled entrypoint, run once inside the worker pod, which already has the database credentials: `kubectl -n jobs exec deploy/jobs-worker -- bun entrypoints/import-legacy.js`. It is idempotent: every insert is `ON CONFLICT DO NOTHING` on the natural keys below, and it prints counts per table.
 3. **Contract later.** The staging schemas are dropped by a Drizzle migration in the release after launch is verified.
 
 **What is copied** (spec `migrate.*`):
@@ -258,7 +258,7 @@ FX at the Comp Point's date (`market.fx-gbp`): Frankfurter `GET https://api.fran
 
 ## R10. Digest through the homelab mail server
 
-**Decision.** nodemailer to `mailserver.mailserver.svc.cluster.local:587`, `secure: false`, `requireTLS: true`, `tls.servername = "mail.viktorbarzin.me"`, auth `noreply@viktorbarzin.me` with its own password copied from Vault `secret/platform` `mailserver_accounts` into `secret/job-hunter-web` `smtp_password`. From `Job Hunter <noreply@viktorbarzin.me>`. One mail per User per day, guarded by `digest_sends (user_sub, day)` primary key inserted before the send.
+**Decision.** nodemailer to `mailserver.mailserver.svc.cluster.local:587`, `secure: false`, `requireTLS: true`, `tls.servername = "mail.viktorbarzin.me"`, auth `noreply@viktorbarzin.me` with its own password copied from Vault `secret/platform` `mailserver_accounts` into `secret/jobs` `smtp_password`. From `Jobs <noreply@viktorbarzin.me>`. One mail per User per day, guarded by `digest_sends (user_sub, day)` primary key inserted before the send.
 
 **Rationale.** Wrongmove uses exactly this host, port and servername (infra `stacks/real-estate-crawler/wrongmove.tf` lines 35-44), and the mailserver Service exists for in-cluster clients on 25, 465, 587, 993 (`stacks/mailserver/modules/mailserver/main.tf` line 1009). The mailserver runs with `SPOOF_PROTECTION = "1"`: "lets an account send only from its own address" (same file line 88 and 131), so the Digest must log in as noreply@ itself. The account `noreply@viktorbarzin.me` exists (key list of `mailserver_accounts`, checked 2026-12-26). Recruiter-responder used `mailserver.mailserver.svc.cluster.local:587` as me@ (`stacks/recruiter-responder/main.tf` lines 249-275).
 
@@ -266,7 +266,7 @@ FX at the Comp Point's date (`market.fx-gbp`): Frankfurter `GET https://api.fran
 
 ## R11. Background work: one pg-boss worker, schedules in the database
 
-**Decision.** One `job-hunter-web-worker` Deployment from the app image, `args = ["entrypoints/worker.js"]`, `JOB_POOL_MAX = 3` (pg-boss 1, Drizzle 2), Recreate, 1 replica, schema `pgboss`. Every schedule is a pg-boss schedule set at worker start (contracts/jobs.md); no Kubernetes CronJob. The legacy import is a separate bundled entrypoint run once (R8).
+**Decision.** One `jobs-worker` Deployment from the app image, `args = ["entrypoints/worker.js"]`, `JOB_POOL_MAX = 3` (pg-boss 1, Drizzle 2), Recreate, 1 replica, schema `pgboss`. Every schedule is a pg-boss schedule set at worker start (contracts/jobs.md); no Kubernetes CronJob. The legacy import is a separate bundled entrypoint run once (R8).
 
 **Rationale.** Basket runs this shape in production (infra `stacks/basket/worker.tf` lines 1-24; `~/code/basket/src/entrypoints/worker.ts`; Basket research R1 and R2) on pg-boss 12, including `bossOptions` that re-read the password file. pg-boss policies give per-key exclusivity: `exclusive` "Only allows 1 job to be queued or active. Can be extended with `singletonKey`" (Context7 `/timgit/pg-boss`, queues.md). Jobs that must start only if a write commits are sent with `{ db: fromDrizzle(tx, sql) }` inside the transaction (pg-boss `docs/database-backends.md`).
 

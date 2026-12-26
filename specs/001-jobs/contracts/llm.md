@@ -114,4 +114,4 @@ A generated Draft that fails is regenerated once, then replaced by a fixed text 
 
 ## Company Research
 
-One `complete()` with `maxTokens: 1500`. Input: company name, role and level from the thread, the Market Bucket figures Job Hunter has for that company (if shown), and its count of open Roles. Output: Markdown with two headings, "Pay bands" and "Red flags", plus a line saying the report comes from the model's general knowledge and Job Hunter's data, with no web search (no tools, research R5).
+One `complete()` with `maxTokens: 1500`. Input: company name, role and level from the thread, the Market Bucket figures Jobs has for that company (if shown), and its count of open Roles. Output: Markdown with two headings, "Pay bands" and "Red flags", plus a line saying the report comes from the model's general knowledge and Jobs's data, with no web search (no tools, research R5).

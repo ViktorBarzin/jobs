@@ -1,4 +1,4 @@
-# Quickstart: validating Job Hunter
+# Quickstart: validating Jobs
 
 Runnable checks that prove each requirement, for development and for the live launch. Contracts: [server-functions](contracts/server-functions.md), [api-routes](contracts/api-routes.md), [jobs](contracts/jobs.md), [llm](contracts/llm.md). Tables: [data-model.md](data-model.md).
 
@@ -20,7 +20,7 @@ The one-time recording in build step 3 is the only planned live traffic before l
 ## Setup
 
 ```sh
-cd ~/code/job-hunter-web
+cd ~/code/jobs
 PATH=/usr/local/bin:$PATH                       # Bun 1.4.3+ (AGENTS.md, Commands)
 docker run -d --name jh-pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5433:5432 postgres:18
 export TEST_DATABASE_URL=postgres://postgres:dev@127.0.0.1:5433/postgres
@@ -115,7 +115,7 @@ Each line: the requirement IDs it proves, how, and what must be seen. "bun" mean
 - bun: a USD point dated 2026-03-02 uses the fixture rate of that date.
 - bun: the `getMarket` return type has no field from `recruiter_threads`, `thread_messages` or `user_sub`.
 
-### Q10. Jobs (US4)
+### Q10. Roles (US4)
 
 - IDs: `jobs.sources`, `jobs.shared-catalogue`, `jobs.dedupe`, `jobs.rank-by-profile`, `jobs.add-company`.
 - bun: each Job Source parser against its fixture yields the expected Roles or Comp Points; the ported golden tables for dedup, level mapper, location buckets and the levels.fyi parser pass unchanged.
@@ -157,13 +157,13 @@ Run by the agent, read-only unless stated. Output pasted into the launch notes.
 
 | # | Check | Command or action | Pass |
 |---|---|---|---|
-| L1 | Pods | `kubectl -n job-hunter-web get deploy,pods` | web and worker Ready, image = the pushed sha |
+| L1 | Pods | `kubectl -n jobs get deploy,pods` | web and worker Ready, image = the pushed sha |
 | L2 | Page | Playwright as Viktor (`homelab browser as viktor --format playwright`) at https://jobs.viktorbarzin.me, screenshot under `~/.local/share/chat-images/<date>/` | Inbox renders, no console errors |
-| L3 | Import counts | `kubectl -n dbaas exec pg-cluster-v18-2 -c postgres -- psql -d job_hunter_web -c "select ..."` in a read-only transaction | Roles 25,853 or more; companies 1,545; fx_rates 7,830 or more; recruiter threads 33; drafts 0 |
+| L3 | Import counts | `kubectl -n dbaas exec pg-cluster-v18-2 -c postgres -- psql -d jobs -c "select ..."` in a read-only transaction | Roles 25,853 or more; companies 1,545; fx_rates 7,830 or more; recruiter threads 33; drafts 0 |
 | L4 | Admin mailboxes | Viktor connects me@ and spam@ in Settings (IMAP, host mail.viktorbarzin.me) | both `connected`; first poll logged; no Draft for pre-launch mail |
 | L5 | Admin probe | Viktor sends a test recruiter-style mail from vbarzin@gmail.com to me@ | Probe Reply waiting within 10 minutes (`outcome.probe-within-10min`) |
 | L6 | Collection | `adminJobSources` after the first 04:00 UTC run | `collect.ats` ok, Roles upserted at least 7,100 (legacy weekly runs upserted 7,100 to 7,600), 5 boards `not_found` |
 | L7 | Digest | next 07:00 Europe/London | one mail to Viktor from noreply@ |
 | L8 | Retirement | `kubectl -n job-hunter get deploy,cronjob`; `kubectl -n recruiter-responder get deploy` | 0 replicas, CronJobs suspended (`migrate.retire-python`) |
 | L9 | Gmail path | a test Google account of Viktor's (not vbarzin@) connects Gmail; one test mail; one approved reply | the reply shows in that Gmail thread; ledger count 1 |
-| L10 | Spend | Viktor's billing pages unchanged; Job Hunter holds no paid key | `outcome.zero-new-spend` |
+| L10 | Spend | Viktor's billing pages unchanged; Jobs holds no paid key | `outcome.zero-new-spend` |

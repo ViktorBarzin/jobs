@@ -28,8 +28,8 @@ One worker process (`entrypoints/worker.js`, research R11). Queues are created a
 | `history.scan` | `exclusive`, key `mailboxId` | `{ mailboxId }` | Pages through mail since `now - history_months`, newest first, saving `history_cursor` after each page. Same steps as `mailbox.poll`. Threads whose last recruiter message is older than 14 days or than `drafts_not_before` get state `history` and no Draft (`history.drafts-recent-only`); all get Comp Points (`history.comp-points-only`). |
 | `draft.send` | `exclusive`, key `draftId`, `retryLimit: 0` | `{ draftId }` | Loads the Draft only if `state = 'sending'`. Builds MIME with `Message-ID = outgoing_message_id`, `In-Reply-To`, `References`, `Subject: Re: <subject>`, `From` = the mailbox address. Gmail: `users.messages.send` with `threadId`. IMAP mailbox: SMTP send, then append to `\Sent` unless the host is Gmail's. Success: `sent`, an `out` row in `thread_messages`, thread `replied`. Refusal: `failed` with `send_error`. Publishes `inboxKeys.all`. |
 | `draft.reconcile` | `singleton` | `{}` | For each Draft in `sending` with `sending_at` older than 10 minutes, searches Sent for `outgoing_message_id`; found → `sent`, not found → `failed` with "send not confirmed". Never sends. |
-| `research.run` | `exclusive`, key `researchId` | `{ researchId }` | One LLM call (contracts/llm.md) with the thread's company, role, and Job Hunter's own Market Bucket and Role count for that company. Writes `report`, `state = done`. |
-| `digest.send` | `exclusive`, key `${userSub}:${day}` | `{ userSub, day }` | Inserts `digest_sends` first (conflict: stop). Lists Drafts in `waiting` or `failed`, up to 10 Roles first seen since the last Digest that pass the User's Jobs filter, and mailboxes newly in `error` with `disconnect_noted_at` null. Both lists empty: delete the row and stop (`digest.skip-empty`). Otherwise send through SMTP (research R10) and set `disconnect_noted_at`. |
+| `research.run` | `exclusive`, key `researchId` | `{ researchId }` | One LLM call (contracts/llm.md) with the thread's company, role, and the app's own Market Bucket and Role count for that company. Writes `report`, `state = done`. |
+| `digest.send` | `exclusive`, key `${userSub}:${day}` | `{ userSub, day }` | Inserts `digest_sends` first (conflict: stop). Lists Drafts in `waiting` or `failed`, up to 10 Roles first seen since the last Digest that pass the User's Roles filter, and mailboxes newly in `error` with `disconnect_noted_at` null. Both lists empty: delete the row and stop (`digest.skip-empty`). Otherwise send through SMTP (research R10) and set `disconnect_noted_at`. |
 | `collect.ats` | `singleton` | `{}` | For each company with `ats_type`, one GET (8 in flight). 404 sets `board_status = not_found`; 429 or 5xx ends that board. Upserts Roles on `(job_source_id, external_id)`, sets `last_seen_at`. Writes `job_source_runs`. Publishes `jobsKeys.all` to `null`. |
 | `collect.hn` | `singleton` | `{}` | Two kinds of GET (research R7). Upserts Roles; creates companies by slug. |
 | `collect.linkedin_guest` | `singleton` | `{}` | 4 search terms, first page each; stops at the first non-200 with status `blocked`. |
@@ -48,7 +48,7 @@ The LLM gets the variant name only, never the Floor, current pay or `top`.
 
 ## Worker settings
 
-- `new PgBoss({ host, port, user, database, password: () => readPasswordFile(...), max: 1, schema: "pgboss", application_name: "job-hunter-web-worker" })`, as Basket's `bossOptions`.
+- `new PgBoss({ host, port, user, database, password: () => readPasswordFile(...), max: 1, schema: "pgboss", application_name: "jobs-worker" })`, as Basket's `bossOptions`.
 - Drizzle pool `JOB_POOL_MAX - 1` = 2.
 - `localConcurrency`: `mailbox.poll` 4, `thread.process` 4, `history.scan` 1, `draft.send` 2, `collect.*` 1, `digest.send` 2.
 - House model calls pass one in-process semaphore of size 1 (research R4).

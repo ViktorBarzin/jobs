@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Job Hunter
+# Specification Quality Checklist: Jobs
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-26

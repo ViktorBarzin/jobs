@@ -1,6 +1,6 @@
 # Users bring their own LLM key
 
-Sign-up is open, and every mail feature (sorting, Comp Point extraction, Drafts, Company Research) calls an LLM. The house model is claude-agent-service, which runs on Viktor's usage-billed Enterprise seat and takes about 2 minutes per call on its restricted pod, with all callers in one queue. Viktor's rule is zero new spend. So only the Admin uses the house model, and every other User adds an LLM Key: either an OpenAI-compatible endpoint (base URL, key, model), which covers OpenAI, OpenRouter, Groq and NVIDIA's free tier, or Anthropic's native API. A User with no LLM Key gets the Jobs and Market screens and no mail features.
+Sign-up is open, and every mail feature (sorting, Comp Point extraction, Drafts, Company Research) calls an LLM. The house model is claude-agent-service, which runs on Viktor's usage-billed Enterprise seat and takes about 2 minutes per call on its restricted pod, with all callers in one queue. Viktor's rule is zero new spend. So only the Admin uses the house model, and every other User adds an LLM Key: either an OpenAI-compatible endpoint (base URL, key, model), which covers OpenAI, OpenRouter, Groq and NVIDIA's free tier, or Anthropic's native API. A User with no LLM Key gets the Roles and Market screens and no mail features.
 
 ## Considered options
 

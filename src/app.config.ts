@@ -3,14 +3,14 @@
  * the environment. `bun run rename <slug> "<Display Name>"` rewrites them.
  */
 export const app = {
-	slug: "job-hunter-web",
-	displayName: "Job Hunter",
+	slug: "jobs",
+	displayName: "Jobs",
 	/** Authentik groups (the Terraform app module creates them). */
-	usersGroup: "Job Hunter Users",
-	adminsGroup: "Job Hunter Admins",
-	agentsGroup: "Job Hunter Agents",
+	usersGroup: "Jobs Users",
+	adminsGroup: "Jobs Admins",
+	agentsGroup: "Jobs Agents",
 	/** The Postgres NOTIFY channel for realtime events. */
-	realtimeChannel: "job_hunter_web_events",
+	realtimeChannel: "jobs_events",
 	/** How often lists refetch while realtime is off (a connection budget of 1, e.g. Cloud's nano). */
 	pollMs: 10_000,
 	/**
@@ -26,6 +26,6 @@ export const app = {
 		/** The browser sends only from this domain and its subdomains. */
 		productionHosts: ["viktorbarzin.me"],
 	},
-	/** migrationLockKey("job-hunter-web") from @viktorbarzin/pg. */
+	/** migrationLockKey("jobs") from @viktorbarzin/pg. */
 	migrationLockKey: -7110551011486115013n,
 } as const;

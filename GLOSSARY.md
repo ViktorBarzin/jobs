@@ -1,19 +1,19 @@
-# Job Hunter
+# Jobs
 
-Job Hunter helps a person find work. It reads recruiter mail, drafts the replies, collects jobs from job boards, and pools pay data from every user into market figures.
+Jobs helps a person find work. It reads recruiter mail, drafts the replies, collects **Roles** from job boards, and pools pay data from every user into market figures.
 
 ## People and setup
 
 **User**:
-A person who has signed in to Job Hunter. The **Admin** is a **User** too.
+A person who has signed in to Jobs. The **Admin** is a **User** too.
 _Avoid_: account, member, customer
 
 **Admin**:
-The one **User** who runs Job Hunter. Only the Admin's LLM calls go through the house model, so the Admin needs no **LLM Key**.
+The one **User** who runs Jobs. Only the Admin's LLM calls go through the house model, so the Admin needs no **LLM Key**.
 _Avoid_: owner, operator
 
 **Profile**:
-A **User**'s level, current pay, target locations, stack and **Floor**. Job Hunter uses it to rank **Roles** and to choose a **Follow-up Reply**.
+A **User**'s level, current pay, target locations, stack and **Floor**. Jobs uses it to rank **Roles** and to choose a **Follow-up Reply**.
 _Avoid_: preferences, settings
 
 **Floor**:
@@ -21,7 +21,7 @@ The lowest total yearly pay a **User** will move for. It stays private: no **Dra
 _Avoid_: minimum, threshold, target comp
 
 **Connected Mailbox**:
-A mailbox that a **User** links to Job Hunter. Job Hunter reads recruiter mail from it and sends approved replies from it.
+A mailbox that a **User** links to Jobs. Jobs reads recruiter mail from it and sends approved replies from it.
 _Avoid_: inbox, account, integration
 
 **LLM Key**:
@@ -31,7 +31,7 @@ _Avoid_: API key, token, BYO key
 ## Recruiter mail
 
 **Recruiter Thread**:
-A mail thread in a **Connected Mailbox** in which a recruiter offers a role. Job Hunter keeps the full content only of Recruiter Threads.
+A mail thread in a **Connected Mailbox** in which a recruiter offers a role. Jobs keeps the full content only of Recruiter Threads.
 _Avoid_: lead, opportunity, conversation
 
 **History Scan**:
@@ -39,7 +39,7 @@ A one-time read of the mail that is already in a new **Connected Mailbox**, back
 _Avoid_: backfill, import, sync
 
 **Draft**:
-A reply to a **Recruiter Thread** that Job Hunter writes and the **User** approves, edits or ignores. Nothing is sent without an **Approval**.
+A reply to a **Recruiter Thread** that Jobs writes and the **User** approves, edits or ignores. Nothing is sent without an **Approval**.
 _Avoid_: response, suggestion
 
 **Approval**:
@@ -62,14 +62,14 @@ _Avoid_: deep research, due diligence
 A daily mail to a **User** that lists the **Drafts** waiting for **Approval** and new matching **Roles**. It is not sent on days with nothing in it.
 _Avoid_: newsletter, alert, summary
 
-## Jobs and market
+## Roles and market
 
 **Role**:
 One job opening at one company, found by a **Job Source** or named in a **Recruiter Thread**.
 _Avoid_: job, posting, listing, vacancy
 
 **Job Source**:
-A place Job Hunter collects **Roles** or **Comp Points** from, such as a company's job board or a pay survey. All **Users** share the **Roles** it finds.
+A place Jobs collects **Roles** or **Comp Points** from, such as a company's job board or a pay survey. All **Users** share the **Roles** it finds.
 _Avoid_: scraper, feed, provider
 
 **Comp Point**:
@@ -77,5 +77,5 @@ One observed pay figure for a **Role** at a company, level and location, split i
 _Avoid_: data point, salary, offer, comp
 
 **Market Bucket**:
-All **Comp Points** for one company, level and location. It is shown only when it holds 3 or more **Comp Points** from 2 or more **Users**.
+All **Comp Points** for one company, level and location. It is shown only when it holds 3 or more **Comp Points**, and its **Comp Points** from recruiter mail come from 2 or more **Users**.
 _Avoid_: aggregate, cohort, group

@@ -1,6 +1,6 @@
 # Anonymised Comp Points outlive their User
 
-The Market screen pools Comp Points from every User's recruiter mail. When a User deletes their account, Job Hunter deletes their Recruiter Threads, Drafts, Connected Mailboxes, LLM Key and Profile, and keeps the Comp Points they added. A pooled Comp Point holds company, level, location, pay and date. It holds no link to a thread, a recruiter or a User, so after deletion nothing ties it back to the person. Without this rule the pool would shrink each time someone leaves, and a Market Bucket could drop below its threshold of 3 Comp Points from 2 Users.
+The Market screen pools Comp Points from every User's recruiter mail. When a User deletes their account, Jobs deletes their Recruiter Threads, Drafts, Connected Mailboxes, LLM Key and Profile, and keeps the Comp Points they added. A pooled Comp Point holds company, level, location, pay and date. It holds no link to a thread, a recruiter or a User, so after deletion nothing ties it back to the person. Without this rule the pool would shrink each time someone leaves, and a Market Bucket could drop below its threshold of 3 Comp Points from 2 Users.
 
 ## Considered options
 

@@ -57,7 +57,7 @@ Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md),
 
 `approveDraft` runs one `UPDATE drafts SET state='sending', approved_at=now(), body_sent=$body, outgoing_message_id=$id WHERE id=$draft AND user_sub=$sub AND state IN ('waiting','failed') RETURNING id`, and in the same transaction sends `draft.send` with `{ db: fromDrizzle(tx, sql) }`. No returned row means `not_waiting`, which makes a double tap safe. An edited `body` passes the numbers guard (contracts/llm.md) before the update; a failing edit is refused with the matched text, since the User may not see why it is risky.
 
-## Jobs and Market
+## Roles and Market
 
 | Function | Input | Returns | Requirement IDs |
 |---|---|---|---|
