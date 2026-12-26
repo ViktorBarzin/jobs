@@ -4,7 +4,7 @@ name: Build and Push
 # GitHub-hosted job lints, type-checks, builds and pushes the image to GHCR.
 # On master the image also gets `latest`, the repo gets its next vX.Y.Z tag
 # (svu), and the build signals the Woodpecker deploy pipeline, which rolls
-# Deployment `jobs`.
+# Deployments `jobs` and `jobs-worker`.
 #
 # The unit, HTTP and e2e tests do not run here: a private repo spends the
 # account's 2,000 monthly Actions minutes, and they ran out in October 2026.
