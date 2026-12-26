@@ -130,7 +130,7 @@ Each step lands on `master` through `homelab work start <topic>` and `homelab wo
 | 13 | **Account deletion** and the Admin usage screen. | Quickstart Q13, Q14 pass. |
 | 14 | **Legacy import** entrypoint against the fixture dump; `adminSyncChangedetection`; `adminRekeyCredentials`. | Quickstart Q15 passes; the import is idempotent. |
 | 15 | **Go live**: set both Deployments to `replicas = 1` in `stacks/job-hunter-web`; seed remaining Vault keys; Viktor signs in once (creates the Admin's `member_checks` row). | Quickstart L1, L2; a fresh test sign-up through Google reaches the privacy page with no approval step. |
-| 16 | **Cut-over**: `presence claim db:job_hunter_web --purpose "Job Hunter legacy import"`; dump and restore the staging schemas (research R8); run `import-legacy`; Viktor connects me@ and spam@ and starts a 6-month History Scan; `adminSyncChangedetection`; retire Python (checklist item 11). | Quickstart L3 to L8, then L9 and L10. |
+| 16 | **Cut-over**: `presence claim db:job_hunter_web --purpose "Job Hunter legacy import"`; dump and restore the staging schemas (research R8); run `import-legacy`; Viktor connects me@ and spam@ with no History Scan (`migrate.no-admin-backlog`); `adminSyncChangedetection`; retire Python (checklist item 11). | Quickstart L3 to L8, then L9 and L10. |
 | 17 | **Contract release** after L1 to L10 pass: a migration drops schemas `job_hunter` and `recruiter_responder` from `job_hunter_web`. | `\dn` in `job_hunter_web` lists `public` and `pgboss` only. |
 
 ## Infra checklist
@@ -225,7 +225,7 @@ Paths are in `~/code/infra` unless noted. Steps 1 to 8 and 10 are Terraform comm
 
 ## Spec findings from research
 
-These parts of the spec do not hold as written. The plan builds the stated choice; the spec should be amended to match.
+Research showed these parts of the first spec draft did not hold. spec.md was amended on 2026-12-26 to match the right-hand column (`history.skip`, `mailbox.gmail-cap`, reworded `mailbox.google-oauth`, `market.k-threshold`, `migrate.job-hunter-data`).
 
 | Requirement | Finding | What the plan does |
 |---|---|---|

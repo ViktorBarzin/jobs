@@ -61,7 +61,7 @@ A User opens the Market screen and sees pay by company, level and location: base
 **Acceptance Scenarios**:
 
 1. **Given** a Market Bucket with 3 or more Comp Points from 2 or more Users, **When** any User opens Market, **Then** the bucket shows its median and range for base, bonus, equity and total.
-2. **Given** a Market Bucket with fewer than 3 Comp Points, or with Comp Points from only 1 User, **When** any User opens Market, **Then** the bucket is not shown.
+2. **Given** a Market Bucket with fewer than 3 Comp Points, or whose recruiter-mail Comp Points come from only 1 User, **When** any User opens Market, **Then** the bucket is not shown.
 3. **Given** the same company, level and band reported by 3 Users, **When** Market is computed, **Then** it counts as 1 Comp Point seen by 3 Users.
 4. **Given** any User, **When** they open Market, **Then** they see no other User's Recruiter Threads, recruiter names or mailbox data.
 
@@ -125,7 +125,7 @@ A User deletes their account from Settings.
 **Acceptance Scenarios**:
 
 1. **Given** a User with data, **When** they delete their account, **Then** their Recruiter Threads, Drafts, Connected Mailboxes and stored credentials, LLM Key and Profile are gone, and Google access is revoked.
-2. **Given** the same deletion, **When** it completes, **Then** the Comp Points they added stay in the pool with no link to them, and their Market Buckets keep their User counts.
+2. **Given** the same deletion, **When** it completes, **Then** the Comp Points they added stay in the pool with no link to them, and each Market Bucket keeps its count of distinct Users.
 
 ---
 
@@ -134,6 +134,8 @@ A User deletes their account from Settings.
 - A Google refresh token is revoked or expires: the mailbox shows as disconnected with a reconnect button, and the Digest mentions it once.
 - An LLM Key fails (wrong key, no credit, rate limit): reading stops for that User after the first failure of the run, the Inbox shows the error, and nothing retries until the next run.
 - The Google app reaches 100 Users with Gmail access: the Gmail button says so and offers IMAP and SMTP instead.
+- A person who already has a homelab sign-in account but never signed up to Job Hunter is refused by the sign-in page; the privacy page says to ask the Admin, who adds them by hand.
+- A Job Source stops answering (levels.fyi has answered every request with HTTP 202 since 2026-11-15): the run stops after the first failed request and Jobs shows that source as blocked.
 - A recruiter mails the same User twice about the same role: both messages join one Recruiter Thread.
 - A recruiter states a band in another currency: the Comp Point keeps the original amounts and Market converts to GBP.
 - A recruiter states only a total, or only a base: the Comp Point records what was stated and leaves the rest empty.
@@ -154,7 +156,8 @@ A User deletes their account from Settings.
 
 **Mailboxes**
 
-- **mailbox.google-oauth**: Users MUST be able to connect a Gmail account with one Google consent screen that grants read and send access.
+- **mailbox.google-oauth**: Users MUST be able to connect a Gmail account through Google's consent flow, which grants read and send access. While the Google app is unverified, Google shows its warning screen first.
+- **mailbox.gmail-cap**: When 100 Users have granted Gmail access, the Gmail option MUST close and point to IMAP and SMTP.
 - **mailbox.imap-smtp**: Users MUST be able to connect any mailbox by IMAP and SMTP with a password or app password. Both logins are checked before saving.
 - **mailbox.encrypted-credentials**: Mailbox passwords and OAuth tokens MUST be encrypted at rest and never shown again after saving.
 - **mailbox.poll**: Job Hunter MUST check each Connected Mailbox for new mail at least every 5 minutes.
@@ -165,6 +168,7 @@ A User deletes their account from Settings.
 **History Scan**
 
 - **history.range-choice**: On connecting a mailbox the User MUST choose a History Scan range of 1, 3, 6 or 12 months, with 3 as the default.
+- **history.skip**: The User MUST be able to skip the History Scan, so only mail that arrives after connecting is read.
 - **history.comp-points-only**: The History Scan MUST record Comp Points from every Recruiter Thread in range.
 - **history.drafts-recent-only**: The History Scan MUST make Drafts only for Recruiter Threads whose last recruiter message is 14 days old or newer.
 
@@ -213,7 +217,7 @@ A User deletes their account from Settings.
 **Market**
 
 - **market.pooled-buckets**: The Market screen MUST show Comp Points pooled from all Users and from pay Job Sources, grouped by company, level and location, with base, bonus, equity and total in GBP.
-- **market.k-threshold**: A Market Bucket MUST be shown only when it holds 3 or more Comp Points from 2 or more distinct Users.
+- **market.k-threshold**: A Market Bucket MUST be shown only when it holds 3 or more Comp Points. Comp Points from recruiter mail count only when the bucket's recruiter-mail points come from 2 or more distinct Users; Comp Points from Job Sources always count.
 - **market.dedupe-bands**: The same company, level and band seen by several Users MUST count as one Comp Point.
 - **market.fx-gbp**: Comp Points MUST keep their original currency, and Market MUST convert to GBP at the rate of the Comp Point's date.
 
@@ -231,7 +235,7 @@ A User deletes their account from Settings.
 
 **Migration and cut-over**
 
-- **migrate.job-hunter-data**: At launch Job Hunter MUST hold job-hunter's Roles, companies, Comp Points, levels and FX rates.
+- **migrate.job-hunter-data**: At launch Job Hunter MUST hold job-hunter's Roles, companies, Comp Points, levels and FX rates. Comp Points that record the Admin's own pay are not pooled.
 - **migrate.recruiter-threads**: At launch the Admin's Inbox MUST hold recruiter-responder's confirmed Recruiter Threads with their extracted fields, as history with no waiting Drafts. Other threads and sorting logs are not migrated.
 - **migrate.no-admin-backlog**: Mail that reached the Admin's mailbox before launch MUST NOT get Drafts.
 - **migrate.retire-python**: At launch the job-hunter and recruiter-responder services MUST be switched off.
@@ -266,7 +270,7 @@ A User deletes their account from Settings.
 
 - The app runs on the default stack and deploys through the infra `tanstack_app` module with open sign-up. Cloud is not used, because Cloud apps have no open sign-up.
 - The house model is claude-agent-service's no-tools mode, and it is used only for the Admin.
-- The Google app stays unverified. Users see Google's unverified-app screen, and Gmail read access stops at 100 Users. Paying for Google's security review is out of scope.
+- The Google app stays unverified. Users see Google's unverified-app screen, and Gmail read access stops at 100 Users for the life of the Google project. Google's policy says apps with restricted scopes must be verified, so Google may suspend the app; IMAP and SMTP stay available for that case. Paying for Google's security review is out of scope.
 - Microsoft one-click connect, LinkedIn message reading, and any automatic send are out of scope for this version.
 - The Admin connects me@viktorbarzin.me and spam@viktorbarzin.me over IMAP and SMTP on the homelab mail server.
 - The Digest goes out through the homelab mail server.
