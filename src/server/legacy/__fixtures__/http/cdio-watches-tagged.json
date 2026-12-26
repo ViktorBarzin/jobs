@@ -1,0 +1,44 @@
+{
+	"0c1b2a39-4f5e-4d6c-8b7a-9e8d7c6b5a41": {
+		"uuid": "0c1b2a39-4f5e-4d6c-8b7a-9e8d7c6b5a41",
+		"url": "https://wise.jobs/",
+		"link": "https://wise.jobs/",
+		"title": "Wise",
+		"page_title": "Wise Careers",
+		"tags": ["550e8400-e29b-41d4-a716-446655440000"],
+		"paused": false,
+		"notification_muted": false,
+		"method": "GET",
+		"fetch_backend": "html_requests",
+		"last_checked": 1766700000,
+		"last_changed": 1766000000
+	},
+	"1d2c3b4a-5f6e-4d7c-8b9a-0e1d2c3b4a52": {
+		"uuid": "1d2c3b4a-5f6e-4d7c-8b9a-0e1d2c3b4a52",
+		"url": "https://www.revolut.com/careers",
+		"link": "https://www.revolut.com/careers",
+		"title": "Revolut",
+		"page_title": "Careers | Revolut",
+		"tags": ["550e8400-e29b-41d4-a716-446655440000"],
+		"paused": false,
+		"notification_muted": false,
+		"method": "GET",
+		"fetch_backend": "html_requests",
+		"last_checked": 1766700000,
+		"last_changed": 1766100000
+	},
+	"2e3d4c5b-6a7f-4e8d-9c0b-1f2e3d4c5b63": {
+		"uuid": "2e3d4c5b-6a7f-4e8d-9c0b-1f2e3d4c5b63",
+		"url": "https://x.ai/careers/open-roles",
+		"link": "https://x.ai/careers/open-roles",
+		"title": "xAI",
+		"page_title": "Open roles | xAI",
+		"tags": ["550e8400-e29b-41d4-a716-446655440000"],
+		"paused": false,
+		"notification_muted": false,
+		"method": "GET",
+		"fetch_backend": "html_requests",
+		"last_checked": 1766700000,
+		"last_changed": 1766200000
+	}
+}

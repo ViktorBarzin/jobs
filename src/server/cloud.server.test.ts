@@ -36,6 +36,8 @@ beforeAll(async () => {
 		prefix: "cloud_test",
 	});
 	probe = new SQL({ url: database.url, max: 1 });
+	// Both visitors have accepted the privacy page; otherwise every page sends them there.
+	await probe`insert into profiles (user_sub, privacy_accepted_at) values ('owner-sub', now()), ('guest-sub', now())`;
 	server = await startBuiltServer({
 		entry: ENTRY,
 		cwd: APP_DIR,
@@ -97,13 +99,13 @@ async function appConnections(): Promise<{ total: number; listen: number }> {
 }
 
 describe.skipIf(!ready)("the built server in cloud mode", () => {
-	test("/api/items: 401 anonymous, 200 with the edge's headers", async () => {
-		const anonymous = await get("/api/items", EDGE);
+	test("/api/roles: 401 anonymous, 200 with the edge's headers", async () => {
+		const anonymous = await get("/api/roles", EDGE);
 		expect(anonymous.status).toBe(401);
 		expect(await errorCode(anonymous)).toBe("unauthorized");
-		const signedIn = await get("/api/items", { ...OWNER, ...EDGE });
+		const signedIn = await get("/api/roles", { ...OWNER, ...EDGE });
 		expect(signedIn.status).toBe(200);
-		expect(await signedIn.json()).toEqual({ items: [] });
+		expect(await signedIn.json()).toEqual({ roles: [] });
 	});
 
 	test("identity headers without the edge secret, or with a wrong one, are anonymous", async () => {
@@ -112,13 +114,13 @@ describe.skipIf(!ready)("the built server in cloud mode", () => {
 			{ ...OWNER, "x-cloud-edge-secret": `${SECRET.slice(0, -1)}x` },
 			{ ...OWNER, "x-cloud-edge-secret": "short" },
 		]) {
-			const res = await get("/api/items", headers);
+			const res = await get("/api/roles", headers);
 			expect(res.status).toBe(401);
 		}
 	});
 
 	test("a bearer token is refused, and the error says Cloud takes none", async () => {
-		const res = await get("/api/items", {
+		const res = await get("/api/roles", {
 			...EDGE,
 			authorization: "Bearer eyJ.x.y",
 		});
@@ -151,13 +153,22 @@ describe.skipIf(!ready)("the built server in cloud mode", () => {
 		expect(html).toContain("/oauth2/sign_out?rd=%2F");
 	});
 
-	test("the pending and access-request pages redirect away", async () => {
+	test("the pending page redirects away, and there is no access-request page", async () => {
 		const pending = await get("/pending", { ...GUEST, ...EDGE });
 		expect([302, 307]).toContain(pending.status);
 		expect(pending.headers.get("location")).toMatch(/\/$/);
 		const requests = await get("/admin/requests", { ...OWNER, ...EDGE });
-		expect([302, 307]).toContain(requests.status);
-		expect(requests.headers.get("location")).toMatch(/\/admin$/);
+		expect(requests.status).toBe(404);
+	});
+
+	test("a visitor who has not accepted the privacy page is sent there first", async () => {
+		const res = await get("/", {
+			"x-cloud-user-id": "new-sub",
+			"x-cloud-user-email": "new@example.com",
+			...EDGE,
+		});
+		expect([302, 307]).toContain(res.status);
+		expect(res.headers.get("location")).toMatch(/\/privacy$/);
 	});
 
 	test("the admin page is the owner's, matched without case", async () => {
@@ -206,7 +217,7 @@ describe.skipIf(!ready)("the built server in cloud mode", () => {
 
 	test("the pool holds one connection under concurrent requests", async () => {
 		const results = await Promise.all(
-			Array.from({ length: 8 }, () => get("/api/items", { ...OWNER, ...EDGE })),
+			Array.from({ length: 8 }, () => get("/api/roles", { ...OWNER, ...EDGE })),
 		);
 		expect(results.map((r) => r.status)).toEqual(Array(8).fill(200));
 		expect((await appConnections()).total).toBeLessThanOrEqual(1);

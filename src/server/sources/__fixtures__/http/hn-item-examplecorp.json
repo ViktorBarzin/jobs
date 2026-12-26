@@ -1,0 +1,24 @@
+{
+	"id": 90000001,
+	"title": "Ask HN: Who is hiring? (December 2026)",
+	"children": [
+		{
+			"id": 90000101,
+			"created_at": "2026-12-01T16:05:00.000Z",
+			"text": "ExampleCorp | Backend Engineer | London | ONSITE<p>We build payments in Go.",
+			"children": []
+		},
+		{
+			"id": 90000102,
+			"created_at": "2026-12-01T16:06:00.000Z",
+			"text": "Northwind Labs | Senior Data Engineer | Berlin, Germany | REMOTE (EU)<p>Kafka and Spark.",
+			"children": []
+		},
+		{
+			"id": 90000103,
+			"created_at": "2026-12-01T16:07:00.000Z",
+			"text": null,
+			"children": []
+		}
+	]
+}

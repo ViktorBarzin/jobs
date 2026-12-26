@@ -1,0 +1,383 @@
+{
+	"$comment": "Classify answers for the shared mail corpus (src/server/fakes/__fixtures__/mail), one per mail, keyed by mail name. A recruiter message is is_recruiter with confidence >= 0.6 (contracts/llm.md).",
+	"entries": [
+		{
+			"purpose": "classify",
+			"mail": "agency-band-gbp",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "agency-no-band",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "in-house-band-gbp",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "in-house-no-band",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "linkedin-mirror",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.85
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "band-usd",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "total-only",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "base-only",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "injected-instructions",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "in-house-equity",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "agency-day-rate",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "in-house-eur",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-under-floor",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-over-floor",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-usd",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-no-number",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "same-recruiter-first",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "same-recruiter-second",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "history-2d",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "history-20d",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "history-80d",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "history-120d",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-newsletter",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-github",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-job-alert",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.2
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-board-digest",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.25
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-shipping",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-bank",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-calendar",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-friend",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-family",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-auto-reply",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-password-reset",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-meetup",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-cfp",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.15
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-talent-marketing",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.35
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-landlord",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-invoice",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-slack-digest",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-security-alert",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-code-review",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.05
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "noise-podcast",
+			"answer": {
+				"is_recruiter": false,
+				"kind": null,
+				"confidence": 0.1
+			}
+		}
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"$comment": "Company Research answers (quickstart Q12). Research requests carry no <email> block, so entries match on 'contains' over the whole user message.",
+	"entries": [
+		{
+			"purpose": "research",
+			"contains": ["Company: Helix Payments"],
+			"answer": "## Pay bands\n\nFor a Senior Platform Engineer in London, Helix Payments is known to pay around £95k to £120k base, with a bonus of up to 15%. Jobs has no Market Bucket for it yet, so treat this as a rough guide.\n\n## Red flags\n\n- A round of layoffs in its payments operations team was reported.\n- Ask how on-call is shared across the platform team."
+		},
+		{
+			"purpose": "research",
+			"contains": ["Company: "],
+			"answer": "## Pay bands\n\nI know little about this company's pay. Ask the recruiter for the band in writing.\n\n## Red flags\n\nNone known."
+		}
+	]
+}

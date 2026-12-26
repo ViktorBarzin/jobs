@@ -1,0 +1,11 @@
+From: The Pragmatic Byte <newsletter@pragmaticbyte.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: This week: why your queues are slow
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-newsletter@fixtures.jobs.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://lists.example/unsubscribe?u=alex>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+This week we look at queue latency in practice: why Little's law matters, how batching hides tail latency, and what three teams changed after their incidents. Plus reader questions on Postgres vacuum.

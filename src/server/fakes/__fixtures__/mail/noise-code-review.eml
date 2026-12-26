@@ -1,0 +1,10 @@
+From: Ravi Singh <ravi.singh@acme-corp.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Re: retry budget change
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-code-review@fixtures.jobs.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+I had a look at your retry budget change. The token bucket looks right, but I think the jitter should be applied before the cap, not after. Happy to pair on it tomorrow if easier.

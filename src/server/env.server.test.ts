@@ -19,13 +19,24 @@ import { app } from "#/app.config";
 import {
 	authConfig,
 	bucketSettings,
+	changedetectionSettings,
+	claudeAgent,
 	cloudAuthConfig,
 	cloudSettings,
 	connectionBudget,
+	encryptionKeys,
+	fakeExternals,
+	fakeStateDir,
+	gmailConnect,
+	googleOAuth,
 	isCloud,
+	jobPoolMax,
+	mailboxHostAliases,
+	publicBaseUrl,
 	realtimeEnabled,
 	serverErrorDsn,
 	serviceInfo,
+	smtpSettings,
 	telemetrySettings,
 } from "./env.server";
 
@@ -375,5 +386,131 @@ describe("bucket", () => {
 	])("S3_BUCKET without %s is a configuration error", (name) => {
 		setEnv({ ...bucket, [name]: undefined });
 		expect(() => bucketSettings()).toThrow(name);
+	});
+});
+
+describe("Jobs settings", () => {
+	const key = Buffer.alloc(32, 7).toString("base64");
+
+	test("APP_ENCRYPTION_KEY is 32 bytes of base64, with an optional previous key", () => {
+		setEnv({
+			APP_ENCRYPTION_KEY: undefined,
+			APP_ENCRYPTION_KEY_PREVIOUS: undefined,
+		});
+		expect(encryptionKeys()).toBeNull();
+		setEnv({ APP_ENCRYPTION_KEY: key });
+		expect(encryptionKeys()?.current).toEqual(new Uint8Array(32).fill(7));
+		expect(encryptionKeys()?.previous).toBeNull();
+		setEnv({
+			APP_ENCRYPTION_KEY_PREVIOUS: Buffer.alloc(32, 1).toString("base64"),
+		});
+		expect(encryptionKeys()?.previous).toEqual(new Uint8Array(32).fill(1));
+		setEnv({ APP_ENCRYPTION_KEY: Buffer.alloc(16).toString("base64") });
+		expect(() => encryptionKeys()).toThrow("32 bytes");
+		setEnv({ APP_ENCRYPTION_KEY: undefined });
+		expect(() => encryptionKeys()).toThrow("without APP_ENCRYPTION_KEY");
+	});
+
+	test("FAKE_EXTERNALS=fixtures is honoured only when NODE_ENV=test", () => {
+		setEnv({ FAKE_EXTERNALS: undefined });
+		expect(fakeExternals()).toBe(false);
+		setEnv({ FAKE_EXTERNALS: "fixtures", NODE_ENV: "test" });
+		expect(fakeExternals()).toBe(true);
+		for (const nodeEnv of ["production", "development", undefined]) {
+			setEnv({ NODE_ENV: nodeEnv });
+			expect(() => fakeExternals()).toThrow("refused unless NODE_ENV=test");
+		}
+		setEnv({ NODE_ENV: "test", FAKE_EXTERNALS: "live" });
+		expect(() => fakeExternals()).toThrow('must be "fixtures"');
+		setEnv({ FAKE_STATE_DIR: undefined });
+		expect(() => fakeStateDir()).toThrow("FAKE_STATE_DIR");
+		setEnv({ FAKE_STATE_DIR: "/dev/shm/fakes" });
+		expect(fakeStateDir()).toBe("/dev/shm/fakes");
+	});
+
+	test("GMAIL_CONNECT defaults to on and accepts only on or off", () => {
+		setEnv({ GMAIL_CONNECT: undefined });
+		expect(gmailConnect()).toBe("on");
+		setEnv({ GMAIL_CONNECT: "OFF" });
+		expect(gmailConnect()).toBe("off");
+		setEnv({ GMAIL_CONNECT: "maybe" });
+		expect(() => gmailConnect()).toThrow("GMAIL_CONNECT");
+	});
+
+	test("Google, the house model, SMTP and changedetection", () => {
+		setEnv({ GOOGLE_CLIENT_ID: undefined, GOOGLE_CLIENT_SECRET: undefined });
+		expect(googleOAuth()).toBeNull();
+		setEnv({ GOOGLE_CLIENT_ID: "id" });
+		expect(() => googleOAuth()).toThrow("go together");
+		setEnv({ GOOGLE_CLIENT_SECRET: "s" });
+		expect(googleOAuth()).toEqual({ clientId: "id", clientSecret: "s" });
+
+		setEnv({ CLAUDE_AGENT_URL: "http://agent:8080/", CLAUDE_AGENT_TOKEN: "t" });
+		expect(claudeAgent()).toEqual({ url: "http://agent:8080", token: "t" });
+		setEnv({ CLAUDE_AGENT_TOKEN: undefined });
+		expect(claudeAgent()).toBeNull();
+
+		setEnv({ SMTP_HOST: undefined });
+		expect(smtpSettings()).toBeNull();
+		setEnv({
+			SMTP_HOST: "mailserver",
+			SMTP_PORT: "587",
+			SMTP_TLS_SERVERNAME: "mail.viktorbarzin.me",
+			SMTP_USER: "noreply@viktorbarzin.me",
+			SMTP_PASSWORD: "pw",
+		});
+		expect(smtpSettings()).toEqual({
+			host: "mailserver",
+			port: 587,
+			tlsServername: "mail.viktorbarzin.me",
+			user: "noreply@viktorbarzin.me",
+			password: "pw",
+		});
+		setEnv({ SMTP_PORT: "smtp" });
+		expect(() => smtpSettings()).toThrow("SMTP_PORT");
+
+		setEnv({
+			CDIO_BASE_URL: "http://cdio/",
+			CDIO_API_KEY: "k",
+			CDIO_WEBHOOK_TOKEN: undefined,
+		});
+		expect(changedetectionSettings()).toEqual({
+			baseUrl: "http://cdio",
+			apiKey: "k",
+			webhookToken: null,
+		});
+	});
+
+	test("MAILBOX_HOST_ALIASES maps public hosts to in-cluster ones", () => {
+		setEnv({
+			MAILBOX_HOST_ALIASES:
+				"mail.viktorbarzin.me=mailserver.mailserver.svc.cluster.local",
+		});
+		expect(mailboxHostAliases().get("mail.viktorbarzin.me")).toBe(
+			"mailserver.mailserver.svc.cluster.local",
+		);
+		setEnv({ MAILBOX_HOST_ALIASES: "nothing-here" });
+		expect(() => mailboxHostAliases()).toThrow("host=host");
+	});
+
+	test("JOB_POOL_MAX defaults to 3 and needs room for pg-boss and Drizzle", () => {
+		setEnv({ JOB_POOL_MAX: undefined });
+		expect(jobPoolMax()).toBe(3);
+		setEnv({ JOB_POOL_MAX: "5" });
+		expect(jobPoolMax()).toBe(5);
+		setEnv({ JOB_POOL_MAX: "1" });
+		expect(() => jobPoolMax()).toThrow("JOB_POOL_MAX");
+	});
+
+	test("the public base URL is the first public origin", () => {
+		setEnv({
+			PUBLIC_ORIGINS: "https://jobs.viktorbarzin.me/, https://other",
+			CLOUD_PUBLIC_URL: undefined,
+		});
+		expect(publicBaseUrl()).toBe("https://jobs.viktorbarzin.me");
+		setEnv({ PUBLIC_ORIGINS: undefined });
+		expect(publicBaseUrl()).toBeNull();
+		setEnv({ CLOUD_PUBLIC_URL: "https://app.cloud.example" });
+		expect(publicBaseUrl()).toBe("https://app.cloud.example");
 	});
 });

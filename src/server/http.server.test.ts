@@ -1,9 +1,9 @@
 /**
  * The built server over HTTP (`bun run build` first) with a real Postgres
  * (TEST_DATABASE_URL) and the mock Authentik from @viktorbarzin/auth/testing:
- * health and metrics ports, the auth wall, CSRF, the sign-in flow, request +
- * approve, the guest retry, and a prompt exit on SIGTERM. The full approval
- * through the admin page runs in e2e/auth.spec.ts.
+ * health and metrics ports, the auth wall, CSRF, the sign-in flow in open
+ * sign-up mode (`access.open-signup`), the privacy guard, the guest retry,
+ * and a prompt exit on SIGTERM.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
@@ -54,6 +54,7 @@ beforeAll(async () => {
 			AUTHENTIK_API_URL: mock.apiUrl,
 			AUTHENTIK_READER_TOKEN: mock.readerToken,
 			AUTHENTIK_APPROVER_TOKEN: mock.approverToken,
+			SIGNUP_MODE: "open",
 		},
 		origin: (port) => ({ PUBLIC_ORIGINS: `http://127.0.0.1:${port}` }),
 	});
@@ -65,6 +66,11 @@ afterAll(async () => {
 	await mock?.stop();
 	await database?.drop();
 });
+
+/** What the privacy page's Accept does: without it every page sends the User there. */
+async function acceptPrivacy(sub: string) {
+	await database.client`insert into profiles (user_sub, privacy_accepted_at) values (${sub}, now())`;
+}
 
 async function signIn(username: string, path = "/api/auth/start?return=%2F") {
 	mock.session = null;
@@ -136,12 +142,12 @@ describe.skipIf(!ready)("the built server", () => {
 		}
 	});
 
-	test("/api/items is 401 without a session, and a forged forward-auth header changes nothing", async () => {
+	test("/api/roles is 401 without a session, and a forged forward-auth header changes nothing", async () => {
 		for (const headers of [{}, { "x-authentik-username": "admin" }] as Record<
 			string,
 			string
 		>[]) {
-			const res = await get("/api/items", null, headers);
+			const res = await get("/api/roles", null, headers);
 			expect(res.status).toBe(401);
 			expect((await res.json()).error.code).toBe("unauthorized");
 		}
@@ -160,7 +166,7 @@ describe.skipIf(!ready)("the built server", () => {
 		for (const path of [
 			"/pending",
 			"/healthz",
-			"/api/items",
+			"/api/roles",
 			"/api/auth/finish?return=/",
 		]) {
 			const res = await get(path, null);
@@ -172,7 +178,7 @@ describe.skipIf(!ready)("the built server", () => {
 	});
 
 	test("a cross-origin POST is refused before it reaches a handler", async () => {
-		for (const path of ["/_serverFn/anything", "/api/items"]) {
+		for (const path of ["/_serverFn/anything", "/api/roles"]) {
 			const res = await fetch(`${server.origin}${path}`, {
 				method: "POST",
 				headers: {
@@ -185,42 +191,53 @@ describe.skipIf(!ready)("the built server", () => {
 		}
 	});
 
-	test("a member signs in and gets a __Host- session cookie", async () => {
-		mock.addUser({ username: "member@example.com", groups: [app.usersGroup] });
+	test("a member signs in, gets a __Host- session cookie and is sent to the privacy page first", async () => {
+		const user = mock.addUser({
+			username: "member@example.com",
+			groups: [app.usersGroup],
+		});
 		const { jar, hops, response } = await signIn("member@example.com");
-		expect(hops.at(-1)?.url).toBe(`${server.origin}/`);
+		expect(hops.at(-1)?.url).toBe(`${server.origin}/privacy`);
 		expect(response.status).toBe(200);
 		const session = jar.raw.find((c) =>
 			c.startsWith(`__Host-${app.slug}.session_token=`),
 		);
 		expect(session?.toLowerCase()).toContain("httponly");
 		expect(session?.toLowerCase()).not.toContain("domain=");
-		expect(await response.text()).toContain("member@example.com");
-		const items = await get("/api/items", jar);
-		expect(items.status).toBe(200);
-		expect(await items.json()).toEqual({ items: [] });
+		const roles = await get("/api/roles", jar);
+		expect(roles.status).toBe(200);
+		expect(await roles.json()).toEqual({ roles: [] });
+
+		await acceptPrivacy(user.uid);
+		const home = await get("/", jar);
+		expect(home.status).toBe(200);
+		expect(await home.text()).toContain("member@example.com");
 	});
 
-	test("a non-member gets 403 access_pending and an access request; approval lets them in", async () => {
+	test("open sign-up: someone outside the users group gets 403 access_pending and no access request", async () => {
 		const user = mock.addUser({ username: "stranger@example.com", groups: [] });
 		const { jar, hops } = await signIn("stranger@example.com");
 		expect(hops.at(-1)?.url).toBe(`${server.origin}/pending`);
-		const res = await get("/api/items", jar);
+		const res = await get("/api/roles", jar);
 		expect(res.status).toBe(403);
 		expect((await res.json()).error.code).toBe("access_pending");
 		const rows =
 			await database.client`select status from access_requests where sub = ${user.uid}`;
-		expect(rows).toEqual([{ status: "pending" }]);
+		expect(rows).toEqual([]);
 
-		// An admin approves (here at the provider; e2e/auth.spec.ts goes through
-		// the admin page). The next re-check lets the person in.
+		// The Admin adds the account to the users group in Authentik; the next
+		// re-check lets the person in.
 		user.groups.push(app.usersGroup);
 		await database.client`update member_checks set checked_at = now() - interval '16 minutes' where sub = ${user.uid}`;
-		expect((await get("/api/items", jar)).status).toBe(200);
+		expect((await get("/api/roles", jar)).status).toBe(200);
 	});
 
-	test("the admin page is for the admins group, with a link to access requests", async () => {
-		mock.addUser({ username: "chief@example.com", groups: [app.adminsGroup] });
+	test("the admin pages are for the admins group", async () => {
+		const chief = mock.addUser({
+			username: "chief@example.com",
+			groups: [app.adminsGroup],
+		});
+		await acceptPrivacy(chief.uid);
 		const admin = await signIn(
 			"chief@example.com",
 			"/api/auth/start?return=%2Fadmin",
@@ -228,8 +245,12 @@ describe.skipIf(!ready)("the built server", () => {
 		expect(admin.hops.at(-1)?.url).toBe(`${server.origin}/admin`);
 		const html = await admin.response.text();
 		expect(html).toContain('data-testid="admin-home"');
-		expect(html).toContain('href="/admin/requests"');
-		mock.addUser({ username: "worker@example.com", groups: [app.usersGroup] });
+		expect(html).not.toContain("/admin/requests");
+		const worker = mock.addUser({
+			username: "worker@example.com",
+			groups: [app.usersGroup],
+		});
+		await acceptPrivacy(worker.uid);
 		const member = await signIn(
 			"worker@example.com",
 			"/api/auth/start?return=%2Fadmin",
@@ -239,7 +260,7 @@ describe.skipIf(!ready)("the built server", () => {
 		expect(refused).not.toContain('data-testid="admin-home"');
 	});
 
-	test("bearer tokens work for /api/items, and a bad one does not fall back to the cookie", async () => {
+	test("bearer tokens work for /api/roles, and a bad one does not fall back to the cookie", async () => {
 		const user = mock.addUser({
 			username: "cli@example.com",
 			groups: [app.usersGroup],
@@ -249,23 +270,27 @@ describe.skipIf(!ready)("the built server", () => {
 			preferred_username: user.username,
 			groups: user.groups,
 		});
-		const ok = await get("/api/items?limit=5", null, {
+		const ok = await get("/api/roles?limit=5", null, {
 			authorization: `Bearer ${token}`,
 		});
 		expect(ok.status).toBe(200);
-		const bad = await get("/api/items?limit=0", null, {
+		const bad = await get("/api/roles?limit=0", null, {
 			authorization: `Bearer ${token}`,
 		});
 		expect(bad.status).toBe(422);
 		const { jar } = await signIn("cli@example.com");
 		expect(
-			(await get("/api/items", jar, { authorization: "Bearer not-a-jwt" }))
+			(await get("/api/roles", jar, { authorization: "Bearer not-a-jwt" }))
 				.status,
 		).toBe(401);
 	});
 
 	test("the anonymous guest gets prompt=login once", async () => {
-		mock.addUser({ username: "real@example.com", groups: [app.usersGroup] });
+		const real = mock.addUser({
+			username: "real@example.com",
+			groups: [app.usersGroup],
+		});
+		await acceptPrivacy(real.uid);
 		mock.session = "guest";
 		mock.loginAs = "real@example.com";
 		mock.authorizations.length = 0;

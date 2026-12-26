@@ -2,10 +2,17 @@
 
 Server routes (`createFileRoute(...)({ server: { handlers } })`). Each new path is added to `known` in `src/start.ts`. Bodies and queries are validated with zod through `readJson` / `readQuery` from `@viktorbarzin/runtime`. The template's `/api/auth/*`, `/api/events` and `/healthz` stay as they are. `/api/items` is deleted with the example (AGENTS.md, "Replacing the example").
 
+## `GET /api/roles`
+
+- Caller: a non-browser client (CLI, agent) with a bearer token, or the signed-in browser. `appAuth.handleApi`.
+- Query: `{ limit: 1..500 }`, default 100; anything else is 422.
+- Returns `{ roles: [{ id, company, title, location, remotePolicy, level, payMin, payMax, payCurrency, applyUrl, firstSeenAt }] }`, newest `first_seen_at` first. Read-only over the shared catalogue; no User's data.
+- The plumbing tests (`http.server.test.ts`, `cloud.server.test.ts`, `cloud-realtime.server.test.ts`) check the 401 and 403 paths, CSRF, framing, bearer tokens and the connection pool on it.
+
 ## `GET /api/mailboxes/google/start`
 
 - Caller: the signed-in browser (session cookie). `requireMember`; 401 sends to sign-in.
-- Query: `{ historyMonths: "1" | "3" | "6" | "12" }`, default `"3"`.
+- Query: `{ historyMonths: "0" | "1" | "3" | "6" | "12" }`, default `"3"`; `"0"` skips the History Scan (`history.skip`).
 - Refuses with a redirect to `/settings/mailboxes?gmail=closed` when `GMAIL_CONNECT=off` or `google_grant_ledger` holds 100 rows (edge case "100 Users").
 - Writes `oauth_states { state, user_sub, code_verifier, history_months, expires_at = now + 10 min }`.
 - 302 to `https://accounts.google.com/o/oauth2/v2/auth` with `client_id`, `redirect_uri = https://jobs.viktorbarzin.me/api/mailboxes/google/callback`, `response_type=code`, `scope=openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send`, `access_type=offline`, `prompt=consent`, `include_granted_scopes=false`, `state`, `code_challenge`, `code_challenge_method=S256`.

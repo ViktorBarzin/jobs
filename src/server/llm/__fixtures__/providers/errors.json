@@ -1,0 +1,281 @@
+{
+	"$comment": "Error answers as each provider documents them (research R5 sources), with the LlmError class the adapter must give. Hand-written; no live call made them.",
+	"cases": [
+		{
+			"name": "OpenAI 401 wrong key",
+			"backend": "openai_compatible",
+			"status": 401,
+			"body": {
+				"error": {
+					"message": "Incorrect API key provided: sk-abc***def. You can find your API key at https://platform.openai.com/account/api-keys.",
+					"type": "invalid_request_error",
+					"param": null,
+					"code": "invalid_api_key"
+				}
+			},
+			"class": "auth",
+			"message": "Incorrect API key provided"
+		},
+		{
+			"name": "Anthropic 401 wrong key",
+			"backend": "anthropic",
+			"status": 401,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "authentication_error",
+					"message": "invalid x-api-key"
+				},
+				"request_id": "req_fixture_1"
+			},
+			"class": "auth",
+			"message": "invalid x-api-key"
+		},
+		{
+			"name": "Anthropic 403 permission",
+			"backend": "anthropic",
+			"status": 403,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "permission_error",
+					"message": "Your API key does not have permission to use the specified resource."
+				}
+			},
+			"class": "auth",
+			"message": "does not have permission"
+		},
+		{
+			"name": "house 401 wrong token",
+			"backend": "house",
+			"status": 401,
+			"body": { "detail": "Invalid token" },
+			"class": "auth",
+			"message": "Invalid token"
+		},
+		{
+			"name": "OpenRouter 402 no credits",
+			"backend": "openai_compatible",
+			"status": 402,
+			"body": {
+				"error": {
+					"code": 402,
+					"message": "Insufficient credits. Add more using https://openrouter.ai/settings/credits"
+				}
+			},
+			"class": "payment",
+			"message": "Insufficient credits"
+		},
+		{
+			"name": "Anthropic 402 billing",
+			"backend": "anthropic",
+			"status": 402,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "billing_error",
+					"message": "There is an issue with your account's billing."
+				}
+			},
+			"class": "payment",
+			"message": "billing"
+		},
+		{
+			"name": "OpenAI 429 insufficient_quota",
+			"backend": "openai_compatible",
+			"status": 429,
+			"body": {
+				"error": {
+					"message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.",
+					"type": "insufficient_quota",
+					"param": null,
+					"code": "insufficient_quota"
+				}
+			},
+			"class": "payment",
+			"message": "exceeded your current quota"
+		},
+		{
+			"name": "Anthropic 429 spend limit",
+			"backend": "anthropic",
+			"status": 429,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "enforced_spend_limit_reached",
+					"message": "Your organization has reached its monthly spend limit."
+				}
+			},
+			"class": "payment",
+			"message": "spend limit"
+		},
+		{
+			"name": "Anthropic 400 usage limits",
+			"backend": "anthropic",
+			"status": 400,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "invalid_request_error",
+					"message": "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."
+				}
+			},
+			"class": "payment",
+			"message": "usage limits"
+		},
+		{
+			"name": "Anthropic 400 low credit balance",
+			"backend": "anthropic",
+			"status": 400,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "invalid_request_error",
+					"message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."
+				}
+			},
+			"class": "payment",
+			"message": "credit balance is too low"
+		},
+		{
+			"name": "OpenAI 429 rate limit",
+			"backend": "openai_compatible",
+			"status": 429,
+			"body": {
+				"error": {
+					"message": "Rate limit reached for gpt-4o-mini in organization org-fixture on requests per min (RPM): Limit 3, Used 3, Requested 1.",
+					"type": "requests",
+					"param": null,
+					"code": "rate_limit_exceeded"
+				}
+			},
+			"class": "rate_limit",
+			"message": "Rate limit reached"
+		},
+		{
+			"name": "Anthropic 429 rate limit",
+			"backend": "anthropic",
+			"status": 429,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "rate_limit_error",
+					"message": "This request would exceed the rate limit for your organization of 50 requests per minute."
+				}
+			},
+			"class": "rate_limit",
+			"message": "rate limit"
+		},
+		{
+			"name": "house 503 queue full",
+			"backend": "house",
+			"status": 503,
+			"body": { "error": "execution failed", "detail": "queue full" },
+			"class": "transient",
+			"message": "execution failed: queue full"
+		},
+		{
+			"name": "Groq 503 over capacity",
+			"backend": "openai_compatible",
+			"status": 503,
+			"body": {
+				"error": {
+					"message": "Service Unavailable",
+					"type": "internal_server_error"
+				}
+			},
+			"class": "transient",
+			"message": "Service Unavailable"
+		},
+		{
+			"name": "Anthropic 529 overloaded",
+			"backend": "anthropic",
+			"status": 529,
+			"body": {
+				"type": "error",
+				"error": { "type": "overloaded_error", "message": "Overloaded" }
+			},
+			"class": "transient",
+			"message": "Overloaded"
+		},
+		{
+			"name": "a proxy's 502 page",
+			"backend": "openai_compatible",
+			"status": 502,
+			"body": "<html><head><title>502 Bad Gateway</title></head><body><center><h1>502 Bad Gateway</h1></center></body></html>",
+			"class": "transient",
+			"message": "502 Bad Gateway"
+		},
+		{
+			"name": "Anthropic 404 unknown model",
+			"backend": "anthropic",
+			"status": 404,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "not_found_error",
+					"message": "model: claude-no-such-model"
+				}
+			},
+			"class": "auth",
+			"message": "model: claude-no-such-model"
+		},
+		{
+			"name": "OpenAI 400 context_length_exceeded",
+			"backend": "openai_compatible",
+			"status": 400,
+			"body": {
+				"error": {
+					"message": "This model's maximum context length is 131072 tokens. However, your messages resulted in 152311 tokens. Please reduce the length of the messages.",
+					"type": "invalid_request_error",
+					"param": "messages",
+					"code": "context_length_exceeded"
+				}
+			},
+			"class": "bad_output",
+			"message": "maximum context length"
+		},
+		{
+			"name": "Anthropic 400 prompt too long",
+			"backend": "anthropic",
+			"status": 400,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "invalid_request_error",
+					"message": "prompt is too long: 214305 tokens > 200000 maximum"
+				}
+			},
+			"class": "bad_output",
+			"message": "prompt is too long"
+		},
+		{
+			"name": "Anthropic 413 request too large",
+			"backend": "anthropic",
+			"status": 413,
+			"body": {
+				"type": "error",
+				"error": {
+					"type": "request_too_large",
+					"message": "Request exceeds the maximum allowed number of bytes."
+				}
+			},
+			"class": "bad_output",
+			"message": "maximum allowed number of bytes"
+		},
+		{
+			"name": "Groq 400 decommissioned model",
+			"backend": "openai_compatible",
+			"status": 400,
+			"body": {
+				"error": {
+					"message": "The model `llama-3.3-70b-versatile` has been decommissioned and is no longer supported.",
+					"type": "invalid_request_error",
+					"code": "model_decommissioned"
+				}
+			},
+			"class": "auth",
+			"message": "has been decommissioned"
+		}
+	]
+}

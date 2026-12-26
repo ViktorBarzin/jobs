@@ -1,0 +1,30 @@
+[
+	{
+		"id": "abc-123-def",
+		"text": "Staff Backend Engineer",
+		"hostedUrl": "https://jobs.lever.co/revolut/abc-123-def",
+		"applyUrl": "https://jobs.lever.co/revolut/abc-123-def/apply",
+		"categories": {
+			"commitment": "Full-time",
+			"department": "Engineering",
+			"location": "London, UK",
+			"team": "Platform"
+		},
+		"createdAt": 1744876800000,
+		"salaryRange": {
+			"min": 120000,
+			"max": 160000,
+			"currency": "GBP",
+			"interval": "per-year-salary"
+		},
+		"descriptionPlain": "Own the platform services powering Revolut's core banking stack."
+	},
+	{
+		"id": "xyz-789-uvw",
+		"text": "Senior Site Reliability Engineer",
+		"hostedUrl": "https://jobs.lever.co/revolut/xyz-789-uvw",
+		"categories": { "commitment": "Full-time", "location": "Remote, EU" },
+		"createdAt": 1744963200000,
+		"descriptionPlain": "Remote-friendly SRE role."
+	}
+]

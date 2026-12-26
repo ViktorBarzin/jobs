@@ -1,0 +1,40 @@
+{
+	"$comment": "2xx answers in each provider's documented shape (OpenAI Chat Completions, Anthropic Messages, claude-agent-service's OpenAI-compatible route). Hand-written; no live call made them.",
+	"openai_compatible": {
+		"id": "chatcmpl-fixture-1",
+		"object": "chat.completion",
+		"created": 1798243200,
+		"model": "openai/gpt-oss-120b",
+		"choices": [
+			{
+				"index": 0,
+				"message": { "role": "assistant", "content": "{\"ok\":true}" },
+				"finish_reason": "stop"
+			}
+		],
+		"usage": { "prompt_tokens": 31, "completion_tokens": 6, "total_tokens": 37 }
+	},
+	"anthropic": {
+		"id": "msg_fixture_1",
+		"type": "message",
+		"role": "assistant",
+		"model": "claude-haiku-4-5",
+		"content": [{ "type": "text", "text": "{\"ok\":true}" }],
+		"stop_reason": "end_turn",
+		"stop_sequence": null,
+		"usage": { "input_tokens": 30, "output_tokens": 6 }
+	},
+	"house": {
+		"id": "chatcmpl-house-1",
+		"object": "chat.completion",
+		"created": 1798243200,
+		"model": "haiku",
+		"choices": [
+			{
+				"index": 0,
+				"message": { "role": "assistant", "content": "{\"ok\":true}" },
+				"finish_reason": "stop"
+			}
+		]
+	}
+}

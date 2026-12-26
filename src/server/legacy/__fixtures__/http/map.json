@@ -1,0 +1,20 @@
+{
+	"$about": "changedetection.io API answers for adminSyncChangedetection (legacy-admin-ops). Shapes from the API v1 docs (Context7 /dgtlmoon/changedetection.io): the tagged list is an object keyed by watch uuid; creating a watch answers 201 with its uuid. Base URL in tests: CDIO_BASE_URL=http://changedetection.fixture. A single watch (GET /api/v1/watch/{uuid}) answers the full watch with notification_urls: Wise and Revolut keep the legacy jsons:// URL (job-hunter cdio-seed) and are rewritten with PUT (answers 200), xAI already notifies this app for the test token 'tok en/1'.",
+	"http://changedetection.fixture/api/v1/watch?tag=job-hunter": "cdio-watches-tagged.json",
+	"POST http://changedetection.fixture/api/v1/watch": {
+		"status": 201,
+		"body": "{\"uuid\": \"6a1f7d0e-1c2b-4d3e-9f40-5a6b7c8d9e01\"}",
+		"contentType": "application/json"
+	},
+	"http://changedetection.fixture/api/v1/watch/0c1b2a39-4f5e-4d6c-8b7a-9e8d7c6b5a41": "cdio-watch-wise.json",
+	"PUT http://changedetection.fixture/api/v1/watch/0c1b2a39-4f5e-4d6c-8b7a-9e8d7c6b5a41": {
+		"status": 200,
+		"body": "OK"
+	},
+	"PUT http://changedetection.fixture/api/v1/watch/1d2c3b4a-5f6e-4d7c-8b9a-0e1d2c3b4a52": {
+		"status": 200,
+		"body": "OK"
+	},
+	"http://changedetection.fixture/api/v1/watch/1d2c3b4a-5f6e-4d7c-8b9a-0e1d2c3b4a52": "cdio-watch-revolut.json",
+	"http://changedetection.fixture/api/v1/watch/2e3d4c5b-6a7f-4e8d-9c0b-1f2e3d4c5b63": "cdio-watch-xai.json"
+}

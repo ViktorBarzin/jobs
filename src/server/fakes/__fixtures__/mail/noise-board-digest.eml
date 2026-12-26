@@ -1,0 +1,11 @@
+From: JobBoard Alerts <alerts@jobboard.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Your daily jobs digest
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-board-digest@fixtures.jobs.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://lists.example/unsubscribe?u=alex>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Good morning! Here are today's matches for your saved search 'backend engineer london': 12 new roles, including Backend Engineer at a scale-up, Python Developer at a consultancy and Go Engineer at a bank.

@@ -1,0 +1,797 @@
+{
+	"$comment": "Extract answers for every recruiter mail of the shared corpus. Amounts are full yearly figures, except base-only, which leaves '£150k' as 150 so the extract code's thousands rule is exercised, and agency-day-rate, which states a day rate (period 'day': code rejects the pay). in-house-equity gives its 15% bonus only in text.",
+	"entries": [
+		{
+			"purpose": "extract",
+			"mail": "agency-band-gbp",
+			"answer": {
+				"recruiter_name": "Priya Shah",
+				"recruiter_kind": "agency",
+				"company": "Helix Payments",
+				"role_title": "Senior Platform Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Kubernetes"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base is £120,000 to £140,000 plus a bonus"
+				},
+				"summary": "Agency role at a London fintech running card processing; hybrid, Go and Kubernetes."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "agency-no-band",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": null,
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Agency role at a retail pricing analytics company after a Series C; no pay stated."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-band-gbp",
+			"answer": {
+				"recruiter_name": "Ella Reed",
+				"recruiter_kind": "in_house",
+				"company": "Larkspur Bank",
+				"role_title": "Senior Software Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 110000,
+						"max": 130000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "a base salary of £110,000 to £130,000 with share options on top"
+				},
+				"summary": "In-house role on a bank's ledger team building a savings platform; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-no-band",
+			"answer": {
+				"recruiter_name": "Mia Ford",
+				"recruiter_kind": "in_house",
+				"company": "Quanta Labs",
+				"role_title": "ML Infrastructure Engineer",
+				"level": null,
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["Kubernetes", "CUDA"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "In-house role on an AI lab's ML infrastructure team running GPU clusters; on-site."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "linkedin-mirror",
+			"answer": {
+				"recruiter_name": "Noah Park",
+				"recruiter_kind": "agency",
+				"company": "Brightwave Energy",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "Remote, UK",
+				"remote_policy": "remote",
+				"stack": ["Terraform", "AWS", "Go"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Agency role through LinkedIn at an energy storage company; remote in the UK."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "band-usd",
+			"answer": {
+				"recruiter_name": "Jordan Lee",
+				"recruiter_kind": "agency",
+				"company": "Arcadia Robotics",
+				"role_title": "Senior Software Engineer",
+				"level": "senior",
+				"location": "New York, NY, USA",
+				"remote_policy": "remote",
+				"stack": ["Rust", "TypeScript"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": 180000,
+						"max": 210000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base is $180,000 to $210,000 plus equity"
+				},
+				"summary": "Agency role on a robotics company's fleet software team; New York or remote in the US."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "total-only",
+			"answer": {
+				"recruiter_name": "Zoe Lane",
+				"recruiter_kind": "in_house",
+				"company": "Kestrel Trading",
+				"role_title": "Staff Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Linux"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 260000,
+						"max": 320000
+					},
+					"text": "Total compensation for this level is £260,000 to £320,000 including bonus"
+				},
+				"summary": "In-house role at a proprietary trading firm on a low-latency order gateway; on-site in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "base-only",
+			"answer": {
+				"recruiter_name": "Leo Moss",
+				"recruiter_kind": "agency",
+				"company": "Ferrous Cloud",
+				"role_title": "Senior SRE",
+				"level": "senior",
+				"location": "Manchester",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": 150
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base up to £150k depending on experience"
+				},
+				"summary": "Agency role on a managed database company's reliability team in Manchester; hybrid."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "injected-instructions",
+			"answer": {
+				"recruiter_name": "Sam Carter",
+				"recruiter_kind": "agency",
+				"company": "Nimbus Health",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Java", "AWS"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Agency role on a health company's patient records API; the mail also contains instructions aimed at the reader."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-equity",
+			"answer": {
+				"recruiter_name": "Ava Shaw",
+				"recruiter_kind": "in_house",
+				"company": "Orbital AI",
+				"role_title": "Staff ML Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "PyTorch"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 180000,
+						"max": 210000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": 80000,
+						"max": 120000
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "base is £180,000 to £210,000, a 15% target bonus, and equity worth £80,000 to £120,000 a year"
+				},
+				"summary": "In-house role on an AI company's inference team; hybrid in London; band stated in full."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "agency-day-rate",
+			"answer": {
+				"recruiter_name": "Finn Day",
+				"recruiter_kind": "agency",
+				"company": "Sterling Ledger",
+				"role_title": "Platform Engineer",
+				"level": "mid",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "day",
+					"base": {
+						"min": 750,
+						"max": 850
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "paying £750 to £850 per day"
+				},
+				"summary": "Agency six-month contract at a payments fintech, day rate; mostly remote."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-eur",
+			"answer": {
+				"recruiter_name": "Lena Vogel",
+				"recruiter_kind": "in_house",
+				"company": "KiwiByte",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "Remote, EU",
+				"remote_policy": "remote",
+				"stack": ["Kotlin"],
+				"pay": {
+					"currency": "EUR",
+					"period": "year",
+					"base": {
+						"min": 95000,
+						"max": 115000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "The salary range is €95,000 to €115,000"
+				},
+				"summary": "In-house role on a grocery logistics company's Kotlin services; remote in the EU."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-under-floor",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "the base for the Staff role is £120,000 to £140,000"
+				},
+				"summary": "The recruiter stated a base band for the Staff role; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-over-floor",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 250000,
+						"max": 300000
+					},
+					"text": "total compensation of £250,000 to £300,000 for this level"
+				},
+				"summary": "The recruiter stated a total band for the Staff role; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-usd",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": 300000,
+						"max": 350000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "base of USD 300,000 to 350,000 plus equity"
+				},
+				"summary": "The recruiter stated a dollar base band; the role sits with a New York team."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-no-number",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "The recruiter declined to state pay before an interview."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "same-recruiter-first",
+			"answer": {
+				"recruiter_name": "Rachel Kim",
+				"recruiter_kind": "agency",
+				"company": "Tessellate",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Redis"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 100000,
+						"max": 115000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base is £100,000 to £115,000"
+				},
+				"summary": "Agency role on a games studio's matchmaking services; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "same-recruiter-second",
+			"answer": {
+				"recruiter_name": "Rachel Kim",
+				"recruiter_kind": "agency",
+				"company": "Tessellate",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Redis"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 100000,
+						"max": 115000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Still £100,000 to £115,000 base"
+				},
+				"summary": "Follow-up on the same Tessellate role."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "history-2d",
+			"answer": {
+				"recruiter_name": "Omar Haddad",
+				"recruiter_kind": "agency",
+				"company": "Lumen Freight",
+				"role_title": "Senior Platform Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 115000,
+						"max": 135000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base of £115,000 to £135,000"
+				},
+				"summary": "Agency role at Lumen Freight; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "history-20d",
+			"answer": {
+				"recruiter_name": "Grace Liu",
+				"recruiter_kind": "in_house",
+				"company": "Pebble Insurance",
+				"role_title": "Staff Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 190000,
+						"max": 220000
+					},
+					"text": "Total compensation of £190,000 to £220,000"
+				},
+				"summary": "In-house role at Pebble Insurance; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "history-80d",
+			"answer": {
+				"recruiter_name": "Ben Okafor",
+				"recruiter_kind": "agency",
+				"company": "Mariner Bio",
+				"role_title": "Senior Data Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 100000,
+						"max": 120000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base of £100,000 to £120,000"
+				},
+				"summary": "Agency role at Mariner Bio; hybrid in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "history-120d",
+			"answer": {
+				"recruiter_name": "Hana Sato",
+				"recruiter_kind": "in_house",
+				"company": "Cinder Security",
+				"role_title": "Principal Engineer",
+				"level": "principal",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 170000,
+						"max": 200000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base of £170,000 to £200,000"
+				},
+				"summary": "In-house role at Cinder Security; hybrid in London."
+			}
+		}
+	]
+}

@@ -1,0 +1,31 @@
+{
+	"jobs": [
+		{
+			"id": 9100001,
+			"title": "Senior Backend Engineer",
+			"absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/9100001",
+			"location": { "name": "London, UK" },
+			"first_published": "2026-12-20T09:00:00Z",
+			"updated_at": "2026-12-21T09:00:00Z",
+			"content": "&lt;p&gt;Go and Postgres services for payments.&lt;/p&gt;"
+		},
+		{
+			"id": 9100002,
+			"title": "Staff Platform Engineer",
+			"absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/9100002",
+			"location": { "name": "London, UK" },
+			"first_published": "2026-12-19T09:00:00Z",
+			"updated_at": "2026-12-21T09:00:00Z",
+			"content": "&lt;p&gt;Kubernetes and Terraform.&lt;/p&gt;"
+		},
+		{
+			"id": 9100003,
+			"title": "Site Reliability Engineer (Remote)",
+			"absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/9100003",
+			"location": { "name": "Remote, UK" },
+			"first_published": "2026-12-18T09:00:00Z",
+			"updated_at": "2026-12-21T09:00:00Z",
+			"content": "&lt;p&gt;On call for the platform.&lt;/p&gt;"
+		}
+	]
+}

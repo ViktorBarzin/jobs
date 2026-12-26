@@ -1,0 +1,10 @@
+From: Rowan Accounts <billing@rowan-accounts.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Invoice INV-2291
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-invoice@fixtures.jobs.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Please find attached invoice INV-2291 for bookkeeping services in November. Payment is due within 14 days. Thank you for your business.

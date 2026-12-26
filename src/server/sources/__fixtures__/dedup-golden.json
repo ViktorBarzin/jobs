@@ -1,0 +1,2271 @@
+{
+	"$source": "job-hunter 28c0ecb job_hunter/dedup.py, computed by CPython 3.12.3",
+	"rows": [
+		{
+			"kind": "title",
+			"input": "Senior Software Engineer",
+			"out": "software engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Staff Site Reliability Engineer",
+			"out": "site reliability engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior Staff Engineer",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Software Engineer (Remote)",
+			"out": "software engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Software Engineer, London",
+			"out": "software engineer"
+		},
+		{
+			"kind": "title",
+			"input": "SOFTWARE ENGINEER",
+			"out": "software engineer"
+		},
+		{
+			"kind": "title",
+			"input": "  Senior   Engineer  ",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Sr. Developer",
+			"out": ". developer"
+		},
+		{
+			"kind": "title",
+			"input": "Sr.Developer",
+			"out": "developer"
+		},
+		{
+			"kind": "title",
+			"input": "sr developer",
+			"out": "developer"
+		},
+		{
+			"kind": "title",
+			"input": "Jr. Dev",
+			"out": ". dev"
+		},
+		{
+			"kind": "title",
+			"input": "Lead/Senior Engineer",
+			"out": "/ engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior—Staff Engineer",
+			"out": "— engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer II",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer III",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer IV",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer VI",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer VIII",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer V",
+			"out": "engineer v"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer IIIa",
+			"out": "engineer iiia"
+		},
+		{
+			"kind": "title",
+			"input": "senior_staff engineer",
+			"out": "senior_staff engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Développeur Senior",
+			"out": "développeur"
+		},
+		{
+			"kind": "title",
+			"input": "Señor Senior Engineer",
+			"out": "señor engineer"
+		},
+		{
+			"kind": "title",
+			"input": "東京 senior エンジニア",
+			"out": "東京 エンジニア"
+		},
+		{
+			"kind": "title",
+			"input": "Seniorität Engineer",
+			"out": "seniorität engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Graduate Intern Engineer",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Principal Engineer (Payments, EMEA)",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer (Remote",
+			"out": "engineer (remote"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer Senior",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior\tEngineer\n(Remote)",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior\u001cEngineer",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior Engineer",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "SeniorEngineer",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "﻿Senior Engineer",
+			"out": "﻿ engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Staff ML Engineer ii",
+			"out": "ml engineer"
+		},
+		{
+			"kind": "title",
+			"input": "İstanbul Senior Engineer",
+			"out": "i̇stanbul engineer"
+		},
+		{
+			"kind": "title",
+			"input": "STRASSE ẞ senior",
+			"out": "strasse ß"
+		},
+		{
+			"kind": "title",
+			"input": "ﬁnance Lead",
+			"out": "ﬁnance"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer, Platform\nLondon",
+			"out": "engineer, platform london"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer, Platform\n",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer\n, Platform",
+			"out": "engineer"
+		},
+		{
+			"kind": "title",
+			"input": "a,b\nc,d",
+			"out": "a,b c"
+		},
+		{
+			"kind": "title",
+			"input": "Senior2 Engineer",
+			"out": "senior2 engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Engineer ²",
+			"out": "engineer ²"
+		},
+		{
+			"kind": "title",
+			"input": "Lead Engineer – Payments",
+			"out": "engineer – payments"
+		},
+		{
+			"kind": "title",
+			"input": "Senior Software Engineer (f/m/d)",
+			"out": "software engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Senior Backend Engineer",
+			"out": "backend engineer"
+		},
+		{
+			"kind": "title",
+			"input": "Backend Engineer",
+			"out": "backend engineer"
+		},
+		{
+			"kind": "title",
+			"input": "",
+			"out": ""
+		},
+		{
+			"kind": "location",
+			"input": null,
+			"out": ""
+		},
+		{
+			"kind": "location",
+			"input": "",
+			"out": ""
+		},
+		{
+			"kind": "location",
+			"input": "  ",
+			"out": ""
+		},
+		{
+			"kind": "location",
+			"input": "Remote",
+			"out": "remote"
+		},
+		{
+			"kind": "location",
+			"input": "London, UK",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "London",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "London, England, United Kingdom",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "Greater London",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "London Area, United Kingdom",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "Berlin, Germany",
+			"out": "berlin"
+		},
+		{
+			"kind": "location",
+			"input": "München, Deutschland",
+			"out": "münchen"
+		},
+		{
+			"kind": "location",
+			"input": "New York\nUSA",
+			"out": "new york\nusa"
+		},
+		{
+			"kind": "location",
+			"input": "Paris,\nFrance",
+			"out": "paris,\nfrance"
+		},
+		{
+			"kind": "location",
+			"input": "Zürich",
+			"out": "zürich"
+		},
+		{
+			"kind": "location",
+			"input": "Remote, UK",
+			"out": "remote"
+		},
+		{
+			"kind": "location",
+			"input": "london, gb",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "LONDON, GB",
+			"out": "london"
+		},
+		{
+			"kind": "location",
+			"input": "City of London",
+			"out": "city of london"
+		},
+		{
+			"kind": "location",
+			"input": "Paris, France\n",
+			"out": "paris"
+		},
+		{
+			"kind": "location",
+			"input": " Berlin , DE",
+			"out": "berlin"
+		},
+		{
+			"kind": "location",
+			"input": "San Francisco, CA & New York City, NY",
+			"out": "san francisco"
+		},
+		{
+			"kind": "location",
+			"input": "London Area, United Kingdom\n",
+			"out": "london"
+		},
+		{
+			"kind": "company",
+			"input": "monzo",
+			"out": "monzo"
+		},
+		{
+			"kind": "company",
+			"input": "Meta-Platforms",
+			"out": "meta-platforms"
+		},
+		{
+			"kind": "company",
+			"input": "Stripe, Inc.",
+			"out": "stripe-inc"
+		},
+		{
+			"kind": "company",
+			"input": "Anthropic",
+			"out": "anthropic"
+		},
+		{
+			"kind": "company",
+			"input": "Jane Street",
+			"out": "jane-street"
+		},
+		{
+			"kind": "company",
+			"input": "Café Ünïcode",
+			"out": "caf-n-code"
+		},
+		{
+			"kind": "company",
+			"input": "",
+			"out": ""
+		},
+		{
+			"kind": "company",
+			"input": "--x--",
+			"out": "x"
+		},
+		{
+			"kind": "company",
+			"input": "ACME_corp",
+			"out": "acme-corp"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer", null],
+			"out": "d5fcb8f2492a4bee"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer", "London, UK"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior Software Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer", "Paris,\nFrance"],
+			"out": "82d00a76809da208"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer", "LONDON, GB"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior Software Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "e4c80070487b1ee5"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Software Engineer (Remote)", null],
+			"out": "d5fcb8f2492a4bee"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Software Engineer (Remote)", "London, UK"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Software Engineer (Remote)",
+				"London Area, United Kingdom"
+			],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Software Engineer (Remote)", "Paris,\nFrance"],
+			"out": "82d00a76809da208"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Software Engineer (Remote)", "LONDON, GB"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Software Engineer (Remote)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "e4c80070487b1ee5"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "  Senior   Engineer  ", null],
+			"out": "0d0b44767d304ede"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "  Senior   Engineer  ", "London, UK"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"  Senior   Engineer  ",
+				"London Area, United Kingdom"
+			],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "  Senior   Engineer  ", "Paris,\nFrance"],
+			"out": "f695d45c0e755cd9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "  Senior   Engineer  ", "LONDON, GB"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"  Senior   Engineer  ",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c241eb21bdf38c55"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "sr developer", null],
+			"out": "f4ade2c93049cb1d"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "sr developer", "London, UK"],
+			"out": "0e328fa1ad9119d7"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "sr developer", "London Area, United Kingdom"],
+			"out": "0e328fa1ad9119d7"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "sr developer", "Paris,\nFrance"],
+			"out": "c779408205ce48f3"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "sr developer", "LONDON, GB"],
+			"out": "0e328fa1ad9119d7"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"sr developer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "d839ef42d2d74bd9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior—Staff Engineer", null],
+			"out": "84b1f2d2d98c6672"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior—Staff Engineer", "London, UK"],
+			"out": "a1afda14066e26fd"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior—Staff Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "a1afda14066e26fd"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior—Staff Engineer", "Paris,\nFrance"],
+			"out": "273e3c644711a6d0"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior—Staff Engineer", "LONDON, GB"],
+			"out": "a1afda14066e26fd"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior—Staff Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "60678084fba6e0c9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer IV", null],
+			"out": "0d0b44767d304ede"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer IV", "London, UK"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer IV", "London Area, United Kingdom"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer IV", "Paris,\nFrance"],
+			"out": "f695d45c0e755cd9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer IV", "LONDON, GB"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Engineer IV",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c241eb21bdf38c55"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", null],
+			"out": "66dbeeccaebebd64"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", "London, UK"],
+			"out": "bf36a36d4741d40f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", "London Area, United Kingdom"],
+			"out": "bf36a36d4741d40f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", "Paris,\nFrance"],
+			"out": "62785cc704de3f30"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", "LONDON, GB"],
+			"out": "bf36a36d4741d40f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer V", "San Francisco, CA & New York City, NY"],
+			"out": "122025eac18fa85f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Développeur Senior", null],
+			"out": "ac7f442b8d82e899"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Développeur Senior", "London, UK"],
+			"out": "535c0e30dfc78fb1"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Développeur Senior", "London Area, United Kingdom"],
+			"out": "535c0e30dfc78fb1"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Développeur Senior", "Paris,\nFrance"],
+			"out": "46100895e7cc31db"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Développeur Senior", "LONDON, GB"],
+			"out": "535c0e30dfc78fb1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Développeur Senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "b0cb759064b1c3e2"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Seniorität Engineer", null],
+			"out": "39b807ce0c72334f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Seniorität Engineer", "London, UK"],
+			"out": "b1ea6ca6cd47ad1f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Seniorität Engineer", "London Area, United Kingdom"],
+			"out": "b1ea6ca6cd47ad1f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Seniorität Engineer", "Paris,\nFrance"],
+			"out": "8b56152033c99bcd"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Seniorität Engineer", "LONDON, GB"],
+			"out": "b1ea6ca6cd47ad1f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Seniorität Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c280d8be34457ae7"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer (Remote", null],
+			"out": "4ead226544fb6158"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer (Remote", "London, UK"],
+			"out": "5550237453850fa9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer (Remote", "London Area, United Kingdom"],
+			"out": "5550237453850fa9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer (Remote", "Paris,\nFrance"],
+			"out": "afd40aa269ae5a5a"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer (Remote", "LONDON, GB"],
+			"out": "5550237453850fa9"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Engineer (Remote",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "a4ab56130872e483"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior\u001cEngineer", null],
+			"out": "0d0b44767d304ede"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior\u001cEngineer", "London, UK"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior\u001cEngineer", "London Area, United Kingdom"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior\u001cEngineer", "Paris,\nFrance"],
+			"out": "f695d45c0e755cd9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior\u001cEngineer", "LONDON, GB"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior\u001cEngineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c241eb21bdf38c55"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "﻿Senior Engineer", null],
+			"out": "60c916b6d2262c84"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "﻿Senior Engineer", "London, UK"],
+			"out": "93e9efab107c2ee2"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "﻿Senior Engineer", "London Area, United Kingdom"],
+			"out": "93e9efab107c2ee2"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "﻿Senior Engineer", "Paris,\nFrance"],
+			"out": "94b56a7a46440f83"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "﻿Senior Engineer", "LONDON, GB"],
+			"out": "93e9efab107c2ee2"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"﻿Senior Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "5edda060a46830d9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "STRASSE ẞ senior", null],
+			"out": "90f024230302ac38"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "STRASSE ẞ senior", "London, UK"],
+			"out": "fde77d0ba80ae935"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "STRASSE ẞ senior", "London Area, United Kingdom"],
+			"out": "fde77d0ba80ae935"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "STRASSE ẞ senior", "Paris,\nFrance"],
+			"out": "562f951c2411dea0"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "STRASSE ẞ senior", "LONDON, GB"],
+			"out": "fde77d0ba80ae935"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"STRASSE ẞ senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "74ebb1085e5ad16a"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer, Platform\n", null],
+			"out": "0d0b44767d304ede"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer, Platform\n", "London, UK"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer, Platform\n", "London Area, United Kingdom"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer, Platform\n", "Paris,\nFrance"],
+			"out": "f695d45c0e755cd9"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Engineer, Platform\n", "LONDON, GB"],
+			"out": "ddeb91bbfe81062e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Engineer, Platform\n",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c241eb21bdf38c55"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior2 Engineer", null],
+			"out": "a098d1ebf29c1006"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior2 Engineer", "London, UK"],
+			"out": "a0bc0486a2224eef"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior2 Engineer", "London Area, United Kingdom"],
+			"out": "a0bc0486a2224eef"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior2 Engineer", "Paris,\nFrance"],
+			"out": "0a2ef50070403403"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior2 Engineer", "LONDON, GB"],
+			"out": "a0bc0486a2224eef"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior2 Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "82abab4ec1481763"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer (f/m/d)", null],
+			"out": "d5fcb8f2492a4bee"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer (f/m/d)", "London, UK"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior Software Engineer (f/m/d)",
+				"London Area, United Kingdom"
+			],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer (f/m/d)", "Paris,\nFrance"],
+			"out": "82d00a76809da208"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "Senior Software Engineer (f/m/d)", "LONDON, GB"],
+			"out": "97159378ba5c543f"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"monzo",
+				"Senior Software Engineer (f/m/d)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "e4c80070487b1ee5"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", null],
+			"out": "17698eaffe1c7407"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", "London, UK"],
+			"out": "b18dc476a9b27f2d"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", "London Area, United Kingdom"],
+			"out": "b18dc476a9b27f2d"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", "Paris,\nFrance"],
+			"out": "00759fdd2b6d0ef2"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", "LONDON, GB"],
+			"out": "b18dc476a9b27f2d"
+		},
+		{
+			"kind": "key",
+			"input": ["monzo", "", "San Francisco, CA & New York City, NY"],
+			"out": "fe70f82985848f6b"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior Software Engineer", null],
+			"out": "0f4244dfa19c3a8d"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior Software Engineer", "London, UK"],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior Software Engineer", "Paris,\nFrance"],
+			"out": "b89b9b1b1539e333"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior Software Engineer", "LONDON, GB"],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "27e2ff0d042b007e"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Software Engineer (Remote)", null],
+			"out": "0f4244dfa19c3a8d"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Software Engineer (Remote)", "London, UK"],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Software Engineer (Remote)",
+				"London Area, United Kingdom"
+			],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Software Engineer (Remote)", "Paris,\nFrance"],
+			"out": "b89b9b1b1539e333"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Software Engineer (Remote)", "LONDON, GB"],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Software Engineer (Remote)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "27e2ff0d042b007e"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "  Senior   Engineer  ", null],
+			"out": "a6e39c449db0168b"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "  Senior   Engineer  ", "London, UK"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"  Senior   Engineer  ",
+				"London Area, United Kingdom"
+			],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "  Senior   Engineer  ", "Paris,\nFrance"],
+			"out": "a25226cd0b0d4f86"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "  Senior   Engineer  ", "LONDON, GB"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"  Senior   Engineer  ",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "0903dba6ca9f3020"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "sr developer", null],
+			"out": "af4536a22a197fd6"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "sr developer", "London, UK"],
+			"out": "bb2a868b1648d3b9"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "sr developer", "London Area, United Kingdom"],
+			"out": "bb2a868b1648d3b9"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "sr developer", "Paris,\nFrance"],
+			"out": "845dc8e752cb5e26"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "sr developer", "LONDON, GB"],
+			"out": "bb2a868b1648d3b9"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"sr developer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2ed424c63c673462"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior—Staff Engineer", null],
+			"out": "583d4b06153d8f25"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior—Staff Engineer", "London, UK"],
+			"out": "833c805bc45a078a"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior—Staff Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "833c805bc45a078a"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior—Staff Engineer", "Paris,\nFrance"],
+			"out": "095fee7ae3ba6253"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior—Staff Engineer", "LONDON, GB"],
+			"out": "833c805bc45a078a"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior—Staff Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "53b2016da84495c9"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer IV", null],
+			"out": "a6e39c449db0168b"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer IV", "London, UK"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer IV", "London Area, United Kingdom"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer IV", "Paris,\nFrance"],
+			"out": "a25226cd0b0d4f86"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer IV", "LONDON, GB"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer IV",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "0903dba6ca9f3020"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer V", null],
+			"out": "9de641869862e0c2"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer V", "London, UK"],
+			"out": "d4a6d28463d8c2db"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer V", "London Area, United Kingdom"],
+			"out": "d4a6d28463d8c2db"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer V", "Paris,\nFrance"],
+			"out": "106b019d80876023"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer V", "LONDON, GB"],
+			"out": "d4a6d28463d8c2db"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer V",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "22a9e86d19add8d4"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Développeur Senior", null],
+			"out": "32ca7174376494fd"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Développeur Senior", "London, UK"],
+			"out": "35392de7e420b022"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Développeur Senior",
+				"London Area, United Kingdom"
+			],
+			"out": "35392de7e420b022"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Développeur Senior", "Paris,\nFrance"],
+			"out": "2627ecba1f273c98"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Développeur Senior", "LONDON, GB"],
+			"out": "35392de7e420b022"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Développeur Senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "44f34fb11159ed6a"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Seniorität Engineer", null],
+			"out": "83d9258122adb6df"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Seniorität Engineer", "London, UK"],
+			"out": "34dec0d40c85869d"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Seniorität Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "34dec0d40c85869d"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Seniorität Engineer", "Paris,\nFrance"],
+			"out": "6fc38595ceb0cd8d"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Seniorität Engineer", "LONDON, GB"],
+			"out": "34dec0d40c85869d"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Seniorität Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "872076f7dbe8b81a"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer (Remote", null],
+			"out": "fdd5fa94a0cfa4bc"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer (Remote", "London, UK"],
+			"out": "4cf5440ab04e7f23"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer (Remote",
+				"London Area, United Kingdom"
+			],
+			"out": "4cf5440ab04e7f23"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer (Remote", "Paris,\nFrance"],
+			"out": "5cabf86722200552"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer (Remote", "LONDON, GB"],
+			"out": "4cf5440ab04e7f23"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer (Remote",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c5c81e86760784ac"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior\u001cEngineer", null],
+			"out": "a6e39c449db0168b"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior\u001cEngineer", "London, UK"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior\u001cEngineer",
+				"London Area, United Kingdom"
+			],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior\u001cEngineer", "Paris,\nFrance"],
+			"out": "a25226cd0b0d4f86"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior\u001cEngineer", "LONDON, GB"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior\u001cEngineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "0903dba6ca9f3020"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "﻿Senior Engineer", null],
+			"out": "64d92e3b5253ceaf"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "﻿Senior Engineer", "London, UK"],
+			"out": "cdfd479051d13260"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"﻿Senior Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "cdfd479051d13260"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "﻿Senior Engineer", "Paris,\nFrance"],
+			"out": "bd8da570cc3123a6"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "﻿Senior Engineer", "LONDON, GB"],
+			"out": "cdfd479051d13260"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"﻿Senior Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "e22ddcd148d38308"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "STRASSE ẞ senior", null],
+			"out": "e7277afdaa6a74c1"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "STRASSE ẞ senior", "London, UK"],
+			"out": "8d121e38748100f5"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"STRASSE ẞ senior",
+				"London Area, United Kingdom"
+			],
+			"out": "8d121e38748100f5"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "STRASSE ẞ senior", "Paris,\nFrance"],
+			"out": "59c1f62686e108a1"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "STRASSE ẞ senior", "LONDON, GB"],
+			"out": "8d121e38748100f5"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"STRASSE ẞ senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "5671578d08641451"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer, Platform\n", null],
+			"out": "a6e39c449db0168b"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer, Platform\n", "London, UK"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer, Platform\n",
+				"London Area, United Kingdom"
+			],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer, Platform\n", "Paris,\nFrance"],
+			"out": "a25226cd0b0d4f86"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Engineer, Platform\n", "LONDON, GB"],
+			"out": "2ee1c0213b700829"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Engineer, Platform\n",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "0903dba6ca9f3020"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior2 Engineer", null],
+			"out": "bef2f711c266fe47"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior2 Engineer", "London, UK"],
+			"out": "42cfb421a96d0c16"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior2 Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "42cfb421a96d0c16"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior2 Engineer", "Paris,\nFrance"],
+			"out": "ee35c3b5132211bc"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior2 Engineer", "LONDON, GB"],
+			"out": "42cfb421a96d0c16"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior2 Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "eefa308b5054d8a2"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "Senior Software Engineer (f/m/d)", null],
+			"out": "0f4244dfa19c3a8d"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer (f/m/d)",
+				"London, UK"
+			],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer (f/m/d)",
+				"London Area, United Kingdom"
+			],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer (f/m/d)",
+				"Paris,\nFrance"
+			],
+			"out": "b89b9b1b1539e333"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer (f/m/d)",
+				"LONDON, GB"
+			],
+			"out": "adbbe0e367e9703c"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Stripe, Inc.",
+				"Senior Software Engineer (f/m/d)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "27e2ff0d042b007e"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", null],
+			"out": "c4910a443550ac94"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", "London, UK"],
+			"out": "2edb874902f068bc"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", "London Area, United Kingdom"],
+			"out": "2edb874902f068bc"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", "Paris,\nFrance"],
+			"out": "281d1d96c4c13f87"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", "LONDON, GB"],
+			"out": "2edb874902f068bc"
+		},
+		{
+			"kind": "key",
+			"input": ["Stripe, Inc.", "", "San Francisco, CA & New York City, NY"],
+			"out": "40804e0b65b1e043"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior Software Engineer", null],
+			"out": "7c13dd42c3faf985"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior Software Engineer", "London, UK"],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior Software Engineer", "Paris,\nFrance"],
+			"out": "6a760a47312ef5ba"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior Software Engineer", "LONDON, GB"],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "87c8003e82c9b702"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Software Engineer (Remote)", null],
+			"out": "7c13dd42c3faf985"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Software Engineer (Remote)", "London, UK"],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Software Engineer (Remote)",
+				"London Area, United Kingdom"
+			],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Software Engineer (Remote)", "Paris,\nFrance"],
+			"out": "6a760a47312ef5ba"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Software Engineer (Remote)", "LONDON, GB"],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Software Engineer (Remote)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "87c8003e82c9b702"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "  Senior   Engineer  ", null],
+			"out": "2924832ab85d6db3"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "  Senior   Engineer  ", "London, UK"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"  Senior   Engineer  ",
+				"London Area, United Kingdom"
+			],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "  Senior   Engineer  ", "Paris,\nFrance"],
+			"out": "e06550078a4ec107"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "  Senior   Engineer  ", "LONDON, GB"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"  Senior   Engineer  ",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2f6e0bd83464c818"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "sr developer", null],
+			"out": "7b7f65096bddfc37"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "sr developer", "London, UK"],
+			"out": "5a2b5d9b40ef4fba"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "sr developer", "London Area, United Kingdom"],
+			"out": "5a2b5d9b40ef4fba"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "sr developer", "Paris,\nFrance"],
+			"out": "e1c3e25cb132d179"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "sr developer", "LONDON, GB"],
+			"out": "5a2b5d9b40ef4fba"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"sr developer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "96862f713827b95f"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior—Staff Engineer", null],
+			"out": "fc66701a242ab241"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior—Staff Engineer", "London, UK"],
+			"out": "78ad2bd34f48affd"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior—Staff Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "78ad2bd34f48affd"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior—Staff Engineer", "Paris,\nFrance"],
+			"out": "b8012b0ab21aea3c"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior—Staff Engineer", "LONDON, GB"],
+			"out": "78ad2bd34f48affd"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior—Staff Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "7f2b2a21e2305577"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer IV", null],
+			"out": "2924832ab85d6db3"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer IV", "London, UK"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer IV", "London Area, United Kingdom"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer IV", "Paris,\nFrance"],
+			"out": "e06550078a4ec107"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer IV", "LONDON, GB"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer IV",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2f6e0bd83464c818"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer V", null],
+			"out": "758bb9cea9aca7ec"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer V", "London, UK"],
+			"out": "0a5ce04b9d9c48b0"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer V", "London Area, United Kingdom"],
+			"out": "0a5ce04b9d9c48b0"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer V", "Paris,\nFrance"],
+			"out": "7abbcbfa4f273083"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer V", "LONDON, GB"],
+			"out": "0a5ce04b9d9c48b0"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer V",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "1693d37573c1d2e0"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Développeur Senior", null],
+			"out": "ff75c14b7a72df77"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Développeur Senior", "London, UK"],
+			"out": "94259a0343e074cc"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Développeur Senior",
+				"London Area, United Kingdom"
+			],
+			"out": "94259a0343e074cc"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Développeur Senior", "Paris,\nFrance"],
+			"out": "2121644110c668f2"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Développeur Senior", "LONDON, GB"],
+			"out": "94259a0343e074cc"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Développeur Senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "41a616d0a9efa1ac"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Seniorität Engineer", null],
+			"out": "fa26fe13e34e4cba"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Seniorität Engineer", "London, UK"],
+			"out": "64ac538c6f31cfaa"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Seniorität Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "64ac538c6f31cfaa"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Seniorität Engineer", "Paris,\nFrance"],
+			"out": "d8da3dc289e93b7a"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Seniorität Engineer", "LONDON, GB"],
+			"out": "64ac538c6f31cfaa"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Seniorität Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2bd4f934e9a862bf"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer (Remote", null],
+			"out": "14f3b246941ac04d"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer (Remote", "London, UK"],
+			"out": "841ff4c3f1998b39"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer (Remote",
+				"London Area, United Kingdom"
+			],
+			"out": "841ff4c3f1998b39"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer (Remote", "Paris,\nFrance"],
+			"out": "7c6d3b13d2dd072c"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer (Remote", "LONDON, GB"],
+			"out": "841ff4c3f1998b39"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer (Remote",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c159bd87111c9517"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior\u001cEngineer", null],
+			"out": "2924832ab85d6db3"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior\u001cEngineer", "London, UK"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior\u001cEngineer",
+				"London Area, United Kingdom"
+			],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior\u001cEngineer", "Paris,\nFrance"],
+			"out": "e06550078a4ec107"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior\u001cEngineer", "LONDON, GB"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior\u001cEngineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2f6e0bd83464c818"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "﻿Senior Engineer", null],
+			"out": "8bf70dc964695787"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "﻿Senior Engineer", "London, UK"],
+			"out": "5fff506ec583826b"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"﻿Senior Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "5fff506ec583826b"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "﻿Senior Engineer", "Paris,\nFrance"],
+			"out": "4af373092b8ae128"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "﻿Senior Engineer", "LONDON, GB"],
+			"out": "5fff506ec583826b"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"﻿Senior Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "c7e7bfd7dc09deb6"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "STRASSE ẞ senior", null],
+			"out": "6d9531e5ce2ea5d0"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "STRASSE ẞ senior", "London, UK"],
+			"out": "c4cadce51b27fec9"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"STRASSE ẞ senior",
+				"London Area, United Kingdom"
+			],
+			"out": "c4cadce51b27fec9"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "STRASSE ẞ senior", "Paris,\nFrance"],
+			"out": "ceed4f8ad26baff9"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "STRASSE ẞ senior", "LONDON, GB"],
+			"out": "c4cadce51b27fec9"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"STRASSE ẞ senior",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "999dad6d46743574"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer, Platform\n", null],
+			"out": "2924832ab85d6db3"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer, Platform\n", "London, UK"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer, Platform\n",
+				"London Area, United Kingdom"
+			],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer, Platform\n", "Paris,\nFrance"],
+			"out": "e06550078a4ec107"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Engineer, Platform\n", "LONDON, GB"],
+			"out": "3c98ee582963028e"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Engineer, Platform\n",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "2f6e0bd83464c818"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior2 Engineer", null],
+			"out": "9e1364df293f2179"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior2 Engineer", "London, UK"],
+			"out": "9a80653fc51877ac"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior2 Engineer",
+				"London Area, United Kingdom"
+			],
+			"out": "9a80653fc51877ac"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior2 Engineer", "Paris,\nFrance"],
+			"out": "f1dd63279c82da58"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior2 Engineer", "LONDON, GB"],
+			"out": "9a80653fc51877ac"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior2 Engineer",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "66cad69e7ca29c5c"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "Senior Software Engineer (f/m/d)", null],
+			"out": "7c13dd42c3faf985"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer (f/m/d)",
+				"London, UK"
+			],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer (f/m/d)",
+				"London Area, United Kingdom"
+			],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer (f/m/d)",
+				"Paris,\nFrance"
+			],
+			"out": "6a760a47312ef5ba"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer (f/m/d)",
+				"LONDON, GB"
+			],
+			"out": "e1c4dff89f02d7c1"
+		},
+		{
+			"kind": "key",
+			"input": [
+				"Café Ünïcode",
+				"Senior Software Engineer (f/m/d)",
+				"San Francisco, CA & New York City, NY"
+			],
+			"out": "87c8003e82c9b702"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", null],
+			"out": "b3b0f855b34aa137"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", "London, UK"],
+			"out": "8aa8e0570fdde172"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", "London Area, United Kingdom"],
+			"out": "8aa8e0570fdde172"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", "Paris,\nFrance"],
+			"out": "87f5932a0176e3af"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", "LONDON, GB"],
+			"out": "8aa8e0570fdde172"
+		},
+		{
+			"kind": "key",
+			"input": ["Café Ünïcode", "", "San Francisco, CA & New York City, NY"],
+			"out": "1ffb013acc00a14e"
+		}
+	]
+}

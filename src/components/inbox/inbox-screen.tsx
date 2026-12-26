@@ -1,0 +1,322 @@
+/**
+ * The Inbox screen (Tide): "N Drafts waiting" by the title, the queue of
+ * Recruiter Threads on the left and the open thread on the right on a desk;
+ * on a phone the list, then the thread on its own page. After Send or
+ * Ignore a toast offers Undo and Next Draft. Every thread with a Draft
+ * waiting loads in full, so the list and Next Draft reach each one the
+ * "N Drafts waiting" chip counts; older threads load a page at a time. A User with no LLM Key sees
+ * why no mail is read (`llm.no-key-no-mail`); a key that stopped working
+ * shows its error (`llm.stop-on-auth-error`).
+ *
+ * The test ids `inbox-threads`, `inbox-empty` and `inbox-blocked` are used
+ * by the plumbing e2e tests.
+ */
+import {
+	useInfiniteQuery,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useState } from "react";
+
+import { Card, PageTitle } from "#/components/shell/app-shell";
+import { inboxKeys } from "#/lib/query-keys";
+import {
+	getThread,
+	type InboxLlmError,
+	type InboxPage,
+	type InboxThread,
+	listInbox,
+	type ThreadDetail,
+	undoDraft,
+} from "#/server/inbox/inbox.functions";
+import type { DraftAction } from "./draft-card";
+import { inboxOrder, isWaiting } from "./format";
+import { ThreadList } from "./thread-list";
+import { ThreadView } from "./thread-view";
+
+const TOAST_MS = 10_000;
+
+function listQuery(view: "waiting" | "all", pollMs: number | false) {
+	return {
+		queryKey: [...inboxKeys.all, "list", view],
+		queryFn: ({ pageParam }: { pageParam: string }) =>
+			listInbox({
+				data: { view, ...(pageParam ? { cursor: pageParam } : {}) },
+			}),
+		initialPageParam: "",
+		getNextPageParam: (page: InboxPage) =>
+			"blocked" in page ? undefined : (page.nextCursor ?? undefined),
+		refetchInterval: pollMs,
+	};
+}
+
+function threadsOf(pages: InboxPage[] | undefined): InboxThread[] {
+	return (pages ?? []).flatMap((page) =>
+		"blocked" in page ? [] : page.threads,
+	);
+}
+
+export function InboxScreen({
+	threadId,
+	pollMs,
+	research,
+}: {
+	/** The thread in the URL; null on `/`, where a desk shows the first waiting one. */
+	threadId: string | null;
+	/** Refetch interval when realtime is off; false when it is on. */
+	pollMs: number | false;
+	/** Company Research for the open thread; the thread shows a placeholder region without it. */
+	research?: (thread: ThreadDetail) => ReactNode;
+}) {
+	const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const [toast, setToast] = useState<
+		(DraftAction & { threadId: string }) | null
+	>(null);
+	const waiting = useInfiniteQuery(listQuery("waiting", pollMs));
+	const all = useInfiniteQuery(listQuery("all", pollMs));
+	const { hasNextPage, isFetchingNextPage, fetchNextPage } = waiting;
+
+	useEffect(() => {
+		if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+	}, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+	useEffect(() => {
+		if (!toast) return;
+		const timer = setTimeout(() => setToast(null), TOAST_MS);
+		return () => clearTimeout(timer);
+	}, [toast]);
+
+	if (waiting.isPending || all.isPending)
+		return (
+			<>
+				<PageTitle title="Inbox" />
+				<p className="text-mut">Loading...</p>
+			</>
+		);
+	if (waiting.isError || all.isError)
+		return (
+			<>
+				<PageTitle title="Inbox" />
+				<p role="alert">Could not load the Inbox.</p>
+			</>
+		);
+	const data = waiting.data.pages[0];
+	if (!data || "blocked" in data)
+		return (
+			<>
+				<PageTitle title="Inbox" />
+				<Card className="p-6" data-testid="inbox-blocked">
+					<p>
+						Mail features need an LLM Key. Jobs reads your recruiter mail only
+						with one, so the calls run on your own account.{" "}
+						<Link
+							className="font-semibold text-a underline-offset-4 hover:underline"
+							to="/settings/llm"
+						>
+							Add an LLM Key in Settings
+						</Link>
+						.
+					</p>
+				</Card>
+			</>
+		);
+
+	const byId = new Map<string, InboxThread>();
+	for (const t of [
+		...threadsOf(all.data.pages),
+		...threadsOf(waiting.data.pages),
+	])
+		byId.set(t.id, t);
+	const threads = inboxOrder([...byId.values()]);
+	const firstWaiting = threads.find((t) => isWaiting(t.draft)) ?? threads[0];
+	const selectedId = threadId ?? firstWaiting?.id ?? null;
+
+	function nextDraft(after: string) {
+		setToast(null);
+		const next = threads.find((t) => t.id !== after && isWaiting(t.draft));
+		void navigate(
+			next
+				? { to: "/inbox/$threadId", params: { threadId: next.id } }
+				: { to: "/" },
+		);
+	}
+
+	async function undo(action: DraftAction & { threadId: string }) {
+		setToast(null);
+		await undoDraft({ data: { draftId: action.draftId } });
+		await queryClient.invalidateQueries({ queryKey: inboxKeys.all });
+		void navigate({
+			to: "/inbox/$threadId",
+			params: { threadId: action.threadId },
+		});
+	}
+
+	return (
+		<>
+			<PageTitle title="Inbox">
+				<b
+					className="rounded-full bg-chip px-3 py-1 font-head text-sm text-a"
+					data-testid="drafts-waiting"
+				>
+					{data.waitingCount} Draft{data.waitingCount === 1 ? "" : "s"} waiting
+				</b>
+			</PageTitle>
+			{data.llmError ? <LlmErrorBanner error={data.llmError} /> : null}
+			{threads.length === 0 && !threadId ? (
+				<Card className="p-6" data-testid="inbox-empty">
+					<p className="text-mut">
+						No Recruiter Threads yet. When a recruiter writes to a Connected
+						Mailbox, the thread and its Draft show here.
+					</p>
+				</Card>
+			) : (
+				<div className="grid gap-6 desk:grid-cols-[34%_1fr]">
+					<Card
+						className={`self-start overflow-hidden ${threadId ? "hidden desk:block" : ""}`}
+					>
+						{threads.length === 0 ? (
+							<p className="p-5 text-mut" data-testid="inbox-empty">
+								No Recruiter Threads yet.
+							</p>
+						) : (
+							<ThreadList threads={threads} selectedId={selectedId} />
+						)}
+						{all.hasNextPage ? (
+							<button
+								type="button"
+								onClick={() => void all.fetchNextPage()}
+								disabled={all.isFetchingNextPage}
+								data-testid="inbox-more"
+								className="h-11 w-full border-line border-t font-semibold hover:text-a"
+							>
+								{all.isFetchingNextPage ? "Loading..." : "Older threads"}
+							</button>
+						) : null}
+					</Card>
+					<div className={threadId ? "" : "hidden desk:block"}>
+						{selectedId ? (
+							<OpenThread
+								id={selectedId}
+								pollMs={pollMs}
+								research={research}
+								onDone={(action) => {
+									setToast({ ...action, threadId: selectedId });
+									void queryClient.invalidateQueries({
+										queryKey: inboxKeys.all,
+									});
+								}}
+							/>
+						) : null}
+					</div>
+				</div>
+			)}
+			{toast ? (
+				<Toast
+					label={toast.kind === "sent" ? "Sent" : "Ignored"}
+					onUndo={() => void undo(toast)}
+					onNext={() => nextDraft(toast.threadId)}
+				/>
+			) : null}
+		</>
+	);
+}
+
+function OpenThread({
+	id,
+	pollMs,
+	onDone,
+	research,
+}: {
+	id: string;
+	pollMs: number | false;
+	onDone: (action: DraftAction) => void;
+	research: ((thread: ThreadDetail) => ReactNode) | undefined;
+}) {
+	const thread = useQuery({
+		queryKey: inboxKeys.thread(id),
+		queryFn: () => getThread({ data: { id } }),
+		refetchInterval: pollMs,
+		retry: false,
+	});
+	if (thread.isPending) return <p className="text-mut">Loading...</p>;
+	if (thread.isError)
+		return (
+			<Card className="p-6" data-testid="thread-missing">
+				<p>
+					No such Recruiter Thread.{" "}
+					<Link to="/" className="font-semibold text-a">
+						Back to the Inbox
+					</Link>
+				</p>
+			</Card>
+		);
+	return (
+		<ThreadView
+			thread={thread.data}
+			onDone={onDone}
+			research={research?.(thread.data)}
+		/>
+	);
+}
+
+function LlmErrorBanner({ error }: { error: InboxLlmError }) {
+	const what: Record<string, string> = {
+		auth: "Your LLM Key was refused",
+		payment: "Your LLM provider reports no credit left",
+		rate_limit: "Your LLM provider is rate limiting the key",
+	};
+	return (
+		<div
+			role="alert"
+			data-testid="inbox-llm-error"
+			className="mb-4 rounded-card border border-bad/30 bg-paper p-4 text-sm desk:mb-6"
+		>
+			<p className="font-semibold text-bad">
+				{what[error.errorClass] ?? "Your LLM Key gave an error"}, so Jobs
+				stopped reading mail until the next run.
+			</p>
+			<p className="mt-1 text-mut [overflow-wrap:anywhere]">{error.message}</p>
+			<Link
+				to="/settings/llm"
+				className="mt-1 inline-block font-semibold text-a underline-offset-4 hover:underline"
+			>
+				Check the LLM Key in Settings
+			</Link>
+		</div>
+	);
+}
+
+function Toast({
+	label,
+	onUndo,
+	onNext,
+}: {
+	label: ReactNode;
+	onUndo: () => void;
+	onNext: () => void;
+}) {
+	return (
+		<output
+			data-testid="draft-toast"
+			className="fixed bottom-[calc(var(--shell-bottom)+104px)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-card bg-ink py-2 pr-2 pl-4 text-sm text-paper desk:bottom-5 desk:text-[15px]"
+		>
+			<span className="mr-1 font-semibold">{label}</span>
+			<button
+				type="button"
+				className="min-h-11 rounded-lg bg-paper px-3 font-semibold text-ink"
+				onClick={onUndo}
+			>
+				Undo
+			</button>
+			<button
+				type="button"
+				className="min-h-11 rounded-lg bg-paper px-3 font-semibold text-ink"
+				onClick={onNext}
+			>
+				Next Draft
+			</button>
+		</output>
+	);
+}

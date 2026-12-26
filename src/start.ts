@@ -10,7 +10,14 @@ import { raiseIdleTimeout } from "#/server/request-idle.server";
 
 const accessLog = getLogger(`${app.slug}.http`);
 const label = createHandlerLabeler({
-	known: ["/api/items", "/api/events", "/healthz"],
+	known: [
+		"/api/roles",
+		"/api/events",
+		"/api/mailboxes/google/start",
+		"/api/mailboxes/google/callback",
+		"/api/webhooks/changedetection",
+		"/healthz",
+	],
 });
 
 /**

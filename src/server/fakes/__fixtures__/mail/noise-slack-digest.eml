@@ -1,0 +1,11 @@
+From: Slack <feedback@slack.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Catch up on what you missed in #platform
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-slack-digest@fixtures.jobs.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://lists.example/unsubscribe?u=alex>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+You have 14 unread messages in #platform and 3 mentions in #incidents. Dana: the migration window moved to Sunday. Ravi: can someone review the Terraform change?

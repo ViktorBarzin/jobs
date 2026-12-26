@@ -68,8 +68,8 @@ The Admin has no row; the house model is chosen by `member_checks.admin` (resear
 | `imap_uidvalidity`, `imap_last_uid` | bigint null | `INBOX` position |
 | `sent_folder` | varchar(200) null | `\Sent` special-use path, found at connect |
 | `last_polled_at` | timestamptz null | |
-| `history_months` | smallint | 1, 3, 6 or 12; default 3 (`history.range-choice`) |
-| `history_state` | varchar(12) | `not_started`, `running`, `done`, `failed` |
+| `history_months` | smallint | 1, 3, 6 or 12; default 3 (`history.range-choice`); 0 when the User skipped the History Scan (`history.skip`) |
+| `history_state` | varchar(12) | `not_started`, `running`, `done`, `failed`, `skipped` |
 | `history_cursor` | jsonb null | Gmail page token or the last IMAP UID done, so a restarted scan resumes |
 | `drafts_not_before` | timestamptz | no Draft for a recruiter message older than this; default the connect time minus 14 days; the legacy import sets launch time for the Admin (`migrate.no-admin-backlog`) |
 | `disconnect_noted_at` | timestamptz null | the Digest mentions a disconnect once |
@@ -249,7 +249,7 @@ Unique `(job_source_id, external_id)`. Indexes `(dedup_key)`, `(first_seen_at de
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | |
-| `origin` | varchar(12) | `recruiter_mail` or `job_source` |
+| `origin` | varchar(16) | `recruiter_mail` or `job_source` |
 | `job_source_id` | int FK | `recruiter_mail` row for User points |
 | `external_key` | varchar(300) null | Job Source points only |
 | `dedupe_key` | char(64) null | recruiter-mail points only (research R9) |

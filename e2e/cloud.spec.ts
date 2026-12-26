@@ -1,8 +1,8 @@
 /**
  * Cloud mode in a real browser, through the fake edge in e2e/cloud-stack.ts:
- * sign-in through the edge's links, the owner-only admin page, no
- * access-request pages, and on a nano database (realtime off) a write still
- * shows in this tab and reaches another by refetching.
+ * sign-in through the edge's links, the privacy guard, the owner-only admin
+ * pages, no pending page, and on a nano database (realtime off) a write
+ * reaches every open tab by refetching.
  */
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
@@ -54,10 +54,11 @@ test("a signed-out visitor sees the home page, signs in through the edge and com
 			signIns.push(`${url.pathname}${url.search}`);
 	});
 	await call("/login-as", { email: "visitor@example.com" });
+	await call("/onboard", { email: "visitor@example.com" });
 	const home = await page.goto("/");
 	expect(home?.status()).toBe(200);
 	await expect(
-		page.getByRole("heading", { name: app.displayName }),
+		page.getByRole("heading", { name: app.displayName, exact: true }),
 	).toBeVisible();
 	expect(signIns).toEqual([]);
 	await page.getByRole("link", { name: "Sign in" }).click();
@@ -66,9 +67,17 @@ test("a signed-out visitor sees the home page, signs in through the edge and com
 	expect(errors).toEqual([]);
 });
 
+test("access.privacy-page: a visitor who has not accepted the privacy page is sent there", async ({
+	browser,
+}) => {
+	const page = await visitAs(browser, "fresh@example.com");
+	await expect(page).toHaveURL(/\/privacy$/);
+});
+
 test("sign-out goes through the edge and signs the visitor out", async ({
 	browser,
 }) => {
+	await call("/onboard", { email: "leaver@example.com" });
 	const page = await visitAs(browser, "leaver@example.com");
 	await expect(page.getByTestId("username")).toHaveText("leaver");
 	await call("/login-as", { email: null });
@@ -82,53 +91,53 @@ test("sign-out goes through the edge and signs the visitor out", async ({
 	expect(new URL(page.url()).pathname).toBe("/");
 });
 
-test("the owner has the admin page; anyone else is refused", async ({
+test("the owner has the admin pages; anyone else is refused", async ({
 	browser,
 }) => {
+	await call("/onboard", { email: "owner@example.com" });
+	await call("/onboard", { email: "guest@example.com" });
 	const owner = await visitAs(browser, "owner@example.com");
 	await expect(owner.getByTestId("username")).toHaveText("owner");
-	await owner.getByRole("link", { name: "Admin" }).click();
+	await owner.getByTestId("nav-admin").click();
 	await expect(owner.getByTestId("admin-home")).toBeVisible();
-	await expect(owner.getByTestId("cloud-access")).toBeVisible();
 	await expect(owner.getByText("Access requests")).toHaveCount(0);
 
 	const guest = await visitAs(browser, "guest@example.com");
 	await expect(guest.getByTestId("username")).toHaveText("guest");
-	await expect(guest.getByRole("link", { name: "Admin" })).toHaveCount(0);
+	await expect(guest.getByTestId("nav-admin")).toHaveCount(0);
 	await guest.goto("/admin");
 	await expect(guest.getByRole("alert")).toContainText("admins only");
 	await expect(guest.getByTestId("admin-home")).toHaveCount(0);
 });
 
-test("the pending and access-request pages are not used on Cloud", async ({
-	browser,
-}) => {
+test("the pending page is not used on Cloud", async ({ browser }) => {
+	await call("/onboard", { email: "owner@example.com" });
 	const owner = await visitAs(browser, "owner@example.com", "/pending");
 	await expect(owner.getByTestId("username")).toHaveText("owner");
 	expect(new URL(owner.url()).pathname).toBe("/");
-	await owner.goto("/admin/requests");
-	await expect(owner.getByTestId("admin-home")).toBeVisible();
-	expect(new URL(owner.url()).pathname).toBe("/admin");
 });
 
-test("with realtime off, a write shows in this tab and reaches another by refetching", async ({
+test("with realtime off, a write reaches every open tab by refetching", async ({
 	browser,
 }) => {
+	// The owner is the Admin, so the Inbox needs no LLM Key.
+	await call("/onboard", { email: "owner@example.com" });
 	const streams: string[] = [];
-	const a = await visitAs(browser, "writer@example.com", "/", streams);
-	const b = await visitAs(browser, "writer@example.com", "/", streams);
-	await expect(a.getByTestId("no-items")).toBeVisible();
-	await expect(b.getByTestId("no-items")).toBeVisible();
+	const a = await visitAs(browser, "owner@example.com", "/", streams);
+	const b = await visitAs(browser, "owner@example.com", "/", streams);
+	await expect(a.getByRole("heading", { name: "Inbox" })).toBeVisible();
+	await expect(b.getByRole("heading", { name: "Inbox" })).toBeVisible();
 
-	await a.getByLabel("New item").fill("written on a nano database");
-	await a.getByRole("button", { name: "Add" }).click();
-	await expect(a.getByTestId("items")).toContainText(
-		"written on a nano database",
-	);
-	await expect(b.getByTestId("items")).toContainText(
-		"written on a nano database",
-		{ timeout: app.pollMs + 5_000 },
-	);
+	await call("/seed-thread", {
+		email: "owner@example.com",
+		notify: true,
+		company: "Written On A Nano Database",
+	});
+	for (const page of [a, b])
+		await expect(page.getByTestId("inbox-threads")).toContainText(
+			"Written On A Nano Database",
+			{ timeout: app.pollMs + 5_000 },
+		);
 	expect(streams).toEqual([]);
 	expect(await call("/connections")).toEqual({ listen: 0 });
 });

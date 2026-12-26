@@ -1,0 +1,40 @@
+{
+	"$comment": "Google grants the fixture Google answers (fixture-google.server.ts). An authorization code maps to the account it signs in.",
+	"accounts": [
+		{
+			"code": "fixture-gmail-ok",
+			"sub": "google-sub-0001",
+			"email": "candidate@gmail.example",
+			"scopes": [
+				"openid",
+				"https://www.googleapis.com/auth/userinfo.email",
+				"https://www.googleapis.com/auth/gmail.readonly",
+				"https://www.googleapis.com/auth/gmail.send"
+			],
+			"refreshToken": "fixture-refresh-0001"
+		},
+		{
+			"code": "fixture-gmail-no-send",
+			"sub": "google-sub-0002",
+			"email": "nosend@gmail.example",
+			"scopes": [
+				"openid",
+				"https://www.googleapis.com/auth/userinfo.email",
+				"https://www.googleapis.com/auth/gmail.readonly"
+			],
+			"refreshToken": "fixture-refresh-0002"
+		},
+		{
+			"code": "fixture-gmail-no-refresh",
+			"sub": "google-sub-0003",
+			"email": "norefresh@gmail.example",
+			"scopes": [
+				"openid",
+				"https://www.googleapis.com/auth/userinfo.email",
+				"https://www.googleapis.com/auth/gmail.readonly",
+				"https://www.googleapis.com/auth/gmail.send"
+			],
+			"refreshToken": null
+		}
+	]
+}

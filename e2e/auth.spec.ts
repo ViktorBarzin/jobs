@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 import { app } from "../src/app.config";
-import { addUser, call, collectErrors, signedInPage } from "./fixtures";
+import {
+	addUser,
+	call,
+	collectErrors,
+	onboardUser,
+	signedInPage,
+} from "./fixtures";
 
-test("a signed-out visitor sees the home page with a sign-in link", async ({
+test("access.open-signup: a signed-out visitor signs in at once and is sent to the privacy page first", async ({
 	page,
 }) => {
 	const errors = collectErrors(page);
@@ -12,51 +18,69 @@ test("a signed-out visitor sees the home page with a sign-in link", async ({
 	const home = await page.goto("/");
 	expect(home?.status()).toBe(200);
 	await expect(
-		page.getByRole("heading", { name: app.displayName }),
+		page.getByRole("heading", { name: app.displayName, exact: true }),
 	).toBeVisible();
 	const signIn = page.getByRole("link", { name: "Sign in" });
 	await expect(signIn).toHaveAttribute("href", "/api/auth/start?return=%2F");
 	await signIn.click();
-	await expect(page.getByTestId("username")).toHaveText("newcomer@example.com");
+	// access.privacy-page: no approval step, the privacy page comes first.
+	await expect(page).toHaveURL(/\/privacy$/);
+	await page.goto("/roles");
+	await expect(page).toHaveURL(/\/privacy$/);
 	expect(errors).toEqual([]);
 });
 
-test("a member signs in through the provider and sees the list", async ({
+test("access.privacy-page: the privacy page renders signed out too", async ({
+	page,
+}) => {
+	const res = await page.goto("/privacy");
+	expect(res?.status()).toBe(200);
+	await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
+});
+
+test("a User with an LLM Key signs in and sees the empty Inbox", async ({
 	browser,
 }) => {
-	await addUser("member@example.com", [app.usersGroup]);
+	await onboardUser("member@example.com", { llm: "own" });
 	const page = await signedInPage(browser, "member@example.com");
 	const errors = collectErrors(page);
 	await expect(page.getByTestId("username")).toHaveText("member@example.com");
-	await expect(page.getByTestId("no-items")).toBeVisible();
-	await page.getByLabel("New item").fill("hello");
-	await page.getByRole("button", { name: "Add" }).click();
-	await expect(page.getByTestId("items")).toContainText("hello");
+	await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
+	await expect(page.getByTestId("inbox-empty")).toBeVisible();
 	expect(errors).toEqual([]);
 });
 
-test("the header keeps the title and a long email apart on a phone", async ({
+test("llm.no-key-no-mail: a User with no LLM Key sees the Inbox message linking to Settings", async ({
 	browser,
 }) => {
-	const email = "a-long-family-member-name@example.com";
-	await addUser(email, [app.usersGroup]);
-	const page = await signedInPage(browser, email);
-	await page.setViewportSize({ width: 390, height: 800 });
-	const user = page.getByTestId("username");
-	await expect(user).toHaveText(email);
-	const title = await page
-		.getByRole("heading", { name: app.displayName })
-		.boundingBox();
-	const name = await user.boundingBox();
-	if (!title || !name) throw new Error("header not laid out");
-	// Side by side with a gap, or the email on a line of its own below.
-	const apart =
-		name.x >= title.x + title.width + 8 || name.y >= title.y + title.height;
-	expect(apart).toBe(true);
-	expect(name.x + name.width).toBeLessThanOrEqual(390);
+	await onboardUser("nokey@example.com", { llm: "none" });
+	const page = await signedInPage(browser, "nokey@example.com");
+	const blocked = page.getByTestId("inbox-blocked");
+	await expect(blocked).toBeVisible();
+	await blocked.getByRole("link", { name: /LLM Key/ }).click();
+	await expect(page).toHaveURL(/\/settings\/llm$/);
 });
 
-test("a non-member waits on /pending until an admin approves", async ({
+test("llm.admin-house-model: the Admin needs no LLM Key and has the admin pages", async ({
+	browser,
+}) => {
+	await onboardUser("boss@example.com", { llm: "none", admin: true });
+	const page = await signedInPage(browser, "boss@example.com");
+	await expect(page.getByTestId("inbox-empty")).toBeVisible();
+	await page.getByTestId("nav-admin").click();
+	await expect(page.getByTestId("admin-home")).toBeVisible();
+});
+
+test("access.single-admin: the admin pages refuse a User who is not the Admin", async ({
+	browser,
+}) => {
+	await onboardUser("plain@example.com", { llm: "own" });
+	const page = await signedInPage(browser, "plain@example.com", "/admin");
+	await expect(page.getByRole("alert")).toContainText("admins only");
+	await expect(page.getByTestId("nav-admin")).toHaveCount(0);
+});
+
+test("a homelab account outside the users group waits on /pending until the Admin adds it", async ({
 	browser,
 }) => {
 	await addUser("asker@example.com", []);
@@ -65,36 +89,9 @@ test("a non-member waits on /pending until an admin approves", async ({
 	await expect(asker.getByTestId("access-pending")).toContainText(
 		"asker@example.com",
 	);
-
-	await addUser("boss@example.com", [app.adminsGroup]);
-	const boss = await signedInPage(
-		browser,
-		"boss@example.com",
-		"/admin/requests",
-	);
-	const request = boss
-		.getByTestId("access-request")
-		.filter({ hasText: "asker@example.com" });
-	await expect(request).toBeVisible();
-	await request.getByRole("button", { name: "Approve" }).click();
-	await expect(
-		boss.getByTestId("access-request").filter({ hasText: "asker@example.com" }),
-	).toHaveCount(0);
-
+	await call("/grant", { username: "asker@example.com" });
 	await asker.getByRole("button", { name: "Check again" }).click();
 	await expect(asker.getByTestId("access-granted")).toBeVisible();
 	await asker.getByRole("link", { name: `Open ${app.displayName}` }).click();
-	await expect(asker.getByTestId("username")).toHaveText("asker@example.com");
-});
-
-test("the approval page refuses a member who is not an admin", async ({
-	browser,
-}) => {
-	await addUser("plain@example.com", [app.usersGroup]);
-	const page = await signedInPage(
-		browser,
-		"plain@example.com",
-		"/admin/requests",
-	);
-	await expect(page.getByRole("alert")).toContainText("admins only");
+	await expect(asker).toHaveURL(/\/privacy$/);
 });

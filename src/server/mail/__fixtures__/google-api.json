@@ -1,0 +1,135 @@
+{
+	"$comment": "Saved Google answers for google-api.server.test.ts, shaped from the OAuth 2.0 and Gmail REST references (research R1): field names and nesting as Google sends them. The id_token and the raw message are built by the test.",
+	"token": {
+		"access_token": "ya29.a0-fixture-access",
+		"expires_in": 3599,
+		"refresh_token": "1//0g-fixture-refresh",
+		"scope": "openid https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/gmail.readonly",
+		"token_type": "Bearer"
+	},
+	"refresh": {
+		"access_token": "ya29.a0-fixture-refreshed",
+		"expires_in": 3599,
+		"scope": "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",
+		"token_type": "Bearer"
+	},
+	"invalidGrant": {
+		"error": "invalid_grant",
+		"error_description": "Token has been expired or revoked."
+	},
+	"profile": {
+		"emailAddress": "candidate@gmail.com",
+		"messagesTotal": 1234,
+		"threadsTotal": 900,
+		"historyId": "987654"
+	},
+	"history": {
+		"history": [
+			{
+				"id": "987660",
+				"messages": [{ "id": "18c1a", "threadId": "18c1a" }],
+				"messagesAdded": [
+					{
+						"message": {
+							"id": "18c1a",
+							"threadId": "18c1a",
+							"labelIds": ["UNREAD", "CATEGORY_PERSONAL", "INBOX"]
+						}
+					}
+				]
+			},
+			{
+				"id": "987661",
+				"messages": [{ "id": "18c1b", "threadId": "18c0f" }],
+				"messagesAdded": [
+					{
+						"message": {
+							"id": "18c1b",
+							"threadId": "18c0f",
+							"labelIds": ["INBOX"]
+						}
+					}
+				]
+			},
+			{
+				"id": "987662",
+				"messages": [{ "id": "18c1a", "threadId": "18c1a" }]
+			}
+		],
+		"historyId": "987670"
+	},
+	"historyExpired": {
+		"error": {
+			"code": 404,
+			"message": "Requested entity was not found.",
+			"errors": [
+				{
+					"message": "Requested entity was not found.",
+					"domain": "global",
+					"reason": "notFound"
+				}
+			],
+			"status": "NOT_FOUND"
+		}
+	},
+	"messages": {
+		"messages": [
+			{ "id": "18c1b", "threadId": "18c0f" },
+			{ "id": "18c1a", "threadId": "18c1a" }
+		],
+		"nextPageToken": "08123456789",
+		"resultSizeEstimate": 2
+	},
+	"messagesEmpty": { "resultSizeEstimate": 0 },
+	"message": {
+		"id": "18c1a",
+		"threadId": "18c1a",
+		"labelIds": ["UNREAD", "CATEGORY_PERSONAL", "INBOX"],
+		"snippet": "Hi Alex, I&#39;m Priya from Northbridge Talent.",
+		"sizeEstimate": 2148,
+		"historyId": "987660",
+		"internalDate": "1766999640000"
+	},
+	"metadata": {
+		"id": "18c1a",
+		"threadId": "18c1a",
+		"labelIds": ["INBOX"],
+		"snippet": "Hi Alex",
+		"historyId": "987660",
+		"internalDate": "1766999640000",
+		"payload": {
+			"partId": "",
+			"mimeType": "text/plain",
+			"filename": "",
+			"headers": [
+				{
+					"name": "From",
+					"value": "Priya Shah <priya.shah@northbridge-talent.example>"
+				},
+				{
+					"name": "Subject",
+					"value": "Senior Platform Engineer at Helix Payments, London"
+				}
+			]
+		}
+	},
+	"sent": {
+		"id": "18c2c",
+		"threadId": "18c1a",
+		"labelIds": ["SENT"]
+	},
+	"forbidden": {
+		"error": {
+			"code": 400,
+			"message": "Invalid To header",
+			"errors": [
+				{
+					"message": "Invalid To header",
+					"domain": "global",
+					"reason": "invalidArgument"
+				}
+			],
+			"status": "INVALID_ARGUMENT"
+		}
+	}
+}

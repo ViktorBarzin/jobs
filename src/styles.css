@@ -1,73 +1,165 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Self-hosted fonts: no request leaves the app (e2e makes zero live calls). */
+@import "@fontsource-variable/manrope/wght.css";
+@import "@fontsource-variable/dm-sans/wght.css";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
-
-/* shadcn/ui tokens (zinc). */
+/*
+ * Tide (docs/design/tide/index.html): a navy rail, a light paper-on-mist
+ * page, Manrope for headings, DM Sans for text, one blue for actions.
+ */
 :root {
-	--background: #ffffff;
-	--foreground: #09090b;
-	--primary: #18181b;
-	--primary-foreground: #fafafa;
-	--secondary: #f4f4f5;
-	--secondary-foreground: #18181b;
-	--muted: #f4f4f5;
-	--muted-foreground: #71717a;
-	--accent: #f4f4f5;
-	--accent-foreground: #18181b;
-	--destructive: #dc2626;
-	--destructive-foreground: #fafafa;
-	--border: #e4e4e7;
-	--input: #e4e4e7;
-	--ring: #a1a1aa;
-	--radius: 0.5rem;
+	--bg: #eef4fb;
+	--ink: #152b47;
+	--mut: #506682;
+	--paper: #ffffff;
+	--a: #135dcc;
+	--on: #ffffff;
+	--wash: #e4efff;
+	--line: #d7e2f0;
+	--bad: #ac3220;
+	--rail: #092d60;
+	--rail-ink: #ffffff;
+	--rail-mut: #b9cbe6;
+	--rail-wave: #77ccff;
+	--chip: #d8e9ff;
+	--radius: 12px;
+	/* Room the phone's bottom tab bar takes; a fixed action bar sits above it. */
+	--shell-bottom: calc(64px + env(safe-area-inset-bottom));
+
+	/* shadcn/ui names, mapped onto Tide. */
+	--background: var(--bg);
+	--foreground: var(--ink);
+	--primary: var(--a);
+	--primary-foreground: var(--on);
+	--secondary: var(--wash);
+	--secondary-foreground: var(--ink);
+	--muted: var(--wash);
+	--muted-foreground: var(--mut);
+	--accent: var(--wash);
+	--accent-foreground: var(--ink);
+	--destructive: var(--bad);
+	--destructive-foreground: var(--on);
+	--border: var(--line);
+	--input: var(--line);
+	--ring: var(--a);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 850px) {
 	:root {
-		--background: #09090b;
-		--foreground: #fafafa;
-		--primary: #fafafa;
-		--primary-foreground: #18181b;
-		--secondary: #27272a;
-		--secondary-foreground: #fafafa;
-		--muted: #27272a;
-		--muted-foreground: #a1a1aa;
-		--accent: #27272a;
-		--accent-foreground: #fafafa;
-		--destructive: #ef4444;
-		--border: #27272a;
-		--input: #27272a;
-		--ring: #52525b;
+		--shell-bottom: 0px;
+	}
+}
+
+@theme {
+	--breakpoint-desk: 850px;
+	--font-head: "Manrope Variable", "Manrope", ui-serif, serif;
+	--font-body: "DM Sans Variable", "DM Sans", ui-sans-serif, sans-serif;
+	--animate-rise: rise 0.22s ease-out;
+
+	@keyframes rise {
+		from {
+			transform: translateY(5px);
+			opacity: 0.6;
+		}
 	}
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+	--color-bg: var(--bg);
+	--color-ink: var(--ink);
+	--color-mut: var(--mut);
+	--color-paper: var(--paper);
+	--color-a: var(--a);
+	--color-on: var(--on);
+	--color-wash: var(--wash);
+	--color-line: var(--line);
+	--color-bad: var(--bad);
+	--color-rail: var(--rail);
+	--color-rail-ink: var(--rail-ink);
+	--color-rail-mut: var(--rail-mut);
+	--color-rail-wave: var(--rail-wave);
+	--color-chip: var(--chip);
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--radius-sm: calc(var(--radius) - 6px);
+	--radius-md: calc(var(--radius) - 4px);
+	--radius-lg: var(--radius);
+	--radius-card: var(--radius);
 }
 
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
 	}
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
 	body {
-		@apply bg-background text-foreground antialiased;
+		@apply bg-bg font-body text-ink antialiased;
+		font-size: 15px;
+		line-height: 1.5;
+		font-variant-numeric: tabular-nums;
+	}
+	h1,
+	h2,
+	h3,
+	h4 {
+		@apply font-head;
+		line-height: 1.15;
+	}
+	h1 {
+		font-size: 28px;
+		letter-spacing: -0.5px;
+		font-weight: 700;
+	}
+	h2 {
+		font-size: 22px;
+		font-weight: 700;
+	}
+	h3 {
+		font-size: 18px;
+		font-weight: 700;
+	}
+	:focus-visible {
+		outline: 3px solid var(--a);
+		outline-offset: 2px;
+	}
+	@media (min-width: 850px) {
+		h1 {
+			font-size: 36px;
+			letter-spacing: -1px;
+		}
+		h2 {
+			font-size: 27px;
+		}
+		h3 {
+			font-size: 21px;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }

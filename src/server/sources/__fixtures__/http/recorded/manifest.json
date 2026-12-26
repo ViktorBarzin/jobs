@@ -1,0 +1,69 @@
+{
+	"$comment": "The one counted live recording (research R7, plan step 3), 2026-12-26 14:26-14:27 UTC: 9 GETs, one attempt each, no redirects followed, bodies saved verbatim. Lever's mistral board and both 2026 survey PDF addresses answered 404. No other live call is made in development.",
+	"requests": [
+		{
+			"n": 1,
+			"url": "https://boards-api.greenhouse.io/v1/boards/monzo/jobs?content=true",
+			"status": 200,
+			"contentType": "application/json",
+			"file": "greenhouse-monzo.json.body"
+		},
+		{
+			"n": 2,
+			"url": "https://api.lever.co/v0/postings/mistral?mode=json",
+			"status": 404,
+			"contentType": "application/json; charset=utf-8",
+			"file": "lever-mistral-404.json.body"
+		},
+		{
+			"n": 3,
+			"url": "https://api.ashbyhq.com/posting-api/job-board/replit?includeCompensation=true",
+			"status": 200,
+			"contentType": "application/json; charset=utf-8",
+			"file": "ashby-replit.json.body"
+		},
+		{
+			"n": 4,
+			"url": "https://hn.algolia.com/api/v1/search_by_date?tags=author_whoishiring%2Cstory&query=who+is+hiring&hitsPerPage=5",
+			"status": 200,
+			"contentType": "application/json",
+			"file": "hn-search.json.body"
+		},
+		{
+			"n": 5,
+			"url": "https://hn.algolia.com/api/v1/items/50716606",
+			"status": 200,
+			"contentType": "application/json",
+			"file": "hn-item-50716606.json.body"
+		},
+		{
+			"n": 6,
+			"url": "https://api.frankfurter.dev/v1/2026-12-24?base=GBP",
+			"status": 200,
+			"contentType": "application/json; charset=utf-8",
+			"file": "frankfurter-2026-12-24.json.body"
+		},
+		{
+			"n": 7,
+			"url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=London%2C+United+Kingdom&distance=50&f_TPR=r604800&start=0",
+			"status": 200,
+			"contentType": "text/html; charset=utf-8",
+			"file": "linkedin-software-engineer.html.body",
+			"userAgent": "browser"
+		},
+		{
+			"n": 8,
+			"url": "https://www.robertwalters.co.uk/content/dam/robert-walters/country/united-kingdom/files/salary-survey/salary-survey-2026-uk.pdf",
+			"status": 404,
+			"contentType": "text/html; charset=utf-8",
+			"file": "survey-robert-walters-404.html.body"
+		},
+		{
+			"n": 9,
+			"url": "https://www.hays.co.uk/documents/34684/468706/Hays-UK-Salary-Guide-2026-Digital.pdf",
+			"status": 404,
+			"contentType": "text/html;charset=UTF-8",
+			"file": "survey-hays-404.html.body"
+		}
+	]
+}

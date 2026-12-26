@@ -1,0 +1,55 @@
+{
+	"apiVersion": "1",
+	"jobs": [
+		{
+			"id": "abcdef12-3456-7890-abcd-ef1234567890",
+			"title": "Principal Software Engineer",
+			"location": "London, United Kingdom",
+			"secondaryLocations": [],
+			"isRemote": false,
+			"jobUrl": "https://jobs.ashbyhq.com/snowflake/abcdef12",
+			"applyUrl": "https://jobs.ashbyhq.com/snowflake/abcdef12/application",
+			"publishedAt": "2026-04-14T08:00:00.000Z",
+			"updatedAt": "2026-04-15T08:00:00.000Z",
+			"descriptionPlain": "Principal engineer role on the data cloud platform team.",
+			"department": "Engineering",
+			"team": "Platform",
+			"compensation": {
+				"compensationTierSummary": null,
+				"compensationTiers": [
+					{
+						"id": "tier-1",
+						"tierSummary": "£170K – £220K",
+						"title": null,
+						"components": [
+							{
+								"id": "component-salary",
+								"summary": "£170K – £220K",
+								"compensationType": "Salary",
+								"interval": "1 YEAR",
+								"currencyCode": "GBP",
+								"minValue": 170000,
+								"maxValue": 220000
+							}
+						]
+					}
+				],
+				"summaryComponents": []
+			}
+		},
+		{
+			"id": "99998888-7777-6666-5555-444433332222",
+			"title": "Senior SRE",
+			"location": "Remote, EMEA",
+			"isRemote": true,
+			"jobUrl": "https://jobs.ashbyhq.com/snowflake/99998888",
+			"publishedAt": "2026-04-13T08:00:00.000Z",
+			"descriptionPlain": "Remote-first SRE role.",
+			"compensation": {
+				"compensationTierSummary": "$180K – $250K",
+				"compensationTiers": [],
+				"summaryComponents": []
+			}
+		}
+	]
+}

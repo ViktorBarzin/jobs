@@ -39,7 +39,7 @@ adminKeys.all       = ["admin"]
 | Function | Input | Returns | Requirement IDs |
 |---|---|---|---|
 | `listMailboxes` | none | `[{ id, kind, address, status, statusDetail, lastPolledAt, historyMonths, historyState }]` | mailbox.* |
-| `connectImap` | `{ address, imapHost, imapPort, smtpHost, smtpPort, username, password, historyMonths: 1\|3\|6\|12 }` | `{ ok: true, id } \| { ok: false, failed: "imap" \| "smtp" \| "host", message }` | mailbox.imap-smtp, history.range-choice |
+| `connectImap` | `{ address, imapHost, imapPort, smtpHost, smtpPort, username, password, historyMonths: 0\|1\|3\|6\|12 }` (0 skips the History Scan, `history.skip`) | `{ ok: true, id } \| { ok: false, failed: "imap" \| "smtp" \| "host", message }` | mailbox.imap-smtp, history.range-choice |
 | `disconnectMailbox` | `{ id }` | `{ ok: true }`; Gmail token revoked, secret deleted | mailbox.disconnect |
 | `startHistoryScan` | `{ id, months: 1\|3\|6\|12 }` | `{ ok: true }`; enqueues `history.scan` | history.* |
 
@@ -74,5 +74,5 @@ Gmail connect starts at the `/api/mailboxes/google/start` route (api-routes.md),
 | `adminUsage` | `{ days: 7 \| 30 }` | `{ users: number, mailboxes: {gmail, imap}, googleGrants: number, llmCalls: [{ backend, purpose, ok, count }], drafts: { waiting, sent, ignored, failed } }`; counts only, no other User's content | access.single-admin |
 | `adminJobSources` | none | `[{ slug, enabled, cron, lastRunAt, lastStatus, lastError, lastCount, runs: last 8 }]` | jobs.sources, outcome.jobs-parity |
 | `adminRunSource` | `{ slug }` | `{ ok: true }`; enqueues `collect.<slug>` | jobs.sources |
-| `adminSyncChangedetection` | none | `{ created, existing }`; idempotent: lists watches tagged `job-hunter`, creates the missing ones from the watch list | jobs.sources |
+| `adminSyncChangedetection` | none | `{ created, existing, updated }`; idempotent: lists watches tagged `job-hunter`, creates the missing ones from the watch list and rewrites an existing watch whose notification is not this app's webhook (PUT) | jobs.sources |
 | `adminRekeyCredentials` | none | `{ rewritten, remainingOnOldKey }` | mailbox.encrypted-credentials |

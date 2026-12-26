@@ -1,0 +1,409 @@
+/**
+ * `thread.process` (contracts/jobs.md): one recruiter message of a Recruiter
+ * Thread. Extracts the fields and updates the thread (`triage.extract-fields`),
+ * records a Comp Point from stated pay through the CompSeam
+ * (`history.comp-points-only`), and makes a Draft unless the message is
+ * older than the mailbox's `drafts_not_before` or 14 days, or a Draft is
+ * already open (`history.drafts-recent-only`): a Probe Reply from the
+ * User's template for a thread nothing was sent in, a Follow-up Reply with
+ * a variant chosen in code otherwise (`draft.followup-by-floor`).
+ *
+ * LLM calls run outside any transaction; every write, the Comp Point and
+ * the realtime publish share one transaction at the end. An LLM error of
+ * class auth, payment or rate_limit is written to `llm_keys.last_error*` and
+ * stops the job with the thread's extract still `pending`
+ * (`llm.stop-on-auth-error`). The run marks the thread `pending` before its
+ * first call, so a stop, a throw or an expired job leaves it `pending`, and
+ * `requeueUnprocessed` sends it again on the next `draft.reconcile`: the stop
+ * lasts for the current run only.
+ */
+import { getLogger } from "@viktorbarzin/log";
+import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
+import { locationBucket, UNSPECIFIED_LOCATION } from "#/lib/location";
+import { hasAmount, type StatedPay } from "#/lib/pay";
+import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
+import { inboxKeys } from "#/lib/query-keys";
+import { findOrCreateCompany } from "../companies.server";
+import {
+	type Draft,
+	drafts,
+	type FollowUpVariant,
+	llmKeys,
+	mailboxes,
+	profiles,
+	recruiterThreads,
+	threadMessages,
+} from "../db/schema.server";
+import { isLlmError, type LlmError } from "../externals/llm-error";
+import { toGbp } from "../fx.server";
+import { clearLlmError, noteLlmError } from "../llm-status.server";
+import { publishToUser } from "../publish.server";
+import type { WorkerDeps } from "../seams";
+import {
+	chooseVariant,
+	defaultProbe,
+	fillProbe,
+	firstName,
+	payTop,
+	type ReplyNames,
+} from "./compose";
+import type { Extracted } from "./extract";
+import { extractMessage, writeFollowUp } from "./generate.server";
+import { type GuardInput, guardDraft } from "./guard";
+
+const log = getLogger("jobs.drafts");
+
+/** No Draft for a recruiter message older than this (`history.drafts-recent-only`). */
+export const DRAFT_MAX_AGE_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** A stop-class LLM error noted this recently ends the User's run before another call. */
+const STOPPED_RUN_MS = 5 * 60 * 1000;
+const STOP_CLASSES = ["auth", "payment", "rate_limit"];
+/** A thread `pending` this long is sent to `thread.process` again: past a stopped run. */
+export const REQUEUE_AFTER_MS = STOPPED_RUN_MS;
+const REQUEUE_BATCH = 200;
+
+export type ProcessOutcome =
+	| { kind: "skipped"; reason: string }
+	| { kind: "stopped"; error: string }
+	| {
+			kind: "done";
+			draft: {
+				id: string;
+				kind: Draft["kind"];
+				variant: FollowUpVariant | null;
+			} | null;
+			compPointId: string | null;
+	  };
+
+/** "Alex Morgan <alex@x>, other@y": the display name of the mailbox's own address. */
+export function userFirstNameOf(
+	toAddrs: string,
+	mailboxAddress: string,
+	body: string,
+): string | null {
+	const entries = toAddrs.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+	const own =
+		entries.find((e) =>
+			e.toLowerCase().includes(mailboxAddress.toLowerCase()),
+		) ??
+		entries[0] ??
+		"";
+	const named = /^\s*"?([^"<]+?)"?\s*</.exec(own);
+	const fromTo = firstName(named?.[1] ?? null);
+	if (fromTo) return fromTo;
+	const greeting = /^\s*(?:hi|hello|hey|dear)\s+([\p{Lu}][\p{L}'-]+)/imu.exec(
+		body,
+	);
+	return firstName(greeting?.[1] ?? null);
+}
+
+function isoDay(date: Date): string {
+	return date.toISOString().slice(0, 10);
+}
+
+/** The thread's pay after this message: a message that states an amount replaces what was stated before. */
+function mergePay(
+	previous: StatedPay | null,
+	next: StatedPay | null,
+): StatedPay | null {
+	return hasAmount(next) ? next : previous;
+}
+
+async function recentStop(
+	deps: WorkerDeps,
+	sub: string,
+): Promise<string | null> {
+	const [key] = await deps.db
+		.select({
+			cls: llmKeys.lastErrorClass,
+			at: llmKeys.lastErrorAt,
+			message: llmKeys.lastError,
+		})
+		.from(llmKeys)
+		.where(eq(llmKeys.userSub, sub));
+	if (
+		key?.cls &&
+		STOP_CLASSES.includes(key.cls) &&
+		key.at &&
+		Date.now() - key.at.getTime() < STOPPED_RUN_MS
+	)
+		return key.message ?? key.cls;
+	return null;
+}
+
+async function stop(
+	deps: WorkerDeps,
+	sub: string,
+	error: LlmError,
+): Promise<ProcessOutcome> {
+	await deps.db.transaction(async (tx) => {
+		await noteLlmError(tx, sub, error);
+	});
+	log.warn("thread.process stopped on an LLM error", { class: error.class });
+	return { kind: "stopped", error: error.message };
+}
+
+export async function processThread(
+	deps: WorkerDeps,
+	input: { threadId: string; messageId: string },
+): Promise<ProcessOutcome> {
+	const { db } = deps;
+	const [row] = await db
+		.select({
+			thread: recruiterThreads,
+			message: threadMessages,
+			mailbox: mailboxes,
+		})
+		.from(threadMessages)
+		.innerJoin(
+			recruiterThreads,
+			eq(recruiterThreads.id, threadMessages.threadId),
+		)
+		.innerJoin(mailboxes, eq(mailboxes.id, recruiterThreads.mailboxId))
+		.where(
+			and(
+				eq(threadMessages.id, input.messageId),
+				eq(recruiterThreads.id, input.threadId),
+			),
+		);
+	if (!row)
+		return { kind: "skipped", reason: "no such message in that thread" };
+	const { thread, message, mailbox } = row;
+	if (message.direction !== "in")
+		return { kind: "skipped", reason: "not a recruiter message" };
+	const sub = thread.userSub;
+
+	const llm = await deps.externals.llm.forUser(sub);
+	if (!llm) return { kind: "skipped", reason: "no LLM Key" };
+	if (thread.extractStatus !== "pending")
+		await db.transaction(async (tx) => {
+			await tx
+				.update(recruiterThreads)
+				.set({ extractStatus: "pending", updatedAt: new Date() })
+				.where(eq(recruiterThreads.id, thread.id));
+			await publishToUser(tx, sub, [inboxKeys.thread(thread.id)]);
+		});
+	const stoppedBy = await recentStop(deps, sub);
+	if (stoppedBy) return { kind: "stopped", error: stoppedBy };
+
+	let extracted: Extracted | null = null;
+	try {
+		extracted = await extractMessage(llm, message);
+	} catch (err) {
+		if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
+		if (!isLlmError(err) || err.class === "transient") throw err;
+		log.warn("extract gave bad output twice", { thread_id: thread.id });
+	}
+
+	const [profile] = await db
+		.select()
+		.from(profiles)
+		.where(eq(profiles.userSub, sub));
+	const messages = await db
+		.select()
+		.from(threadMessages)
+		.where(eq(threadMessages.threadId, thread.id))
+		.orderBy(threadMessages.at);
+	const history = await db
+		.select()
+		.from(drafts)
+		.where(eq(drafts.threadId, thread.id))
+		.orderBy(desc(drafts.createdAt));
+
+	const pay = extracted?.pay ?? null;
+	const companyName = extracted?.company ?? thread.companyName;
+	const roleTitle = extracted?.roleTitle ?? thread.roleTitle;
+	const names: ReplyNames = {
+		recruiterFirstName: firstName(
+			extracted?.recruiterName ?? thread.recruiterName,
+		),
+		company: companyName,
+		roleTitle,
+		userFirstName: userFirstNameOf(
+			message.toAddrs,
+			mailbox.address,
+			message.bodyText,
+		),
+	};
+	const guard: GuardInput = {
+		recruiterText: messages
+			.filter((m) => m.direction === "in")
+			.map((m) => m.bodyText)
+			.join("\n\n"),
+		profile: {
+			currentPayGbp: profile?.currentPayGbp ?? null,
+			floorGbp: profile?.floorGbp ?? null,
+		},
+	};
+
+	// The Draft rule (contracts/jobs.md, thread.process).
+	const now = deps.clock.now();
+	const tooOld =
+		message.at.getTime() < now.getTime() - DRAFT_MAX_AGE_DAYS * DAY_MS ||
+		message.at.getTime() < mailbox.draftsNotBefore.getTime();
+	const open = history.find((d) =>
+		["waiting", "sending", "failed"].includes(d.state),
+	);
+	const sentBefore = history.some((d) => d.state === "sent");
+	let draft: {
+		kind: Draft["kind"];
+		variant: FollowUpVariant | null;
+		body: string;
+	} | null = null;
+	if (!tooOld && !open) {
+		if (!sentBefore) {
+			const own = fillProbe(
+				profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE,
+				names,
+			);
+			draft = {
+				kind: "probe",
+				variant: null,
+				body: guardDraft(own, guard).ok ? own : defaultProbe(names),
+			};
+		} else {
+			const top = payTop(pay);
+			const topGbp =
+				top === null ? null : await toGbp(db, top, pay?.currency ?? "GBP", now);
+			const variant = chooseVariant(
+				topGbp,
+				hasAmount(pay),
+				profile?.floorGbp ?? null,
+			);
+			try {
+				const written = await writeFollowUp(
+					llm,
+					{ variant, names, lastMessage: message.bodyText },
+					guard,
+				);
+				log.info("follow-up written", { variant, source: written.source });
+				draft = { kind: "follow_up", variant, body: written.body };
+			} catch (err) {
+				if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
+				throw err;
+			}
+		}
+	}
+
+	return db.transaction(async (tx) => {
+		let companyId = thread.companyId;
+		if (extracted?.company) {
+			const company = await findOrCreateCompany(tx, extracted.company);
+			companyId = company?.id ?? companyId;
+		}
+		const location = extracted?.location ?? thread.location;
+		const remotePolicy = extracted?.remotePolicy ?? thread.remotePolicy;
+		const bucket = location
+			? locationBucket(location, remotePolicy)
+			: UNSPECIFIED_LOCATION;
+		const level = extracted?.level ?? thread.level;
+
+		let compPointId: string | null = null;
+		if (pay && hasAmount(pay) && companyId !== null) {
+			const recorded = await deps.comp.recordFromStatedPay(tx, {
+				userSub: sub,
+				companyId,
+				level,
+				locationBucket: bucket,
+				pay,
+				observedOn: isoDay(message.at),
+			});
+			compPointId = recorded?.compPointId ?? null;
+		}
+
+		let made: {
+			id: string;
+			kind: Draft["kind"];
+			variant: FollowUpVariant | null;
+		} | null = null;
+		if (draft) {
+			const [inserted] = await tx
+				.insert(drafts)
+				.values({
+					threadId: thread.id,
+					userSub: sub,
+					kind: draft.kind,
+					variant: draft.variant,
+					replyToMessageId: message.id,
+					bodyGenerated: draft.body,
+					state: "waiting",
+				})
+				.onConflictDoNothing()
+				.returning({ id: drafts.id });
+			if (inserted)
+				made = { id: inserted.id, kind: draft.kind, variant: draft.variant };
+		}
+
+		const state = made
+			? "waiting"
+			: history.length === 0 && tooOld
+				? "history"
+				: thread.state;
+		await tx
+			.update(recruiterThreads)
+			.set({
+				...(extracted
+					? {
+							recruiterName: extracted.recruiterName ?? thread.recruiterName,
+							recruiterKind: extracted.recruiterKind,
+							companyName,
+							companyId,
+							roleTitle,
+							level,
+							location,
+							locationBucket: bucket,
+							remotePolicy,
+							stack:
+								extracted.stack.length > 0 ? extracted.stack : thread.stack,
+							statedPay: mergePay(thread.statedPay, pay),
+							summary: extracted.summary || thread.summary,
+							extractStatus: "ok" as const,
+						}
+					: { extractStatus: "extract_failed" as const }),
+				state,
+				updatedAt: new Date(),
+			})
+			.where(eq(recruiterThreads.id, thread.id));
+		if (extracted) await clearLlmError(tx, sub);
+		await publishToUser(tx, sub, [inboxKeys.all, inboxKeys.thread(thread.id)]);
+		return { kind: "done" as const, draft: made, compPointId };
+	});
+}
+
+/**
+ * Sends `thread.process` again for each thread still `pending` after
+ * REQUEUE_AFTER_MS, for its latest recruiter message: a run that stopped on
+ * an LLM error, threw, or expired. `thread.process` is exclusive per
+ * message, so a message already queued or running is not sent twice.
+ */
+export async function requeueUnprocessed(deps: WorkerDeps): Promise<number> {
+	const latest = deps.db
+		.selectDistinctOn([threadMessages.threadId], {
+			threadId: threadMessages.threadId,
+			messageId: threadMessages.id,
+		})
+		.from(threadMessages)
+		.where(eq(threadMessages.direction, "in"))
+		.orderBy(threadMessages.threadId, desc(threadMessages.at))
+		.as("latest");
+	const rows = await deps.db
+		.select({ threadId: latest.threadId, messageId: latest.messageId })
+		.from(recruiterThreads)
+		.innerJoin(latest, eq(latest.threadId, recruiterThreads.id))
+		.where(
+			and(
+				eq(recruiterThreads.extractStatus, "pending"),
+				lt(
+					recruiterThreads.updatedAt,
+					sql`now() - make_interval(secs => ${REQUEUE_AFTER_MS / 1000})`,
+				),
+			),
+		)
+		.orderBy(asc(recruiterThreads.updatedAt))
+		.limit(REQUEUE_BATCH);
+	let sent = 0;
+	for (const row of rows)
+		if (await deps.send.send("thread.process", row)) sent += 1;
+	return sent;
+}

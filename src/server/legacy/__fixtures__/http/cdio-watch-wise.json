@@ -1,0 +1,21 @@
+{
+	"uuid": "0c1b2a39-4f5e-4d6c-8b7a-9e8d7c6b5a41",
+	"url": "https://wise.jobs/",
+	"title": "Wise",
+	"tag": "job-hunter",
+	"tags": ["550e8400-e29b-41d4-a716-446655440000"],
+	"paused": false,
+	"notification_muted": false,
+	"method": "GET",
+	"fetch_backend": "html_requests",
+	"time_between_check": {
+		"hours": 6
+	},
+	"time_between_check_use_default": false,
+	"notification_urls": [
+		"jsons://job-hunter.job-hunter.svc.cluster.local:8080/webhooks/changedetection?+Authorization=Bearer+legacy-token"
+	],
+	"notification_title": "{{watch_title}}",
+	"notification_body": "{{diff_added}}",
+	"notification_format": "text"
+}

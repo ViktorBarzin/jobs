@@ -1,0 +1,184 @@
+import { expect, test } from "@playwright/test";
+
+import { app } from "../src/app.config";
+import {
+	addUser,
+	call,
+	collectErrors,
+	onboardUser,
+	signedInPage,
+} from "./fixtures";
+
+interface ProfileRow {
+	level: string | null;
+	current_pay_gbp: string | null;
+	floor_gbp: string | null;
+	target_locations: string[];
+	stack: string[];
+	probe_template: string;
+	digest_enabled: boolean;
+	privacy_accepted_at: string | null;
+}
+
+async function profileRow(username: string): Promise<ProfileRow | undefined> {
+	const [row] = await call<ProfileRow[]>("/sql", {
+		query: `select p.* from profiles p join member_checks m on m.sub = p.user_sub where m.username = $1`,
+		params: [username],
+	});
+	return row;
+}
+
+test("access.open-signup: a new person goes from sign-in to privacy, Profile and Inbox, with no /pending", async ({
+	page,
+}) => {
+	const errors = collectErrors(page);
+	const visited: string[] = [];
+	page.on("framenavigated", (frame) => {
+		if (frame === page.mainFrame()) visited.push(new URL(frame.url()).pathname);
+	});
+	await addUser("newperson@example.com", [app.usersGroup]);
+	await call("/login-as", { username: "newperson@example.com" });
+	await page.goto("/api/auth/start?return=%2F");
+
+	// access.privacy-page: shown first, before anything else of the app.
+	await expect(page).toHaveURL(/\/privacy$/);
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Privacy" }),
+	).toBeVisible();
+	await expect(page.getByText("Comp Points stay in the pool")).toBeVisible();
+	await expect(page.getByTestId("ask-access")).toContainText("Jobs Users");
+	await page
+		.getByRole("button", { name: "I have read this, continue" })
+		.click();
+
+	// profile.fields: level, current pay, the Floor, locations and stack.
+	await expect(page).toHaveURL(/\/onboarding$/);
+	await expect(
+		page.getByRole("heading", { name: "Your Profile" }),
+	).toBeVisible();
+	await page.getByLabel("Level").selectOption("staff");
+	await page.getByLabel("Current pay").fill("182k");
+	await expect(page.getByTestId("floor-field")).toContainText("private");
+	await page.getByLabel("Floor").fill("215000");
+	await page.getByLabel("London").check();
+	await page.getByLabel("Stack").fill("TypeScript, Postgres");
+	await page.getByRole("button", { name: "Save and open the Inbox" }).click();
+
+	// Plan step 5 end state: the Inbox, blocked until an LLM Key is added.
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByTestId("inbox-blocked")).toBeVisible();
+	expect(visited).not.toContain("/pending");
+
+	const row = await profileRow("newperson@example.com");
+	expect(row?.level).toBe("staff");
+	expect(Number(row?.current_pay_gbp)).toBe(182_000);
+	expect(Number(row?.floor_gbp)).toBe(215_000);
+	expect(row?.target_locations).toEqual(["london"]);
+	expect(row?.stack).toEqual(["TypeScript", "Postgres"]);
+	expect(row?.privacy_accepted_at).not.toBeNull();
+	// draft.probe-template: the default template came with the new Profile.
+	expect(row?.probe_template).toContain("Before I spend time on {role_title}");
+
+	// Done: onboarding sends a User with a Profile on to the Inbox.
+	await page.goto("/onboarding");
+	await expect(page).toHaveURL(/\/$/);
+	expect(errors).toEqual([]);
+});
+
+test("access.privacy-page: a member who accepted already sees the privacy page with a way back", async ({
+	browser,
+}) => {
+	await onboardUser("reread@example.com", { llm: "own" });
+	const page = await signedInPage(browser, "reread@example.com", "/privacy");
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Privacy" }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "I have read this, continue" }),
+	).toHaveCount(0);
+	await page.getByRole("link", { name: "Back to Jobs" }).click();
+	await expect(page.getByTestId("inbox-empty")).toBeVisible();
+});
+
+test("profile.floor-private: Settings marks the Floor private and hides it until Show my Floor", async ({
+	browser,
+}) => {
+	const sub = await onboardUser("floor@example.com", { llm: "own" });
+	await call("/sql", {
+		query: "update profiles set floor_gbp = 215000 where user_sub = $1",
+		params: [sub],
+	});
+	const page = await signedInPage(
+		browser,
+		"floor@example.com",
+		"/settings/profile",
+	);
+	const errors = collectErrors(page);
+	const floor = page.getByTestId("floor-field");
+	await expect(floor).toContainText("private");
+	await expect(page.getByTestId("floor-hidden")).toBeVisible();
+	// No figure, line or hint of the amount before the reveal.
+	await expect(page.locator("main")).not.toContainText("215");
+	expect(await page.getByLabel("Floor").count()).toBe(0);
+	await page.getByRole("button", { name: "Show my Floor" }).click();
+	await expect(page.getByLabel("Floor")).toHaveValue("215000");
+	await page.getByRole("button", { name: "Hide my Floor" }).click();
+	await expect(page.getByTestId("floor-hidden")).toBeVisible();
+	expect(errors).toEqual([]);
+});
+
+test("digest.opt-out: the Digest switch in Settings turns the Digest off and it stays off", async ({
+	browser,
+}) => {
+	const sub = await onboardUser("digest@example.com", { llm: "own" });
+	const page = await signedInPage(
+		browser,
+		"digest@example.com",
+		"/settings/profile",
+	);
+	const toggle = page.getByRole("switch", { name: "Daily Digest" });
+	await expect(toggle).toHaveAttribute("aria-checked", "true");
+	await toggle.click();
+	await expect(toggle).toHaveAttribute("aria-checked", "false");
+	await expect
+		.poll(async () => {
+			const [row] = await call<{ digest_enabled: boolean }[]>("/sql", {
+				query: "select digest_enabled from profiles where user_sub = $1",
+				params: [sub],
+			});
+			return row?.digest_enabled;
+		})
+		.toBe(false);
+	await page.reload();
+	await expect(
+		page.getByRole("switch", { name: "Daily Digest" }),
+	).toHaveAttribute("aria-checked", "false");
+});
+
+test("draft.probe-template: a template that drops topics saves with a warning, not a refusal", async ({
+	browser,
+}) => {
+	await onboardUser("template@example.com", { llm: "own" });
+	const page = await signedInPage(
+		browser,
+		"template@example.com",
+		"/settings/profile",
+	);
+	const template = page.getByLabel("Probe Reply template");
+	await expect(template).toHaveValue(/Before I spend time on/);
+	await expect(page.getByTestId("template-warning")).toHaveCount(0);
+	await template.fill(
+		"Hi {recruiter_first_name},\n\nWhat is the pay band?\n\nThanks",
+	);
+	// Re-checked while editing.
+	await expect(page.getByTestId("template-warning")).toContainText("the level");
+	await expect(page.getByTestId("template-warning")).toContainText("the team");
+	await page.getByRole("button", { name: "Save Profile" }).click();
+	await expect(page.getByTestId("profile-saved")).toContainText(
+		"does not ask about",
+	);
+	const row = await profileRow("template@example.com");
+	expect(row?.probe_template).toBe(
+		"Hi {recruiter_first_name},\n\nWhat is the pay band?\n\nThanks",
+	);
+});

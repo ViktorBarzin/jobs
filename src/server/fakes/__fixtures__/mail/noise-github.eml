@@ -1,0 +1,12 @@
+From: GitHub <notifications@github.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: [viktor/jobs] Build failed on master
+Date: Mon, 07 Dec 2026 09:14:00 +0000
+Message-ID: <noise-github@fixtures.jobs.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://lists.example/unsubscribe?u=alex>
+Precedence: list
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+The workflow run "ci" failed on master for commit 1d99a8d. View the logs to see which step failed and rerun the job once it is fixed. You are receiving this because you are subscribed to this repository.

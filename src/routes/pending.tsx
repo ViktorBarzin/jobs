@@ -6,8 +6,10 @@ import { Button } from "#/components/ui/button";
 import { getAccessStatus, recheckAccess } from "#/server/access.functions";
 
 /**
- * Waiting for approval. On Cloud there is nothing to wait for (the edge
- * decides who gets in), so the page sends people home.
+ * A signed-in account that is not a member yet. Sign-up is open, so this
+ * is a homelab account that never enrolled in Jobs (research R3): the Admin
+ * adds it by hand. On Cloud the edge decides who gets in, so the page sends
+ * people home.
  */
 export const Route = createFileRoute("/pending")({
 	loader: async () => {
@@ -56,9 +58,9 @@ function PendingPage() {
 			) : (
 				<>
 					<p data-testid="access-pending">
-						You are signed in as <strong>{status.username}</strong>. Your
-						request to use {app.displayName} is waiting for an admin to approve
-						it.
+						You are signed in as <strong>{status.username}</strong>, but this
+						account is not set up for {app.displayName} yet. Ask the Admin to
+						add it, then check again.
 					</p>
 					{status.requestedAt ? (
 						<p className="text-sm text-muted-foreground">

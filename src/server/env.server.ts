@@ -292,3 +292,180 @@ export function authConfig(db: () => AuthDb): AppAuthConfig {
 		devUser: isDevOrTest() ? env("DEV_USER") : null,
 	};
 }
+
+// ---------------------------------------------------------------------------
+// Jobs: secrets, outside services and the test fakes. The worker reads its
+// settings here too, so this stays the only reader of process.env.
+
+/** Decoded APP_ENCRYPTION_KEY and APP_ENCRYPTION_KEY_PREVIOUS (research R6). */
+export interface EncryptionKeys {
+	current: Uint8Array;
+	previous: Uint8Array | null;
+}
+
+function aesKey(name: string): Uint8Array | null {
+	const value = secret(name);
+	if (value === null) return null;
+	const bytes = Uint8Array.from(Buffer.from(value, "base64"));
+	if (bytes.length !== 32)
+		throw new Error(`${name} must be 32 bytes, base64 (got ${bytes.length})`);
+	return bytes;
+}
+
+/** The credential keys; null when APP_ENCRYPTION_KEY is unset. */
+export function encryptionKeys(): EncryptionKeys | null {
+	const current = aesKey("APP_ENCRYPTION_KEY");
+	if (current === null) {
+		if (secret("APP_ENCRYPTION_KEY_PREVIOUS") !== null)
+			throw new Error(
+				"APP_ENCRYPTION_KEY_PREVIOUS is set without APP_ENCRYPTION_KEY",
+			);
+		return null;
+	}
+	return { current, previous: aesKey("APP_ENCRYPTION_KEY_PREVIOUS") };
+}
+
+/** The Google OAuth web client (research R1); null when unset. */
+export function googleOAuth(): {
+	clientId: string;
+	clientSecret: string;
+} | null {
+	const clientId = env("GOOGLE_CLIENT_ID");
+	const clientSecret = secret("GOOGLE_CLIENT_SECRET");
+	if (clientId === null && clientSecret === null) return null;
+	if (clientId === null || clientSecret === null)
+		throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET go together");
+	return { clientId, clientSecret };
+}
+
+/** GMAIL_CONNECT: `off` hides Gmail connect (research R1). Default `on`. */
+export function gmailConnect(): "on" | "off" {
+	const value = (env("GMAIL_CONNECT") ?? "on").toLowerCase();
+	if (value === "on" || value === "off") return value;
+	throw new Error(`GMAIL_CONNECT must be "on" or "off" (got "${value}")`);
+}
+
+/** claude-agent-service's restricted pod, the Admin's house model (research R4). */
+export function claudeAgent(): { url: string; token: string } | null {
+	const url = env("CLAUDE_AGENT_URL");
+	const token = secret("CLAUDE_AGENT_TOKEN");
+	if (url === null || token === null) return null;
+	return { url: url.replace(/\/+$/, ""), token };
+}
+
+export interface SmtpSettings {
+	host: string;
+	port: number;
+	/** The certificate name when `host` is an in-cluster Service. */
+	tlsServername: string | null;
+	user: string;
+	password: string;
+}
+
+/** The noreply@ account for the Digest (research R10); null when unset. */
+export function smtpSettings(): SmtpSettings | null {
+	const host = env("SMTP_HOST");
+	if (host === null) return null;
+	const user = env("SMTP_USER");
+	const password = secret("SMTP_PASSWORD");
+	if (user === null || password === null)
+		throw new Error("SMTP_USER and SMTP_PASSWORD must be set with SMTP_HOST");
+	return {
+		host,
+		port: port("SMTP_PORT", 587),
+		tlsServername: env("SMTP_TLS_SERVERNAME"),
+		user,
+		password,
+	};
+}
+
+function port(name: string, fallback: number): number {
+	const raw = env(name);
+	if (raw === null) return fallback;
+	const value = Number(raw);
+	if (!Number.isInteger(value) || value < 1 || value > 65_535)
+		throw new Error(`${name} must be a port number (got "${raw}")`);
+	return value;
+}
+
+/**
+ * MAILBOX_HOST_ALIASES, `public=internal` pairs separated by commas: a
+ * mailbox host the User enters, mapped to the in-cluster host it is reached
+ * at, with the public name kept as TLS servername (research R2).
+ */
+export function mailboxHostAliases(): ReadonlyMap<string, string> {
+	const aliases = new Map<string, string>();
+	for (const pair of list("MAILBOX_HOST_ALIASES")) {
+		const [from, to, ...rest] = pair.split("=").map((part) => part.trim());
+		if (!from || !to || rest.length > 0)
+			throw new Error(
+				`MAILBOX_HOST_ALIASES entries are host=host (got "${pair}")`,
+			);
+		aliases.set(from.toLowerCase(), to.toLowerCase());
+	}
+	return aliases;
+}
+
+export interface ChangedetectionSettings {
+	baseUrl: string | null;
+	apiKey: string | null;
+	/** The bearer token the webhook must carry; null refuses every call. */
+	webhookToken: string | null;
+}
+
+export function changedetectionSettings(): ChangedetectionSettings {
+	return {
+		baseUrl: env("CDIO_BASE_URL")?.replace(/\/+$/, "") ?? null,
+		apiKey: secret("CDIO_API_KEY"),
+		webhookToken: secret("CDIO_WEBHOOK_TOKEN"),
+	};
+}
+
+/** JOB_POOL_MAX: the worker's connections, pg-boss 1 plus Drizzle the rest. Default 3. */
+export function jobPoolMax(): number {
+	const raw = env("JOB_POOL_MAX");
+	if (raw === null) return 3;
+	const value = Number(raw);
+	if (!Number.isInteger(value) || value < 2)
+		throw new Error(`JOB_POOL_MAX must be a whole number >= 2 (got "${raw}")`);
+	return value;
+}
+
+/**
+ * The app's public base URL, for the Google redirect URI and Digest links:
+ * the first PUBLIC_ORIGINS entry, or CLOUD_PUBLIC_URL on Cloud. Null when
+ * neither is set (a dev server with DEV_USER).
+ */
+export function publicBaseUrl(): string | null {
+	const origin = list("PUBLIC_ORIGINS")[0] ?? env("CLOUD_PUBLIC_URL");
+	return origin ? origin.replace(/\/+$/, "") : null;
+}
+
+/**
+ * FAKE_EXTERNALS=fixtures wires the fixture fakes (src/server/fakes) into
+ * the web server and the worker in place of Google, IMAP, SMTP, the LLM
+ * providers and the job boards. Refused unless NODE_ENV is exactly `test`,
+ * so a stray value can never fake a production mailbox.
+ */
+export function fakeExternals(): boolean {
+	const value = env("FAKE_EXTERNALS");
+	if (value === null) return false;
+	if (value !== "fixtures")
+		throw new Error(`FAKE_EXTERNALS must be "fixtures" (got "${value}")`);
+	if (runtimeEnv.NODE_ENV !== "test")
+		throw new Error("FAKE_EXTERNALS is refused unless NODE_ENV=test");
+	return true;
+}
+
+/** FAKE_STATE_DIR: where the fakes keep their inboxes and call records. Required with fakes. */
+export function fakeStateDir(): string {
+	const dir = env("FAKE_STATE_DIR");
+	if (dir === null)
+		throw new Error("FAKE_STATE_DIR must be set with FAKE_EXTERNALS");
+	return dir;
+}
+
+/** TEST_DATABASE_URL: an admin URL where tests create throwaway databases; null outside tests. */
+export function testDatabaseUrl(): string | null {
+	return env("TEST_DATABASE_URL");
+}

@@ -1,0 +1,25 @@
+{
+	"$comment": "Follow-up Replies for the four answers to a sent Probe Reply (quickstart Q3) with a Floor of 200,000: answer-under-floor is decline, answer-over-floor and answer-usd are call, answer-no-number is ask_band. Keyed on the mail only; a unit that needs per-variant text adds entries with 'contains' beside its own code.",
+	"entries": [
+		{
+			"purpose": "follow_up",
+			"mail": "answer-under-floor",
+			"answer": "Hi Tom,\n\nThanks for coming back with the details. It is not a fit for me at this point, so I will pass on this one. Feel free to get in touch again if something changes later on.\n\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-over-floor",
+			"answer": "Hi Tom,\n\nThanks for putting the details in writing. This looks worth a conversation. Could you suggest two or three times over the next week that suit the hiring manager?\n\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-usd",
+			"answer": "Hi Tom,\n\nThanks for putting the details in writing. This looks worth a conversation. Could you suggest two or three times over the next week that suit the hiring manager?\n\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-no-number",
+			"answer": "Hi Tom,\n\nBefore going further I need the band in writing: base, bonus and equity at the level you have in mind. Could you send that over?\n\nAlex"
+		}
+	]
+}

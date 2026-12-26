@@ -10,7 +10,9 @@
  * itself (sign-in here is a cookie naming the control API's chosen email),
  * and forwards everything else with X-Cloud-User-* for a signed-in browser
  * plus X-Cloud-Edge-Secret on every request. The App is public: anonymous
- * requests reach it with no identity.
+ * requests reach it with no identity. Control endpoints: /login-as {email},
+ * /connections, /onboard {email} (privacy accepted, the edge's `sub` is the
+ * email's sha256) and /seed-thread {email, notify}.
  */
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -18,6 +20,7 @@ import { freePort } from "@viktorbarzin/auth/testing";
 import { migratedTestDatabase } from "@viktorbarzin/pg/testing";
 
 import { app } from "../src/app.config";
+import { seedOnboarded, seedThread } from "../src/server/fakes/seed.server";
 
 const APP_DIR = resolve(import.meta.dir, "..");
 const adminUrl = process.env.TEST_DATABASE_URL;
@@ -28,6 +31,11 @@ const controlPort = Number(process.env.E2E_CLOUD_CONTROL_PORT);
 const edgeOrigin = `http://127.0.0.1:${edgePort}`;
 const SECRET = "e2e-cloud-edge-secret-0123456789abcdefghij";
 const SESSION_COOKIE = "e2e_edge_session";
+
+/** The `sub` the fake edge sends for an email (x-cloud-user-id). */
+function subFor(email: string): string {
+	return createHash("sha256").update(email).digest("hex");
+}
 
 const database = await migratedTestDatabase({
 	adminUrl,
@@ -127,10 +135,7 @@ const edge = Bun.serve({
 		if (cookies) headers.set("cookie", cookies);
 		const email = sessionEmail(request);
 		if (email) {
-			headers.set(
-				"x-cloud-user-id",
-				createHash("sha256").update(email).digest("hex"),
-			);
+			headers.set("x-cloud-user-id", subFor(email));
 			headers.set("x-cloud-user-email", email);
 			headers.set("x-cloud-user-username", email.split("@")[0] ?? email);
 		}
@@ -169,6 +174,22 @@ const control = Bun.serve({
 		if (pathname === "/login-as") {
 			loginAs = typeof body.email === "string" ? body.email : null;
 			return Response.json({ ok: true });
+		}
+		if (pathname === "/onboard") {
+			await seedOnboarded(database.client, subFor(String(body.email)), {
+				llm: "none",
+			});
+			return Response.json({ ok: true });
+		}
+		if (pathname === "/seed-thread") {
+			return Response.json(
+				await seedThread(database.client, subFor(String(body.email)), {
+					notify: body.notify === true,
+					...(typeof body.company === "string"
+						? { company: body.company }
+						: {}),
+				}),
+			);
 		}
 		if (pathname === "/connections") {
 			const rows = (await database.client`

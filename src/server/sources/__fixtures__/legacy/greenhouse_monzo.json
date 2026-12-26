@@ -1,0 +1,24 @@
+{
+	"jobs": [
+		{
+			"id": 4567890,
+			"title": "Senior Software Engineer - Backend",
+			"absolute_url": "https://job-boards.greenhouse.io/monzo/jobs/4567890",
+			"location": { "name": "London, UK" },
+			"first_published": "2026-04-10T10:30:00Z",
+			"updated_at": "2026-04-15T14:20:00Z",
+			"content": "<p>We are looking for a senior backend engineer to join...</p>",
+			"departments": [{ "id": 42, "name": "Engineering" }],
+			"offices": [{ "id": 7, "name": "London" }]
+		},
+		{
+			"id": 4567891,
+			"title": "Site Reliability Engineer (Remote)",
+			"absolute_url": "https://job-boards.greenhouse.io/monzo/jobs/4567891",
+			"location": { "name": "Remote, UK" },
+			"first_published": "2026-04-12T09:00:00Z",
+			"updated_at": "2026-04-16T11:00:00Z",
+			"content": "<p>Join our SRE team, remote-first...</p>"
+		}
+	]
+}

@@ -1,0 +1,79 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+
+import { Steps } from "#/components/onboarding/steps";
+import {
+	ProfileForm,
+	type ProfileFormValues,
+} from "#/components/profile/profile-form";
+import { Card } from "#/components/shell/app-shell";
+import { meKeys, profileKeys } from "#/lib/query-keys";
+import { getMe } from "#/server/me.functions";
+import { getProfile, saveProfile } from "#/server/profile/profile.functions";
+
+/**
+ * Onboarding (US2): after the privacy page, the Profile, then the Inbox
+ * (`access.open-signup`: no approval step). A User whose Profile has a level
+ * is done and goes straight to the Inbox. The root guard sends anyone who
+ * has not accepted the privacy page there first.
+ */
+export const Route = createFileRoute("/onboarding")({
+	head: () => ({ meta: [{ title: "Your Profile · Jobs" }] }),
+	beforeLoad: async ({ context }) => {
+		if (!context.shell.member) throw redirect({ to: "/" });
+		const me = await getMe();
+		if (me.hasProfile) throw redirect({ to: "/" });
+	},
+	component: Onboarding,
+});
+
+function Onboarding() {
+	const router = useRouter();
+	const queryClient = useQueryClient();
+	const profile = useQuery({
+		queryKey: profileKeys.all,
+		queryFn: () => getProfile(),
+	});
+	const save = useMutation({
+		mutationFn: (values: ProfileFormValues) =>
+			saveProfile({
+				data: { ...values, digestEnabled: profile.data?.digestEnabled ?? true },
+			}),
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: meKeys.all });
+			await queryClient.invalidateQueries({ queryKey: profileKeys.all });
+			await router.navigate({ to: "/" });
+		},
+	});
+
+	return (
+		<article className="flex flex-col gap-2">
+			<Steps current="Profile" />
+			<h1>Your Profile</h1>
+			<p className="mb-4 max-w-prose text-mut">
+				Jobs ranks Roles by your level, locations and stack, and uses your Floor
+				to choose a Follow-up Reply. You can change all of it later in Settings.
+			</p>
+			<Card className="p-5 desk:p-7">
+				{profile.isPending ? (
+					<p className="text-mut">Loading...</p>
+				) : profile.isError ? (
+					<p role="alert">Could not load your Profile.</p>
+				) : (
+					<ProfileForm
+						initial={profile.data}
+						submitLabel="Save and open the Inbox"
+						pending={save.isPending}
+						requireLevel
+						onSubmit={(values) => save.mutate(values)}
+					/>
+				)}
+				{save.isError ? (
+					<p role="alert" className="mt-3 text-sm text-bad">
+						Could not save. Check the form and try again.
+					</p>
+				) : null}
+			</Card>
+		</article>
+	);
+}

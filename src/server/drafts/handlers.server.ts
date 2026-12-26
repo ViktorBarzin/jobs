@@ -1,0 +1,41 @@
+/**
+ * The drafts unit's jobs (contracts/jobs.md): `thread.process` extracts
+ * fields, records Comp Points and makes a Draft; `draft.send` sends an
+ * approved Draft in its thread; `draft.reconcile` settles Drafts stuck in
+ * `sending` and sends `thread.process` again for threads a run left
+ * `pending` (`llm.stop-on-auth-error`: the stop lasts for one run).
+ */
+import { getLogger } from "@viktorbarzin/log";
+
+import type { DraftsQueue, Handlers } from "../jobs/types";
+import { processThread, requeueUnprocessed } from "./process.server";
+import { reconcileDrafts, sendDraft } from "./send.server";
+
+const log = getLogger("jobs.drafts");
+
+export function createDraftsHandlers(): Handlers<DraftsQueue> {
+	return {
+		"thread.process": async (data, deps) => {
+			const outcome = await processThread(deps, data);
+			log.info("thread processed", {
+				thread_id: data.threadId,
+				outcome: outcome.kind,
+				...(outcome.kind === "done"
+					? { draft: outcome.draft?.kind ?? "none" }
+					: {}),
+			});
+		},
+		"draft.send": async (data, deps) => {
+			const outcome = await sendDraft(deps, data.draftId);
+			log.info("draft send", { draft_id: data.draftId, outcome });
+		},
+		"draft.reconcile": async (_data, deps) => {
+			const tally = await reconcileDrafts(deps);
+			if (tally.sent + tally.failed + tally.unsettled > 0)
+				log.info("drafts reconciled", tally);
+			const requeued = await requeueUnprocessed(deps);
+			if (requeued > 0)
+				log.info("threads sent to thread.process again", { requeued });
+		},
+	};
+}

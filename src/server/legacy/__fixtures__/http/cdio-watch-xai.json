@@ -1,0 +1,21 @@
+{
+	"uuid": "2e3d4c5b-6a7f-4e8d-9c0b-1f2e3d4c5b63",
+	"url": "https://x.ai/careers/open-roles",
+	"title": "xAI",
+	"tag": "job-hunter",
+	"tags": ["550e8400-e29b-41d4-a716-446655440000"],
+	"paused": false,
+	"notification_muted": false,
+	"method": "GET",
+	"fetch_backend": "html_requests",
+	"time_between_check": {
+		"hours": 6
+	},
+	"time_between_check_use_default": false,
+	"notification_urls": [
+		"json://jobs.jobs.svc.cluster.local:3000/api/webhooks/changedetection?-watch={{watch_uuid}}&+Authorization=Bearer%20tok%20en%2F1"
+	],
+	"notification_title": "{{watch_title}}",
+	"notification_body": "{{diff_added}}",
+	"notification_format": "text"
+}

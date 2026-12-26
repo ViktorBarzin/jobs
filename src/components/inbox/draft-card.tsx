@@ -1,0 +1,217 @@
+/**
+ * The Draft as the Tide mock shows it: the text on a pale wash, a 3-item
+ * checklist under it that re-checks while the User edits, and a solid
+ * Send / Edit / Ignore bar. On a phone the bar sits fixed above the tab bar
+ * with the one-line Comp summary over it, in reach of a thumb. Send waits
+ * until all three checks hold; the server runs the numbers guard again on
+ * Approval (`draft.no-user-numbers`), so the checklist is a convenience,
+ * not the gate. The parent keys it on the Draft's id, state and text, so a
+ * changed Draft starts over and a refetch never drops an edit in progress.
+ */
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useId, useRef, useState } from "react";
+
+import {
+	type ApproveResult,
+	approveDraft,
+	checkDraft,
+	type DraftCheck,
+	ignoreDraft,
+	type OpenDraftView,
+} from "#/server/inbox/inbox.functions";
+import { draftKindName } from "./format";
+
+const RECHECK_MS = 250;
+
+export type DraftAction =
+	| { kind: "sent"; draftId: string; undoUntil: string }
+	| { kind: "ignored"; draftId: string };
+
+export function DraftCard({
+	draft,
+	comp,
+	onDone,
+}: {
+	draft: OpenDraftView;
+	/** The one-line Comp summary shown over the bar on a phone. */
+	comp: string;
+	onDone: (action: DraftAction) => void;
+}) {
+	const ids = useId();
+	const [editing, setEditing] = useState(false);
+	const [text, setText] = useState(draft.body);
+	const [checks, setChecks] = useState<DraftCheck[]>(draft.checks);
+	const [checking, setChecking] = useState(false);
+	const [refusal, setRefusal] = useState<string | null>(null);
+	const area = useRef<HTMLTextAreaElement>(null);
+
+	useEffect(() => {
+		if (text === draft.body) {
+			setChecks(draft.checks);
+			setChecking(false);
+			return;
+		}
+		setChecking(true);
+		let live = true;
+		const timer = setTimeout(() => {
+			checkDraft({ data: { draftId: draft.id, body: text } })
+				.then((next) => {
+					if (live) setChecks(next);
+				})
+				.finally(() => {
+					if (live) setChecking(false);
+				});
+		}, RECHECK_MS);
+		return () => {
+			live = false;
+			clearTimeout(timer);
+		};
+	}, [text, draft.id, draft.body, draft.checks]);
+
+	const send = useMutation({
+		mutationFn: (): Promise<ApproveResult> =>
+			approveDraft({
+				data: {
+					draftId: draft.id,
+					...(text !== draft.body ? { body: text } : {}),
+				},
+			}),
+		onSuccess: (result) => {
+			if (result.ok) {
+				onDone({
+					kind: "sent",
+					draftId: draft.id,
+					undoUntil: result.undoUntil,
+				});
+				return;
+			}
+			setRefusal(
+				result.reason === "numbers"
+					? `Not sent: the text states ${result.matched.join(", ")}, a number about you.`
+					: "Not sent: this Draft was already sent or ignored.",
+			);
+		},
+		onError: () => setRefusal("Could not send. Try again."),
+	});
+	const ignore = useMutation({
+		mutationFn: () => ignoreDraft({ data: { draftId: draft.id } }),
+		onSuccess: (result) => {
+			if (result.ok) onDone({ kind: "ignored", draftId: draft.id });
+			else setRefusal("This Draft was already sent or ignored.");
+		},
+	});
+
+	const sending = draft.state === "sending";
+	const allOk = checks.every((c) => c.ok);
+	const busy = send.isPending || ignore.isPending;
+	const canSend = !sending && !busy && !checking && allOk && text.trim() !== "";
+
+	function toggleEdit() {
+		setEditing((on) => !on);
+		if (!editing) requestAnimationFrame(() => area.current?.focus());
+	}
+
+	return (
+		<section aria-labelledby={`${ids}-h`} className="mt-5">
+			<div className="rounded-card bg-wash p-3.5 desk:p-5" data-testid="draft">
+				<div className="flex items-center justify-between gap-3">
+					<h3 id={`${ids}-h`}>Draft</h3>
+					<b className="font-head text-a">{draftKindName(draft.kind)}</b>
+				</div>
+				{draft.state === "failed" && draft.sendError ? (
+					<p role="alert" className="mt-2 text-sm font-semibold text-bad">
+						Not sent: {draft.sendError}
+					</p>
+				) : null}
+				{editing ? (
+					<textarea
+						ref={area}
+						aria-label="Draft text"
+						data-testid="draft-body"
+						className="my-3 block min-h-56 w-full resize-y rounded-lg border border-line bg-paper p-2.5 leading-relaxed"
+						value={text}
+						onChange={(e) => setText(e.target.value)}
+						maxLength={10_000}
+					/>
+				) : (
+					<div
+						data-testid="draft-body"
+						className="my-2.5 whitespace-pre-wrap leading-[1.5] [overflow-wrap:anywhere] desk:my-4 desk:leading-[1.58]"
+					>
+						{text}
+					</div>
+				)}
+				<ul
+					data-testid="draft-checks"
+					aria-live="polite"
+					className="grid gap-x-3.5 gap-y-1 text-xs desk:flex desk:flex-wrap"
+				>
+					{checks.map((check) => (
+						<li
+							key={check.id}
+							data-ok={check.ok}
+							className={check.ok ? "text-a" : "font-semibold text-bad"}
+						>
+							{check.ok ? "✓ " : "× "}
+							{check.label}
+							{!check.ok && check.detail.length > 0
+								? `: ${check.detail.join(", ")}`
+								: ""}
+						</li>
+					))}
+				</ul>
+				{refusal ? (
+					<p role="alert" className="mt-2 text-sm font-semibold text-bad">
+						{refusal}
+					</p>
+				) : null}
+			</div>
+			<div
+				data-testid="draft-bar"
+				className="fixed inset-x-0 bottom-[var(--shell-bottom)] z-10 border-t border-line bg-paper px-3.5 pt-2 pb-3 desk:static desk:mt-4 desk:border-0 desk:bg-transparent desk:p-0"
+			>
+				<p className="mb-2 truncate text-xs text-mut desk:hidden">
+					Comp · <span className="font-semibold text-ink">{comp}</span>
+				</p>
+				{sending ? (
+					<SendingNote />
+				) : (
+					<div className="flex items-center gap-2 desk:gap-3.5">
+						<button
+							type="button"
+							className="min-h-12 flex-1 rounded-card bg-a px-4 font-semibold text-on hover:brightness-110 disabled:cursor-default disabled:opacity-45 desk:min-h-11 desk:min-w-28 desk:flex-none"
+							disabled={!canSend}
+							onClick={() => send.mutate()}
+						>
+							{send.isPending ? "Sending" : "Send ↗"}
+						</button>
+						<button
+							type="button"
+							className="min-h-12 flex-1 rounded-card border border-line bg-paper px-4 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)] desk:min-h-11 desk:min-w-28 desk:flex-none"
+							aria-pressed={editing}
+							onClick={toggleEdit}
+							disabled={busy}
+						>
+							{editing ? "Done" : "Edit"}
+						</button>
+						<button
+							type="button"
+							className="min-h-12 flex-1 rounded-card border border-line bg-paper px-4 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)] desk:ml-auto desk:min-h-11 desk:min-w-28 desk:flex-none"
+							onClick={() => ignore.mutate()}
+							disabled={busy}
+						>
+							Ignore
+						</button>
+					</div>
+				)}
+			</div>
+		</section>
+	);
+}
+
+/** A Draft approved and on its way; the toast carries Undo while the hold lasts. */
+function SendingNote() {
+	return (
+		<p className="flex min-h-12 items-center font-semibold text-a">Sending</p>
+	);
+}
