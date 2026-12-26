@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as GoodbyeRouteImport } from './routes/goodbye'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as MarketRouteImport } from './routes/market'
@@ -23,16 +24,21 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminOpsRouteImport } from './routes/admin/ops'
 import { Route as AdminSourcesRouteImport } from './routes/admin/sources'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiRolesRouteImport } from './routes/api/roles'
 import { Route as InboxThreadIdRouteImport } from './routes/inbox/$threadId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
+import { Route as SettingsApiKeysRouteImport } from './routes/settings/api-keys'
+import { Route as SettingsBriefRouteImport } from './routes/settings/brief'
 import { Route as SettingsLlmRouteImport } from './routes/settings/llm'
 import { Route as SettingsMailboxesRouteImport } from './routes/settings/mailboxes'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiAuthFinishRouteImport } from './routes/api/auth/finish'
 import { Route as ApiAuthStartRouteImport } from './routes/api/auth/start'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
+import { Route as ApiV1OpenapiDotjsonRouteImport } from './routes/api/v1/openapi[.]json'
 import { Route as ApiWebhooksChangedetectionRouteImport } from './routes/api/webhooks/changedetection'
 import { Route as ApiMailboxesGoogleCallbackRouteImport } from './routes/api/mailboxes/google/callback'
 import { Route as ApiMailboxesGoogleStartRouteImport } from './routes/api/mailboxes/google/start'
@@ -45,6 +51,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsRoute = AgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GoodbyeRoute = GoodbyeRouteImport.update({
@@ -107,6 +118,11 @@ const ApiEventsRoute = ApiEventsRouteImport.update({
   path: '/api/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiRolesRoute = ApiRolesRouteImport.update({
   id: '/api/roles',
   path: '/api/roles',
@@ -125,6 +141,16 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
 const SettingsAccountRoute = SettingsAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsApiKeysRoute = SettingsApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsBriefRoute = SettingsBriefRouteImport.update({
+  id: '/brief',
+  path: '/brief',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsLlmRoute = SettingsLlmRouteImport.update({
@@ -157,6 +183,16 @@ const ApiAuthStartRoute = ApiAuthStartRouteImport.update({
   path: '/api/auth/start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1OpenapiDotjsonRoute = ApiV1OpenapiDotjsonRouteImport.update({
+  id: '/api/v1/openapi.json',
+  path: '/api/v1/openapi.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWebhooksChangedetectionRoute =
   ApiWebhooksChangedetectionRouteImport.update({
     id: '/api/webhooks/changedetection',
@@ -179,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/agents': typeof AgentsRoute
   '/goodbye': typeof GoodbyeRoute
   '/healthz': typeof HealthzRoute
   '/market': typeof MarketRoute
@@ -189,9 +226,12 @@ export interface FileRoutesByFullPath {
   '/admin/ops': typeof AdminOpsRoute
   '/admin/sources': typeof AdminSourcesRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/roles': typeof ApiRolesRoute
   '/inbox/$threadId': typeof InboxThreadIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/api-keys': typeof SettingsApiKeysRoute
+  '/settings/brief': typeof SettingsBriefRoute
   '/settings/llm': typeof SettingsLlmRoute
   '/settings/mailboxes': typeof SettingsMailboxesRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -200,12 +240,15 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/finish': typeof ApiAuthFinishRoute
   '/api/auth/start': typeof ApiAuthStartRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhooks/changedetection': typeof ApiWebhooksChangedetectionRoute
   '/api/mailboxes/google/callback': typeof ApiMailboxesGoogleCallbackRoute
   '/api/mailboxes/google/start': typeof ApiMailboxesGoogleStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/goodbye': typeof GoodbyeRoute
   '/healthz': typeof HealthzRoute
   '/market': typeof MarketRoute
@@ -216,9 +259,12 @@ export interface FileRoutesByTo {
   '/admin/ops': typeof AdminOpsRoute
   '/admin/sources': typeof AdminSourcesRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/roles': typeof ApiRolesRoute
   '/inbox/$threadId': typeof InboxThreadIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/api-keys': typeof SettingsApiKeysRoute
+  '/settings/brief': typeof SettingsBriefRoute
   '/settings/llm': typeof SettingsLlmRoute
   '/settings/mailboxes': typeof SettingsMailboxesRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -227,6 +273,8 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/finish': typeof ApiAuthFinishRoute
   '/api/auth/start': typeof ApiAuthStartRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhooks/changedetection': typeof ApiWebhooksChangedetectionRoute
   '/api/mailboxes/google/callback': typeof ApiMailboxesGoogleCallbackRoute
   '/api/mailboxes/google/start': typeof ApiMailboxesGoogleStartRoute
@@ -236,6 +284,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/agents': typeof AgentsRoute
   '/goodbye': typeof GoodbyeRoute
   '/healthz': typeof HealthzRoute
   '/market': typeof MarketRoute
@@ -246,9 +295,12 @@ export interface FileRoutesById {
   '/admin/ops': typeof AdminOpsRoute
   '/admin/sources': typeof AdminSourcesRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/roles': typeof ApiRolesRoute
   '/inbox/$threadId': typeof InboxThreadIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/api-keys': typeof SettingsApiKeysRoute
+  '/settings/brief': typeof SettingsBriefRoute
   '/settings/llm': typeof SettingsLlmRoute
   '/settings/mailboxes': typeof SettingsMailboxesRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -257,6 +309,8 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/finish': typeof ApiAuthFinishRoute
   '/api/auth/start': typeof ApiAuthStartRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/v1/openapi.json': typeof ApiV1OpenapiDotjsonRoute
   '/api/webhooks/changedetection': typeof ApiWebhooksChangedetectionRoute
   '/api/mailboxes/google/callback': typeof ApiMailboxesGoogleCallbackRoute
   '/api/mailboxes/google/start': typeof ApiMailboxesGoogleStartRoute
@@ -267,6 +321,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/settings'
+    | '/agents'
     | '/goodbye'
     | '/healthz'
     | '/market'
@@ -277,9 +332,12 @@ export interface FileRouteTypes {
     | '/admin/ops'
     | '/admin/sources'
     | '/api/events'
+    | '/api/mcp'
     | '/api/roles'
     | '/inbox/$threadId'
     | '/settings/account'
+    | '/settings/api-keys'
+    | '/settings/brief'
     | '/settings/llm'
     | '/settings/mailboxes'
     | '/settings/profile'
@@ -288,12 +346,15 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/finish'
     | '/api/auth/start'
+    | '/api/v1/$'
+    | '/api/v1/openapi.json'
     | '/api/webhooks/changedetection'
     | '/api/mailboxes/google/callback'
     | '/api/mailboxes/google/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agents'
     | '/goodbye'
     | '/healthz'
     | '/market'
@@ -304,9 +365,12 @@ export interface FileRouteTypes {
     | '/admin/ops'
     | '/admin/sources'
     | '/api/events'
+    | '/api/mcp'
     | '/api/roles'
     | '/inbox/$threadId'
     | '/settings/account'
+    | '/settings/api-keys'
+    | '/settings/brief'
     | '/settings/llm'
     | '/settings/mailboxes'
     | '/settings/profile'
@@ -315,6 +379,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/finish'
     | '/api/auth/start'
+    | '/api/v1/$'
+    | '/api/v1/openapi.json'
     | '/api/webhooks/changedetection'
     | '/api/mailboxes/google/callback'
     | '/api/mailboxes/google/start'
@@ -323,6 +389,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/settings'
+    | '/agents'
     | '/goodbye'
     | '/healthz'
     | '/market'
@@ -333,9 +400,12 @@ export interface FileRouteTypes {
     | '/admin/ops'
     | '/admin/sources'
     | '/api/events'
+    | '/api/mcp'
     | '/api/roles'
     | '/inbox/$threadId'
     | '/settings/account'
+    | '/settings/api-keys'
+    | '/settings/brief'
     | '/settings/llm'
     | '/settings/mailboxes'
     | '/settings/profile'
@@ -344,6 +414,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/finish'
     | '/api/auth/start'
+    | '/api/v1/$'
+    | '/api/v1/openapi.json'
     | '/api/webhooks/changedetection'
     | '/api/mailboxes/google/callback'
     | '/api/mailboxes/google/start'
@@ -353,6 +425,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
+  AgentsRoute: typeof AgentsRoute
   GoodbyeRoute: typeof GoodbyeRoute
   HealthzRoute: typeof HealthzRoute
   MarketRoute: typeof MarketRoute
@@ -361,11 +434,14 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RolesRoute: typeof RolesRoute
   ApiEventsRoute: typeof ApiEventsRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiRolesRoute: typeof ApiRolesRoute
   InboxThreadIdRoute: typeof InboxThreadIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAuthFinishRoute: typeof ApiAuthFinishRoute
   ApiAuthStartRoute: typeof ApiAuthStartRoute
+  ApiV1SplatRoute: typeof ApiV1SplatRoute
+  ApiV1OpenapiDotjsonRoute: typeof ApiV1OpenapiDotjsonRoute
   ApiWebhooksChangedetectionRoute: typeof ApiWebhooksChangedetectionRoute
   ApiMailboxesGoogleCallbackRoute: typeof ApiMailboxesGoogleCallbackRoute
   ApiMailboxesGoogleStartRoute: typeof ApiMailboxesGoogleStartRoute
@@ -385,6 +461,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents': {
+      id: '/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/goodbye': {
@@ -471,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/roles': {
       id: '/api/roles'
       path: '/api/roles'
@@ -497,6 +587,20 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/settings/account'
       preLoaderRoute: typeof SettingsAccountRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/api-keys': {
+      id: '/settings/api-keys'
+      path: '/api-keys'
+      fullPath: '/settings/api-keys'
+      preLoaderRoute: typeof SettingsApiKeysRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/brief': {
+      id: '/settings/brief'
+      path: '/brief'
+      fullPath: '/settings/brief'
+      preLoaderRoute: typeof SettingsBriefRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/llm': {
@@ -541,6 +645,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/openapi.json': {
+      id: '/api/v1/openapi.json'
+      path: '/api/v1/openapi.json'
+      fullPath: '/api/v1/openapi.json'
+      preLoaderRoute: typeof ApiV1OpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/webhooks/changedetection': {
       id: '/api/webhooks/changedetection'
       path: '/api/webhooks/changedetection'
@@ -583,6 +701,8 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 
 interface SettingsRouteRouteChildren {
   SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsApiKeysRoute: typeof SettingsApiKeysRoute
+  SettingsBriefRoute: typeof SettingsBriefRoute
   SettingsLlmRoute: typeof SettingsLlmRoute
   SettingsMailboxesRoute: typeof SettingsMailboxesRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
@@ -591,6 +711,8 @@ interface SettingsRouteRouteChildren {
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAccountRoute: SettingsAccountRoute,
+  SettingsApiKeysRoute: SettingsApiKeysRoute,
+  SettingsBriefRoute: SettingsBriefRoute,
   SettingsLlmRoute: SettingsLlmRoute,
   SettingsMailboxesRoute: SettingsMailboxesRoute,
   SettingsProfileRoute: SettingsProfileRoute,
@@ -605,6 +727,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
+  AgentsRoute: AgentsRoute,
   GoodbyeRoute: GoodbyeRoute,
   HealthzRoute: HealthzRoute,
   MarketRoute: MarketRoute,
@@ -613,11 +736,14 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RolesRoute: RolesRoute,
   ApiEventsRoute: ApiEventsRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiRolesRoute: ApiRolesRoute,
   InboxThreadIdRoute: InboxThreadIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAuthFinishRoute: ApiAuthFinishRoute,
   ApiAuthStartRoute: ApiAuthStartRoute,
+  ApiV1SplatRoute: ApiV1SplatRoute,
+  ApiV1OpenapiDotjsonRoute: ApiV1OpenapiDotjsonRoute,
   ApiWebhooksChangedetectionRoute: ApiWebhooksChangedetectionRoute,
   ApiMailboxesGoogleCallbackRoute: ApiMailboxesGoogleCallbackRoute,
   ApiMailboxesGoogleStartRoute: ApiMailboxesGoogleStartRoute,

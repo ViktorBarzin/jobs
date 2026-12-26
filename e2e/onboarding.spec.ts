@@ -68,6 +68,9 @@ test("access.open-signup: a new person goes from sign-in to privacy, Profile and
 	await expect(page).toHaveURL(/\/$/);
 	await expect(page.getByTestId("inbox-blocked")).toBeVisible();
 	expect(visited).not.toContain("/pending");
+	// interview.needs-llm: no LLM back end, so no Setup Interview offer.
+	expect(visited).not.toContain("/settings/brief");
+	await expect(page.getByTestId("interview-offer")).toHaveCount(0);
 
 	const row = await profileRow("newperson@example.com");
 	expect(row?.level).toBe("staff");
@@ -181,4 +184,62 @@ test("draft.probe-template: a template that drops topics saves with a warning, n
 	expect(row?.probe_template).toBe(
 		"Hi {recruiter_first_name},\n\nWhat is the pay band?\n\nThanks",
 	);
+});
+
+test("interview.entry: onboarding ends with the Setup Interview offer for a User with an LLM Key", async ({
+	browser,
+}) => {
+	await addUser("iv-onboard@example.com", [app.usersGroup]);
+	const { sub } = await call<{ sub: string }>("/onboard", {
+		username: "iv-onboard@example.com",
+		llm: "own",
+		level: null,
+	});
+	const page = await signedInPage(
+		browser,
+		"iv-onboard@example.com",
+		"/onboarding",
+	);
+	const errors = collectErrors(page);
+	await expect(
+		page.getByRole("heading", { name: "Your Profile" }),
+	).toBeVisible();
+	await page.getByLabel("Level").selectOption("staff");
+	await page.getByRole("button", { name: "Save and open the Inbox" }).click();
+
+	await expect(page.getByTestId("interview-offer")).toBeVisible();
+	await page.getByRole("button", { name: "Start Setup Interview" }).click();
+	await expect(page).toHaveURL(/\/settings\/brief$/);
+	await expect(page.getByTestId("interview")).toBeVisible();
+	const rows = await call<{ state: string }[]>("/sql", {
+		query: "select state from setup_interviews where user_sub = $1",
+		params: [sub],
+	});
+	expect(rows).toHaveLength(1);
+	expect(errors).toEqual([]);
+});
+
+test("interview.entry: Not now skips the Setup Interview and opens the Inbox", async ({
+	browser,
+}) => {
+	await addUser("iv-skip@example.com", [app.usersGroup]);
+	const { sub } = await call<{ sub: string }>("/onboard", {
+		username: "iv-skip@example.com",
+		llm: "own",
+		level: null,
+	});
+	const page = await signedInPage(
+		browser,
+		"iv-skip@example.com",
+		"/onboarding",
+	);
+	await page.getByLabel("Level").selectOption("senior");
+	await page.getByRole("button", { name: "Save and open the Inbox" }).click();
+	await page.getByRole("button", { name: "Not now" }).click();
+	await expect(page).toHaveURL(/\/$/);
+	const rows = await call<unknown[]>("/sql", {
+		query: "select 1 from setup_interviews where user_sub = $1",
+		params: [sub],
+	});
+	expect(rows).toEqual([]);
 });

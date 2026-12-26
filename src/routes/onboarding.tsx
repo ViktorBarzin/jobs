@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 
+import { InterviewOffer } from "#/components/onboarding/interview-offer";
 import { Steps } from "#/components/onboarding/steps";
 import {
 	ProfileForm,
@@ -13,9 +15,11 @@ import { getProfile, saveProfile } from "#/server/profile/profile.functions";
 
 /**
  * Onboarding (US2): after the privacy page, the Profile, then the Inbox
- * (`access.open-signup`: no approval step). A User whose Profile has a level
- * is done and goes straight to the Inbox. The root guard sends anyone who
- * has not accepted the privacy page there first.
+ * (`access.open-signup`: no approval step). A User with an LLM back end is
+ * offered the Setup Interview at the end (spec 002 `interview.entry`). A
+ * User whose Profile has a level is done and goes straight to the Inbox.
+ * The root guard sends anyone who has not accepted the privacy page there
+ * first.
  */
 export const Route = createFileRoute("/onboarding")({
 	head: () => ({ meta: [{ title: "Your Profile · Jobs" }] }),
@@ -30,6 +34,7 @@ export const Route = createFileRoute("/onboarding")({
 function Onboarding() {
 	const router = useRouter();
 	const queryClient = useQueryClient();
+	const [offer, setOffer] = useState(false);
 	const profile = useQuery({
 		queryKey: profileKeys.all,
 		queryFn: () => getProfile(),
@@ -42,9 +47,22 @@ function Onboarding() {
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: meKeys.all });
 			await queryClient.invalidateQueries({ queryKey: profileKeys.all });
-			await router.navigate({ to: "/" });
+			const me = await getMe();
+			if (me.llm === "none") await router.navigate({ to: "/" });
+			else setOffer(true);
 		},
 	});
+
+	if (offer)
+		return (
+			<article className="flex flex-col gap-4">
+				<Steps current="Inbox" />
+				<h1>Your Profile is saved</h1>
+				<Card className="p-5 desk:p-7">
+					<InterviewOffer />
+				</Card>
+			</article>
+		);
 
 	return (
 		<article className="flex flex-col gap-4">

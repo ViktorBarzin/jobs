@@ -55,6 +55,30 @@ export function fillProbe(template: string, names: ReplyNames): string {
 	return tidy(filled);
 }
 
+/** The longest name an Auto Probe fills in; a longer one is more likely a sentence than a name. */
+export const AUTO_PROBE_NAME_MAX = 80;
+
+/**
+ * Whether the names a Probe Reply fills in look like names: each at most
+ * AUTO_PROBE_NAME_MAX characters, on one line, with no URL, domain or `@`.
+ * The names come from the extract answer about an unauthenticated mail, so
+ * a Probe Reply with any other name waits for Approval (`autoprobe.eligible`).
+ */
+export function namesSafeToAutoSend(names: ReplyNames): boolean {
+	return [
+		names.recruiterFirstName,
+		names.company,
+		names.roleTitle,
+		names.userFirstName,
+	].every(
+		(name) =>
+			name === null ||
+			(name.length <= AUTO_PROBE_NAME_MAX &&
+				!/[\r\n@]/.test(name) &&
+				!/[a-z][a-z0-9+.-]*:\/\/|www\.|[\p{L}\d-]\.[a-z]{2,}\b/iu.test(name)),
+	);
+}
+
 /** The default template, filled: what a Probe Reply falls back to when the User's own fails the guard. */
 export function defaultProbe(names: ReplyNames): string {
 	return fillProbe(DEFAULT_PROBE_TEMPLATE, names);
@@ -128,7 +152,7 @@ const ASKS_CALL = /\b(call|chat|conversation|times?|meet|speak)\b/i;
 function asksLabel(kind: DraftKind, variant: FollowUpVariant | null): string {
 	if (kind === "follow_up" && variant === "call")
 		return "asks for a call, commits to nothing";
-	if (kind === "follow_up" && variant === "decline")
+	if (kind === "decline" || (kind === "follow_up" && variant === "decline"))
 		return "declines politely, commits to nothing";
 	return "asks for the band, commits to nothing";
 }

@@ -322,7 +322,7 @@ describe.skipIf(!testAdminUrl)(
 			}
 		});
 
-		test("outcome.zero-unapproved-sends: no code path other than approveDraft sets a Draft to sending", () => {
+		test("outcome.zero-unapproved-sends: no code path other than approveDraft and the Auto Probe sets a Draft to sending", () => {
 			const root = join(import.meta.dir, "../..");
 			const setsSending =
 				/state:\s*["']sending["']|set\s+state\s*=\s*'sending'|state\s*=\s*'sending'\s*,/i;
@@ -330,7 +330,10 @@ describe.skipIf(!testAdminUrl)(
 				.filter((file) => !file.endsWith(".test.ts"))
 				.filter((file) => setsSending.test(readFileSync(file, "utf8")))
 				.map((file) => relative(root, file));
-			expect(hits).toEqual(["server/inbox/inbox.server.ts"]);
+			expect(hits).toEqual([
+				"server/drafts/auto-probe.server.ts",
+				"server/inbox/inbox.server.ts",
+			]);
 			const source = readFileSync(
 				join(root, "server/inbox/inbox.server.ts"),
 				"utf8",

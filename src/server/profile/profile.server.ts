@@ -14,7 +14,7 @@ import {
 	missingProbeTopics,
 	type ProbeTopic,
 } from "#/lib/probe-template";
-import { jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
+import { briefKeys, jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
 import { memberChecks, profiles } from "../db/schema.server";
 import type { Db } from "../db.server";
 import { subOf } from "../me.server";
@@ -29,6 +29,8 @@ export interface Profile {
 	stack: string[];
 	probeTemplate: string;
 	digestEnabled: boolean;
+	/** IANA name, default `Europe/London` (spec 002 `autoprobe.time-zone`). */
+	timeZone: string;
 }
 
 export interface SavedProfile {
@@ -84,6 +86,7 @@ export async function getOrCreateProfile(
 		stack: row.stack,
 		probeTemplate: row.probeTemplate,
 		digestEnabled: row.digestEnabled,
+		timeZone: row.timeZone,
 	};
 }
 
@@ -93,13 +96,25 @@ export async function saveProfile(
 	values: ProfileValues,
 ): Promise<SavedProfile> {
 	await db.transaction(async (tx) => {
-		const fields = { ...values, updatedAt: new Date() };
+		// An omitted time zone keeps the stored one (the default on insert).
+		const { timeZone, ...rest } = values;
+		const fields = {
+			...rest,
+			...(timeZone === undefined ? {} : { timeZone }),
+			updatedAt: new Date(),
+		};
 		await tx
 			.insert(profiles)
 			.values({ userSub: sub, ...fields })
 			.onConflictDoUpdate({ target: profiles.userSub, set: fields });
-		// Roles are ranked by the Profile, so the User's Roles list refreshes too.
-		await publishToUser(tx, sub, [profileKeys.all, meKeys.all, jobsKeys.all]);
+		// Roles are ranked by the Profile, so the User's Roles list refreshes
+		// too; the Brief page shows the time zone.
+		await publishToUser(tx, sub, [
+			profileKeys.all,
+			meKeys.all,
+			jobsKeys.all,
+			briefKeys.all,
+		]);
 	});
 	return {
 		ok: true,

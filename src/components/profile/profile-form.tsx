@@ -1,7 +1,7 @@
 /**
- * The Profile form (`profile.fields`, `draft.probe-template`): level,
- * current pay, the private Floor, target locations, stack and the Probe
- * Reply template. Used by onboarding and Settings. A template that stops
+ * The Profile form (`profile.fields`, `draft.probe-template`,
+ * `autoprobe.time-zone`): level, current pay, the private Floor, target
+ * locations, stack, time zone and the Probe Reply template. Used by onboarding and Settings. A template that stops
  * asking about a topic shows a warning while editing and still saves.
  */
 import { type FormEvent, useId, useState } from "react";
@@ -21,6 +21,7 @@ import {
 	formatPounds,
 	PrivateTag,
 	parsePounds,
+	TimeZoneField,
 } from "./fields";
 import { FloorField } from "./floor-field";
 
@@ -56,6 +57,7 @@ export function ProfileForm({
 	const [locations, setLocations] = useState<string[]>(initial.targetLocations);
 	const [stack, setStack] = useState(initial.stack.join(", "));
 	const [template, setTemplate] = useState(initial.probeTemplate);
+	const [timeZone, setTimeZone] = useState(initial.timeZone);
 	const [problem, setProblem] = useState<string | null>(null);
 	const missing = missingProbeTopics(template);
 
@@ -83,6 +85,7 @@ export function ProfileForm({
 				.map((s) => s.trim())
 				.filter(Boolean),
 			probeTemplate: template,
+			timeZone,
 		};
 		const parsed = formSchema.safeParse(values);
 		if (!parsed.success) {
@@ -170,15 +173,22 @@ export function ProfileForm({
 				</div>
 			</fieldset>
 
-			<Field id={`${id}-stack`} label="Stack" hint="Comma separated.">
-				<input
-					id={`${id}-stack`}
-					className={controlClass}
-					autoComplete="off"
-					value={stack}
-					onChange={(e) => setStack(e.target.value)}
+			<div className="grid gap-5 desk:grid-cols-2">
+				<Field id={`${id}-stack`} label="Stack" hint="Comma separated.">
+					<input
+						id={`${id}-stack`}
+						className={controlClass}
+						autoComplete="off"
+						value={stack}
+						onChange={(e) => setStack(e.target.value)}
+					/>
+				</Field>
+				<TimeZoneField
+					id={`${id}-tz`}
+					value={timeZone}
+					onChange={setTimeZone}
 				/>
-			</Field>
+			</div>
 
 			<Field
 				id={`${id}-template`}

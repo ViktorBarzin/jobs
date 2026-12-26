@@ -5,6 +5,7 @@
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { isIanaTimeZone } from "#/lib/send-window";
 
 export const MAX_PAY_GBP = 10_000_000;
 export const MAX_TARGET_LOCATIONS = 10;
@@ -41,6 +42,12 @@ export const profileInput = z.object({
 		.min(1, "the Probe Reply template is empty")
 		.max(MAX_PROBE_TEMPLATE),
 	digestEnabled: z.boolean(),
+	/** IANA name for the Auto Probe send window (spec 002 `autoprobe.time-zone`); omitted keeps the stored one. */
+	timeZone: z
+		.string()
+		.trim()
+		.refine(isIanaTimeZone, "is not a time zone, e.g. Europe/London")
+		.optional(),
 });
 
 export type ProfileInput = z.input<typeof profileInput>;

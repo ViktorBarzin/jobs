@@ -1,19 +1,24 @@
 /**
  * The queue of Recruiter Threads, as the Tide mock's left pane: company and
- * age, the role, the recruiter and agency or in-house, and the state, with
- * waiting Drafts in blue. The open thread has the inset blue edge.
+ * age, the role, the Fit with its reason, the recruiter and agency or
+ * in-house, and the state ("Sends at 11:12" for a scheduled Auto Probe),
+ * with waiting Drafts in blue. The open thread has the inset blue edge.
  */
 import { Link } from "@tanstack/react-router";
 
 import type { InboxThread } from "#/server/inbox/inbox.functions";
+import { FitChip } from "./fit-chip";
 import { age, isWaiting, stateLabel } from "./format";
 
 export function ThreadList({
 	threads,
 	selectedId,
+	timeZone,
 }: {
 	threads: InboxThread[];
 	selectedId: string | null;
+	/** The User's, for "Sends at". */
+	timeZone: string;
 }) {
 	return (
 		<ul data-testid="inbox-threads" aria-label="Recruiter Threads">
@@ -22,6 +27,7 @@ export function ThreadList({
 					key={thread.id}
 					thread={thread}
 					selected={thread.id === selectedId}
+					timeZone={timeZone}
 				/>
 			))}
 		</ul>
@@ -31,9 +37,11 @@ export function ThreadList({
 function ThreadRow({
 	thread,
 	selected,
+	timeZone,
 }: {
 	thread: InboxThread;
 	selected: boolean;
+	timeZone: string;
 }) {
 	const waiting = isWaiting(thread.draft);
 	return (
@@ -56,12 +64,19 @@ function ThreadRow({
 					</small>
 				</div>
 				<div className="truncate">{thread.roleTitle ?? thread.subject}</div>
+				{thread.fit ? (
+					<div className="mt-1">
+						<FitChip fit={thread.fit} reason={thread.fitReason} />
+					</div>
+				) : null}
 				<div className="mt-1 flex justify-between gap-3 text-xs text-mut">
 					<span className="min-w-0 truncate">
 						{thread.recruiterName} ·{" "}
 						{thread.recruiterKind === "agency" ? "Agency" : "In-house"}
 					</span>
 					<span
+						suppressHydrationWarning
+						data-testid="thread-row-state"
 						className={`shrink-0 ${
 							thread.draft?.state === "failed"
 								? "font-semibold text-bad"
@@ -70,7 +85,7 @@ function ThreadRow({
 									: ""
 						}`}
 					>
-						{stateLabel(thread)}
+						{stateLabel(thread, timeZone)}
 					</span>
 				</div>
 			</Link>

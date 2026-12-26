@@ -26,6 +26,7 @@
 		"@aws-sdk/lib-storage": "^3.1171.0",
 		"@fontsource-variable/dm-sans": "5.3.1",
 		"@fontsource-variable/manrope": "5.3.2",
+		"@modelcontextprotocol/sdk": "1.32.3",
 		"@sentry/browser": "^11.10.0",
 		"@sentry/bun": "^11.10.0",
 		"@tailwindcss/vite": "^4.1.18",

@@ -7,14 +7,19 @@
  * 2. One transaction deletes every row filed under the User's `sub`, their
  *    `member_checks` row and their `auth_user` (sessions and accounts
  *    cascade), and unlinks the companies they added. Comp Points keep
- *    `seen_by_users` and Market Buckets keep `user_count` (ADR-0003).
+ *    `seen_by_users` and Market Buckets keep `user_count` (ADR-0003). Their
+ *    Setup Interviews, API Keys and API rate counts go too (spec 002
+ *    `account.delete`, spec 003 `apikey.deleted-with-account`).
  */
 import { getLogger } from "@viktorbarzin/log";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 
+import { subBucket } from "../agent/rate-limit.server";
 import { decryptSecret } from "../crypto.server";
 import {
 	accessRequests,
+	apiKeys,
+	apiRateCounts,
 	authAccount,
 	authUser,
 	companies,
@@ -29,6 +34,7 @@ import {
 	oauthStates,
 	profiles,
 	recruiterThreads,
+	setupInterviews,
 } from "../db/schema.server";
 import type { Db } from "../db.server";
 import type { GoogleApi } from "../externals/types";
@@ -94,6 +100,21 @@ export async function deleteAccountData(
 		await tx.delete(llmUsage).where(eq(llmUsage.userSub, sub));
 		await tx.delete(digestSends).where(eq(digestSends.userSub, sub));
 		await tx.delete(oauthStates).where(eq(oauthStates.userSub, sub));
+		await tx.delete(setupInterviews).where(eq(setupInterviews.userSub, sub));
+		// Rate buckets are `sub:<sub>` and `key:<id>` (rate-limit.server.ts).
+		const keyBuckets = tx
+			.select({ bucket: sql<string>`'key:' || ${apiKeys.id}::text` })
+			.from(apiKeys)
+			.where(eq(apiKeys.userSub, sub));
+		await tx
+			.delete(apiRateCounts)
+			.where(
+				or(
+					eq(apiRateCounts.bucket, subBucket(sub)),
+					inArray(apiRateCounts.bucket, keyBuckets),
+				),
+			);
+		await tx.delete(apiKeys).where(eq(apiKeys.userSub, sub));
 		await tx.delete(profiles).where(eq(profiles.userSub, sub));
 		await tx
 			.update(companies)

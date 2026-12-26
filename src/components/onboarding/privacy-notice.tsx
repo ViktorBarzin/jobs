@@ -43,7 +43,10 @@ export function PrivacyNotice() {
 			<Section title="Your mail">
 				<ul className="list-disc space-y-1.5 pl-5">
 					<li>Read only with your LLM Key, on your key.</li>
-					<li>Nothing is sent without your Approval.</li>
+					<li>
+						Nothing is sent without your Approval, unless you turn on Auto
+						Probe.
+					</li>
 					<li>Disconnect deletes the credentials and revokes Google access.</li>
 				</ul>
 			</Section>

@@ -55,3 +55,52 @@ export function parsePounds(raw: string): number | null | "invalid" {
 export function formatPounds(value: number | null): string {
 	return value === null ? "" : String(value);
 }
+
+/** IANA zones the browser knows, for the time zone suggestions; empty where unsupported. */
+function knownTimeZones(): string[] {
+	try {
+		return Intl.supportedValuesOf("timeZone");
+	} catch {
+		return [];
+	}
+}
+
+/**
+ * The Profile's time zone (spec 002 `autoprobe.time-zone`): an IANA name,
+ * with the browser's zones as suggestions. Auto Probes send Monday to
+ * Friday, 08:00 to 19:00, in it.
+ */
+export function TimeZoneField({
+	id,
+	value,
+	onChange,
+}: {
+	id: string;
+	value: string;
+	onChange: (value: string) => void;
+}) {
+	const listId = `${id}-zones`;
+	return (
+		<Field
+			id={id}
+			label="Time zone"
+			hint="Auto Probes send weekdays 08:00 to 19:00 here."
+		>
+			<input
+				id={id}
+				className={controlClass}
+				autoComplete="off"
+				spellCheck={false}
+				list={listId}
+				placeholder="Europe/London"
+				value={value}
+				onChange={(e) => onChange(e.target.value)}
+			/>
+			<datalist id={listId}>
+				{knownTimeZones().map((zone) => (
+					<option key={zone} value={zone} />
+				))}
+			</datalist>
+		</Field>
+	);
+}

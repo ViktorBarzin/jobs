@@ -14,6 +14,10 @@ import type { DraftCheck } from "../drafts/compose";
 import { webJobs } from "../jobs/send.server";
 import { hasLlm, requireUserSub } from "../me.server";
 import {
+	type CancelAutoProbeResult,
+	cancelAutoProbeFor,
+} from "./auto-probe-state.server";
+import {
 	type ApproveResult,
 	approveDraftFor,
 	checkDraftText,
@@ -26,6 +30,7 @@ import {
 } from "./inbox.server";
 
 export type { DraftCheck } from "../drafts/compose";
+export type { CancelAutoProbeResult } from "./auto-probe-state.server";
 export type {
 	ApproveResult,
 	DraftView,
@@ -104,4 +109,18 @@ export const checkDraft = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<DraftCheck[]> => {
 		const { sub } = await requireUserSub(getRequest());
 		return checkDraftText(pool.getDb(), sub, data.draftId, data.body);
+	});
+
+/** Cancel a scheduled Auto Probe: the Draft then waits for Approval (spec 002 `autoprobe.cancel`). */
+export const cancelAutoProbe = createServerFn({ method: "POST" })
+	.validator(z.object({ draftId }))
+	.handler(async ({ data }): Promise<CancelAutoProbeResult> => {
+		const request = getRequest();
+		const { sub } = await requireUserSub(request);
+		return cancelAutoProbeFor(
+			pool.getDb(),
+			sub,
+			data.draftId,
+			sourceOf(request),
+		);
 	});

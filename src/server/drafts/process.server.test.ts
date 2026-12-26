@@ -585,3 +585,136 @@ test("corpusMessage dates a fixture by its days-ago header", async () => {
 		20,
 	);
 });
+
+describe.skipIf(!testAdminUrl)("Fit (spec 002)", () => {
+	const BRIEF =
+		"Looking for Staff roles. Senior only at £312k total or more. Fit: AI labs and trading firms. Maybe: any other company.";
+	const ON = { enabledAt: new Date(NOW.getTime() - 86_400_000) };
+
+	test("fit.label, fit.set-once, brief.fit-input: with a Brief the first mail gets Fit and a one-line reason, judged on the Brief and Profile but never the Floor, and a later message leaves it", async () => {
+		const sub = "fit-user";
+		const { mailboxId } = await seedUser(world, sub, {
+			brief: BRIEF,
+			floorGbp: 234_567,
+			currentPayGbp: 187_654,
+		});
+		const first = await deliver(world, sub, mailboxId, "agency-no-band");
+		const before = world.llm.calls().length;
+		const outcome = await processThread(world.deps, first);
+		expect(outcome).toMatchObject({ draft: { kind: "probe" } });
+		const thread = await threadOf(first.threadId);
+		expect(thread.fit).toBe("maybe");
+		expect(thread.fitReason).toBe(
+			"Staff backend role at an analytics company: not an AI lab or trading firm.",
+		);
+		const [extract] = world.llm.calls().slice(before);
+		expect(extract?.purpose).toBe("extract");
+		expect(extract?.user).toContain(`<brief>${BRIEF}</brief>`);
+		expect(extract?.user).toContain(
+			"<profile>level: senior; locations: not stated; stack: not stated</profile>",
+		);
+		expect(extract?.user).not.toMatch(/234|187/);
+		expect(extract?.system).toContain('When unsure, answer "maybe".');
+
+		const second = await deliver(world, sub, mailboxId, "answer-no-number", {
+			threadId: first.threadId,
+		});
+		const mid = world.llm.calls().length;
+		await processThread(world.deps, second);
+		const [later] = world.llm.calls().slice(mid);
+		expect(later?.user).not.toContain("<brief>");
+		expect(await threadOf(first.threadId)).toMatchObject({
+			fit: "maybe",
+			fitReason: thread.fitReason,
+		});
+	});
+
+	test("fit.decline-draft, autoprobe.probe-only: Not a fit gets a decline Draft from the Follow-up prompt, waiting for Approval even with Auto Probe on", async () => {
+		const sub = "decline-user";
+		const { mailboxId } = await seedUser(world, sub, {
+			brief: BRIEF,
+			autoProbe: ON,
+		});
+		const delivered = await deliver(world, sub, mailboxId, "in-house-band-gbp");
+		const before = world.llm.calls().length;
+		const jobsBefore = world.jobs.length;
+		const outcome = await processThread(world.deps, delivered);
+		expect(outcome).toMatchObject({
+			draft: { kind: "decline", variant: "decline", autoSendAt: null },
+		});
+		const calls = world.llm.calls().slice(before);
+		expect(calls.map((c) => c.purpose)).toEqual(["extract", "follow_up"]);
+		expect(calls[1]?.user).toContain("Variant: decline");
+		expect(calls[1]?.system).toContain("Variant decline:");
+		const [draft] = await draftsOf(delivered.threadId);
+		expect(draft).toMatchObject({
+			kind: "decline",
+			state: "waiting",
+			autoSendAt: null,
+		});
+		expect(draft?.bodyGenerated).toContain("not a fit for me");
+		expect(world.jobs.slice(jobsBefore)).toHaveLength(0);
+		expect((await threadOf(delivered.threadId)).fit).toBe("not_fit");
+	});
+
+	test("fit.decline-draft: a later recruiter message on a Not a fit thread with its decline ignored gets a decline Draft, not a Probe Reply", async () => {
+		const sub = "decline-again-user";
+		const { mailboxId } = await seedUser(world, sub, {
+			brief: BRIEF,
+			autoProbe: ON,
+		});
+		const first = await deliver(world, sub, mailboxId, "in-house-band-gbp");
+		await processThread(world.deps, first);
+		const [declined] = await draftsOf(first.threadId);
+		expect(declined?.kind).toBe("decline");
+		await world.db
+			.update(drafts)
+			.set({ state: "ignored" })
+			.where(eq(drafts.threadId, first.threadId));
+
+		const second = await deliver(world, sub, mailboxId, "answer-no-number", {
+			threadId: first.threadId,
+		});
+		const outcome = await processThread(world.deps, second);
+		expect(outcome).toMatchObject({
+			draft: { kind: "decline", variant: "decline", autoSendAt: null },
+		});
+		expect((await threadOf(first.threadId)).fit).toBe("not_fit");
+	});
+
+	test("fit.no-brief: without a Brief no Fit is asked for or stored, and the Probe Reply follows spec 001", async () => {
+		const sub = "no-brief-user";
+		const { mailboxId } = await seedUser(world, sub);
+		const delivered = await deliver(world, sub, mailboxId, "in-house-band-gbp");
+		const before = world.llm.calls().length;
+		const outcome = await processThread(world.deps, delivered);
+		expect(outcome).toMatchObject({
+			draft: { kind: "probe", autoSendAt: null },
+		});
+		const [extract] = world.llm.calls().slice(before);
+		expect(extract?.user).not.toContain("<brief>");
+		expect(extract?.system).not.toContain("fit_reason");
+		const thread = await threadOf(delivered.threadId);
+		expect(thread.fit).toBeNull();
+		expect(thread.fitReason).toBeNull();
+	});
+
+	test("fit.label: a failed extract leaves no Fit, and the Probe Reply waits for Approval", async () => {
+		const sub = "fit-failed-user";
+		const { mailboxId } = await seedUser(world, sub, {
+			brief: BRIEF,
+			autoProbe: ON,
+		});
+		scriptLlmErrors(world.stateDir, [
+			{ class: "bad_output", status: null, message: "not JSON", sub },
+		]);
+		const delivered = await deliver(world, sub, mailboxId, "total-only");
+		const outcome = await processThread(world.deps, delivered);
+		expect(outcome).toMatchObject({
+			draft: { kind: "probe", autoSendAt: null },
+		});
+		const thread = await threadOf(delivered.threadId);
+		expect(thread.extractStatus).toBe("extract_failed");
+		expect(thread.fit).toBeNull();
+	});
+});

@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { PgBoss } from "pg-boss";
 
-import { oauthStates } from "../db/schema.server";
+import { apiRateCounts, oauthStates } from "../db/schema.server";
 import { externals } from "../externals/index.server";
 import {
 	createTestDb,
@@ -117,7 +117,7 @@ describe.skipIf(!testAdminUrl)("the worker", () => {
 			expect(queue?.policy).toBe(QUEUES[name].policy);
 			expect(queue?.retryLimit).toBe(0);
 		}
-		expect(QUEUE_NAMES).toHaveLength(17);
+		expect(QUEUE_NAMES).toHaveLength(20);
 	});
 
 	test("sets every schedule with its time zone", async () => {
@@ -205,6 +205,28 @@ describe.skipIf(!testAdminUrl)("the worker", () => {
 		expect(await boss.findJobs("draft.send", { key: draftId })).toHaveLength(1);
 	});
 
+	test("draft.auto-probe: a job held from Fri 18:30 to Mon 08:00 (about 62 hours) stays created and is kept past its start", async () => {
+		const send = bossSender(async () => boss);
+		const draftId = "2f3e4d5c-6b7a-4891-8a2b-3c4d5e6f7a8b";
+		const startAfter = new Date(Date.now() + 61.5 * 60 * 60 * 1000);
+		const id = await send.send("draft.auto-probe", { draftId }, { startAfter });
+		if (!id) throw new Error("job not sent");
+		// One per Draft: a second schedule of the same Draft is refused.
+		expect(
+			await send.send("draft.auto-probe", { draftId }, { startAfter }),
+		).toBeNull();
+		const [job] = await boss.findJobs("draft.auto-probe", { where: { id } });
+		expect(job?.state).toBe("created");
+		expect(job?.singletonKey).toBe(draftId);
+		expect(job?.retryLimit).toBe(0);
+		expect(job?.startAfter.getTime()).toBe(startAfter.getTime());
+		// pg-boss deletes a created job at keep_until: start_after plus the
+		// queue's retention (14 days by default), so the wait is safe.
+		expect(
+			(job?.keepUntil.getTime() ?? 0) - startAfter.getTime(),
+		).toBeGreaterThanOrEqual(13 * 24 * 60 * 60 * 1000);
+	});
+
 	test("maintenance.sweep deletes expired oauth states", async () => {
 		await database.db.insert(oauthStates).values([
 			{
@@ -230,5 +252,20 @@ describe.skipIf(!testAdminUrl)("the worker", () => {
 			.from(oauthStates)
 			.where(eq(oauthStates.userSub, "u"));
 		expect(left).toEqual([{ state: "live" }]);
+	});
+
+	test("maintenance.sweep deletes API rate counts over an hour old", async () => {
+		const now = Date.now();
+		await database.db.insert(apiRateCounts).values([
+			{ bucket: "key:old", minute: new Date(now - 61 * 60_000), count: 5 },
+			{ bucket: "key:recent", minute: new Date(now - 59 * 60_000), count: 5 },
+		]);
+		const id = await bossSender(async () => boss).send("maintenance.sweep", {});
+		if (!id) throw new Error("job not sent");
+		expect(await settled("maintenance.sweep", id)).toBe("completed");
+		const left = await database.db
+			.select({ bucket: apiRateCounts.bucket })
+			.from(apiRateCounts);
+		expect(left).toEqual([{ bucket: "key:recent" }]);
 	});
 });

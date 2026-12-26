@@ -16,17 +16,31 @@
  * first call, so a stop, a throw or an expired job leaves it `pending`, and
  * `requeueUnprocessed` sends it again on the next `draft.reconcile`: the stop
  * lasts for the current run only.
+ *
+ * Fit and Auto Probe (spec 002 contracts/auto-probe.md). With a Brief, the
+ * thread's first recruiter message is extracted with the Brief, and its Fit
+ * and reason are stored in the transaction that first stores the extract
+ * (`fit.set-once`). A Not a fit thread gets a `decline` Draft in place of the
+ * Probe Reply (`fit.decline-draft`). An eligible Probe Reply
+ * (`autoprobe.eligible`) gets `auto_send_at` and a `draft.auto-probe` job
+ * through the same transaction, under the cap (`autoprobe.daily-cap`); the
+ * Profile row is locked first, so scheduling, the send and the switch-off
+ * see one another's writes. Follow-up Replies and declines are never
+ * scheduled (`autoprobe.probe-only`). A new recruiter message clears
+ * `auto_send_at` on the thread's open Draft, which then waits for Approval.
  */
 import { getLogger } from "@viktorbarzin/log";
-import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { locationBucket, UNSPECIFIED_LOCATION } from "#/lib/location";
 import { hasAmount, type StatedPay } from "#/lib/pay";
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
-import { inboxKeys } from "#/lib/query-keys";
+import { briefKeys, inboxKeys } from "#/lib/query-keys";
+import { autoProbeSendAt } from "#/lib/send-window";
 import { findOrCreateCompany } from "../companies.server";
 import {
 	type Draft,
 	drafts,
+	type Fit,
 	type FollowUpVariant,
 	llmKeys,
 	mailboxes,
@@ -34,22 +48,27 @@ import {
 	recruiterThreads,
 	threadMessages,
 } from "../db/schema.server";
+import type { Tx } from "../db.server";
 import { isLlmError, type LlmError } from "../externals/llm-error";
 import { toGbp } from "../fx.server";
+import { autoProbeCountOnLocalDay } from "../inbox/auto-probe-state.server";
 import { clearLlmError, noteLlmError } from "../llm-status.server";
 import { publishToUser } from "../publish.server";
 import type { WorkerDeps } from "../seams";
 import {
 	chooseVariant,
 	defaultProbe,
+	draftChecks,
 	fillProbe,
 	firstName,
+	namesSafeToAutoSend,
 	payTop,
 	type ReplyNames,
 } from "./compose";
 import type { Extracted } from "./extract";
 import { extractMessage, writeFollowUp } from "./generate.server";
 import { type GuardInput, guardDraft } from "./guard";
+import type { FitProfile } from "./prompts.server";
 
 const log = getLogger("jobs.drafts");
 
@@ -72,9 +91,45 @@ export type ProcessOutcome =
 				id: string;
 				kind: Draft["kind"];
 				variant: FollowUpVariant | null;
+				/** Set when the Draft was scheduled as an Auto Probe. */
+				autoSendAt: Date | null;
 			} | null;
 			compPointId: string | null;
 	  };
+
+/** The Profile columns scheduling reads, from the row locked in its transaction. */
+interface AutoProbeProfile {
+	brief: string | null;
+	autoProbeEnabled: boolean;
+	autoProbeEnabledAt: Date | null;
+	autoProbeDailyCap: number;
+	timeZone: string;
+}
+
+/**
+ * `autoprobe.eligible` past the Draft itself: a Fit or Maybe thread from
+ * live mail, Auto Probe on (which needs a Brief), and the recruiter message
+ * no older than 14 days and not before the switch-on.
+ */
+export function autoProbeEligible(input: {
+	fit: Fit | null;
+	origin: string;
+	messageAt: Date;
+	now: Date;
+	profile: AutoProbeProfile | null;
+}): boolean {
+	const { profile } = input;
+	if (input.fit !== "fit" && input.fit !== "maybe") return false;
+	if (input.origin !== "live") return false;
+	if (!profile?.autoProbeEnabled || profile.brief === null) return false;
+	if (!profile.autoProbeEnabledAt) return false;
+	if (input.messageAt.getTime() < profile.autoProbeEnabledAt.getTime())
+		return false;
+	return (
+		input.messageAt.getTime() >=
+		input.now.getTime() - DRAFT_MAX_AGE_DAYS * DAY_MS
+	);
+}
 
 /** "Alex Morgan <alex@x>, other@y": the display name of the mailbox's own address. */
 export function userFirstNameOf(
@@ -187,15 +242,6 @@ export async function processThread(
 	const stoppedBy = await recentStop(deps, sub);
 	if (stoppedBy) return { kind: "stopped", error: stoppedBy };
 
-	let extracted: Extracted | null = null;
-	try {
-		extracted = await extractMessage(llm, message);
-	} catch (err) {
-		if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
-		if (!isLlmError(err) || err.class === "transient") throw err;
-		log.warn("extract gave bad output twice", { thread_id: thread.id });
-	}
-
 	const [profile] = await db
 		.select()
 		.from(profiles)
@@ -205,6 +251,31 @@ export async function processThread(
 		.from(threadMessages)
 		.where(eq(threadMessages.threadId, thread.id))
 		.orderBy(threadMessages.at);
+	// The thread is first sorted on its first recruiter message: only then,
+	// and only with a Brief, is its Fit asked for (`fit.set-once`).
+	const firstSort =
+		thread.fit === null &&
+		messages.find((m) => m.direction === "in")?.id === message.id;
+	const brief = profile?.brief ?? null;
+	const fitInput =
+		firstSort && brief !== null
+			? { brief, profile: fitProfileOf(profile ?? null) }
+			: undefined;
+
+	let extracted: Extracted | null = null;
+	try {
+		extracted = await extractMessage(llm, message, fitInput);
+	} catch (err) {
+		if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
+		if (!isLlmError(err) || err.class === "transient") throw err;
+		log.warn("extract gave bad output twice", { thread_id: thread.id });
+	}
+	// A failed extract leaves no Fit; the Probe Reply then waits for Approval.
+	const fit: { fit: Fit; reason: string | null } | null =
+		fitInput && extracted?.fit
+			? { fit: extracted.fit, reason: extracted.fitReason }
+			: null;
+
 	const history = await db
 		.select()
 		.from(drafts)
@@ -246,13 +317,29 @@ export async function processThread(
 		["waiting", "sending", "failed"].includes(d.state),
 	);
 	const sentBefore = history.some((d) => d.state === "sent");
+	// The Fit stored on an earlier sort still holds: a later message on a
+	// Not a fit thread gets a decline Draft too (`fit.decline-draft`).
+	const threadFit = fit?.fit ?? thread.fit;
 	let draft: {
 		kind: Draft["kind"];
 		variant: FollowUpVariant | null;
 		body: string;
 	} | null = null;
 	if (!tooOld && !open) {
-		if (!sentBefore) {
+		if (!sentBefore && threadFit === "not_fit") {
+			try {
+				const written = await writeFollowUp(
+					llm,
+					{ variant: "decline", names, lastMessage: message.bodyText },
+					guard,
+				);
+				log.info("decline written", { source: written.source });
+				draft = { kind: "decline", variant: "decline", body: written.body };
+			} catch (err) {
+				if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
+				throw err;
+			}
+		} else if (!sentBefore) {
 			const own = fillProbe(
 				profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE,
 				names,
@@ -287,6 +374,38 @@ export async function processThread(
 	}
 
 	return db.transaction(async (tx) => {
+		// Locked first: the cap count, the send's recheck and the switch-off
+		// all hold this row, so none of them sees half of another.
+		const [locked] = await tx
+			.select({
+				brief: profiles.brief,
+				autoProbeEnabled: profiles.autoProbeEnabled,
+				autoProbeEnabledAt: profiles.autoProbeEnabledAt,
+				autoProbeDailyCap: profiles.autoProbeDailyCap,
+				timeZone: profiles.timeZone,
+			})
+			.from(profiles)
+			.where(eq(profiles.userSub, sub))
+			.for("update");
+
+		// The recruiter wrote again: a scheduled Auto Probe waits for Approval.
+		const unscheduled = await tx
+			.update(drafts)
+			.set({ autoSendAt: null })
+			.where(
+				and(
+					eq(drafts.threadId, thread.id),
+					eq(drafts.state, "waiting"),
+					isNotNull(drafts.autoSendAt),
+					ne(drafts.replyToMessageId, message.id),
+				),
+			)
+			.returning({ id: drafts.id });
+		if (unscheduled.length > 0)
+			log.info("auto probe cancelled by a new recruiter message", {
+				thread_id: thread.id,
+			});
+
 		let companyId = thread.companyId;
 		if (extracted?.company) {
 			const company = await findOrCreateCompany(tx, extracted.company);
@@ -316,8 +435,24 @@ export async function processThread(
 			id: string;
 			kind: Draft["kind"];
 			variant: FollowUpVariant | null;
+			autoSendAt: Date | null;
 		} | null = null;
 		if (draft) {
+			const autoSendAt =
+				draft.kind === "probe"
+					? await autoProbeSlot(tx, {
+							sub,
+							body: draft.body,
+							names,
+							guard,
+							// Only on the first sort: a Probe Reply after an ignored one is never sent unasked.
+							fit: fit?.fit ?? null,
+							origin: thread.origin,
+							messageAt: message.at,
+							now,
+							profile: locked ?? null,
+						})
+					: null;
 			const [inserted] = await tx
 				.insert(drafts)
 				.values({
@@ -328,11 +463,30 @@ export async function processThread(
 					replyToMessageId: message.id,
 					bodyGenerated: draft.body,
 					state: "waiting",
+					autoSendAt,
 				})
 				.onConflictDoNothing()
 				.returning({ id: drafts.id });
-			if (inserted)
-				made = { id: inserted.id, kind: draft.kind, variant: draft.variant };
+			if (inserted) {
+				made = {
+					id: inserted.id,
+					kind: draft.kind,
+					variant: draft.variant,
+					autoSendAt: null,
+				};
+				if (autoSendAt) {
+					await deps.send.send(
+						"draft.auto-probe",
+						{ draftId: inserted.id },
+						{ tx, startAfter: autoSendAt },
+					);
+					made.autoSendAt = autoSendAt;
+					log.info("auto probe scheduled", {
+						thread_id: thread.id,
+						auto_send_at: autoSendAt.toISOString(),
+					});
+				}
+			}
 		}
 
 		const state = made
@@ -359,6 +513,7 @@ export async function processThread(
 							statedPay: mergePay(thread.statedPay, pay),
 							summary: extracted.summary || thread.summary,
 							extractStatus: "ok" as const,
+							...(fit ? { fit: fit.fit, fitReason: fit.reason } : {}),
 						}
 					: { extractStatus: "extract_failed" as const }),
 				state,
@@ -366,9 +521,68 @@ export async function processThread(
 			})
 			.where(eq(recruiterThreads.id, thread.id));
 		if (extracted) await clearLlmError(tx, sub);
-		await publishToUser(tx, sub, [inboxKeys.all, inboxKeys.thread(thread.id)]);
+		await publishToUser(tx, sub, [
+			inboxKeys.all,
+			inboxKeys.thread(thread.id),
+			...(made?.autoSendAt ? [briefKeys.all] : []),
+		]);
 		return { kind: "done" as const, draft: made, compPointId };
 	});
+}
+
+function fitProfileOf(
+	profile: {
+		level: string | null;
+		targetLocations: string[];
+		stack: string[];
+	} | null,
+): FitProfile {
+	return {
+		level: profile?.level ?? null,
+		targetLocations: profile?.targetLocations ?? [],
+		stack: profile?.stack ?? [],
+	};
+}
+
+/**
+ * When a new Probe Reply sends as an Auto Probe, or null when it waits for
+ * Approval: eligible (`autoprobe.eligible`), the filled-in names look like
+ * names (`namesSafeToAutoSend`), all three Draft checks pass,
+ * and the cap of `sendAt`'s local day has room (`autoprobe.daily-cap`).
+ * Inside the transaction that holds the Profile row.
+ */
+async function autoProbeSlot(
+	tx: Tx,
+	input: {
+		sub: string;
+		body: string;
+		names: ReplyNames;
+		guard: GuardInput;
+		fit: Fit | null;
+		origin: string;
+		messageAt: Date;
+		now: Date;
+		profile: AutoProbeProfile | null;
+	},
+): Promise<Date | null> {
+	const { profile } = input;
+	if (!profile || !autoProbeEligible(input)) return null;
+	if (!namesSafeToAutoSend(input.names)) return null;
+	const checks = draftChecks(
+		input.body,
+		"probe",
+		null,
+		guardDraft(input.body, input.guard),
+	);
+	if (!checks.every((c) => c.ok)) return null;
+	const sendAt = autoProbeSendAt(input.now, profile.timeZone);
+	const scheduled = await autoProbeCountOnLocalDay(
+		tx,
+		input.sub,
+		sendAt,
+		profile.timeZone,
+	);
+	return scheduled < profile.autoProbeDailyCap ? sendAt : null;
 }
 
 /**

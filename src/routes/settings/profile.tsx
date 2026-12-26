@@ -8,7 +8,7 @@ import {
 } from "#/components/profile/profile-form";
 import { Card } from "#/components/shell/app-shell";
 import { PROBE_REQUIRED_TOPICS } from "#/lib/probe-template";
-import { jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
+import { briefKeys, jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
 import { getProfile, saveProfile } from "#/server/profile/profile.functions";
 
 /**
@@ -33,8 +33,8 @@ function ProfileSettings() {
 			}),
 		onSuccess: () =>
 			Promise.all(
-				[profileKeys.all, meKeys.all, jobsKeys.all].map((queryKey) =>
-					queryClient.invalidateQueries({ queryKey }),
+				[profileKeys.all, meKeys.all, jobsKeys.all, briefKeys.all].map(
+					(queryKey) => queryClient.invalidateQueries({ queryKey }),
 				),
 			),
 	});

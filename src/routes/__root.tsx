@@ -21,8 +21,8 @@ interface RouterContext {
 	queryClient: QueryClient;
 }
 
-/** Shown to anyone, signed in or not: Google needs a public privacy URL. */
-const PUBLIC_PATHS = ["/privacy", "/goodbye", "/pending"];
+/** Shown to anyone, signed in or not: Google needs a public privacy URL, and agents read /agents signed out. */
+const PUBLIC_PATHS = ["/privacy", "/goodbye", "/pending", "/agents"];
 /** Outside the shell's navigation: the sign-up path and the way out. */
 const PLAIN_PATHS = [...PUBLIC_PATHS, "/onboarding"];
 

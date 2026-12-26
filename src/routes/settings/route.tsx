@@ -5,12 +5,14 @@ import { SubNav } from "#/components/shell/sub-nav";
 
 const TABS = [
 	{ to: "/settings/profile", label: "Profile" },
+	{ to: "/settings/brief", label: "Brief" },
 	{ to: "/settings/llm", label: "LLM Key" },
 	{ to: "/settings/mailboxes", label: "Mailboxes" },
+	{ to: "/settings/api-keys", label: "API Keys" },
 	{ to: "/settings/account", label: "Account" },
 ] as const;
 
-/** Settings: Profile, LLM Key, Connected Mailboxes and Account, as tabs. */
+/** Settings: Profile, Brief, LLM Key, Connected Mailboxes, API Keys and Account, as tabs. */
 export const Route = createFileRoute("/settings")({
 	component: SettingsLayout,
 });

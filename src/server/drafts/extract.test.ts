@@ -5,6 +5,7 @@
 import { describe, expect, test } from "bun:test";
 
 import extractFixtures from "../fakes/__fixtures__/llm/extract.json";
+import fitFixtures from "./__fixtures__/llm/fit.json";
 import { type ExtractAnswer, extractSchema, normaliseExtract } from "./extract";
 
 function answerFor(mail: string): ExtractAnswer {
@@ -82,5 +83,36 @@ describe("triage.extract-fields", () => {
 		const pay = normaliseExtract(answerFor("total-only")).pay;
 		expect(pay?.total).toEqual({ min: 260000, max: 320000 });
 		expect(pay?.base).toBeNull();
+	});
+});
+
+describe("fit.label", () => {
+	test("fit.label: an answer without fit or fit_reason reads as no Fit", () => {
+		const out = normaliseExtract(answerFor("agency-band-gbp"));
+		expect(out.fit).toBeNull();
+		expect(out.fitReason).toBeNull();
+	});
+
+	test("fit.label: every extract answer given with a Brief fits the schema and has a Fit and a reason", () => {
+		const withBrief = fitFixtures.entries.filter(
+			(e) => e.purpose === "extract" && "contains" in e,
+		);
+		expect(withBrief.length).toBeGreaterThanOrEqual(20);
+		for (const entry of withBrief) {
+			const out = normaliseExtract(extractSchema.parse(entry.answer));
+			expect(out.fit).not.toBeNull();
+			expect(out.fitReason?.length ?? 0).toBeGreaterThan(0);
+		}
+	});
+
+	test("fit.label: a reason over 200 characters is bad output", () => {
+		const answer = answerFor("agency-band-gbp");
+		expect(
+			extractSchema.safeParse({
+				...answer,
+				fit: "maybe",
+				fit_reason: "x".repeat(201),
+			}).success,
+		).toBe(false);
 	});
 });

@@ -2,7 +2,9 @@
  * What Jobs reads from one Recruiter Thread message (`triage.extract-fields`,
  * contracts/llm.md "Extract"): the schema the model answers in, and the
  * rules code applies after it, because the model gets them wrong often
- * enough to matter. Pure: no database, no network.
+ * enough to matter. With a Brief, the thread's first extract also answers
+ * its Fit and a one-line reason (spec 002 `fit.label`, contracts/auto-probe.md);
+ * an answer without them reads as no Fit. Pure: no database, no network.
  */
 import { z } from "zod";
 
@@ -13,6 +15,7 @@ import {
 	mapLevel,
 } from "#/lib/levels";
 import type { PayRange, StatedPay } from "#/lib/pay";
+import type { Fit } from "../db/schema.server";
 
 const range = z.object({
 	min: z.number().nullable(),
@@ -40,6 +43,9 @@ export const extractSchema = z.object({
 		text: z.string().nullable(),
 	}),
 	summary: z.string().max(300),
+	/** Against the User's Brief; asked for only when there is one. Absent reads as null. */
+	fit: z.enum(["fit", "maybe", "not_fit"]).nullable().default(null),
+	fit_reason: z.string().max(200).nullable().default(null),
 });
 
 export type ExtractAnswer = z.infer<typeof extractSchema>;
@@ -57,6 +63,10 @@ export interface Extracted {
 	/** Null when the message states no yearly amount. */
 	pay: StatedPay | null;
 	summary: string;
+	/** Null when the model gave none; kept only when the request carried a Brief. */
+	fit: Fit | null;
+	/** One line; null whenever `fit` is. */
+	fitReason: string | null;
 }
 
 /** Below this a yearly figure is read as thousands the model left unscaled ("£150k" as 150). */
@@ -118,6 +128,8 @@ export function normaliseExtract(answer: ExtractAnswer): Extracted {
 		stack: answer.stack.map((s) => s.trim()).filter(Boolean),
 		pay: normalisePay(answer.pay),
 		summary: answer.summary,
+		fit: answer.fit,
+		fitReason: answer.fit === null ? null : answer.fit_reason?.trim() || null,
 	};
 }
 

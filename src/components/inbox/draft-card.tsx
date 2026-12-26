@@ -7,19 +7,26 @@
  * Approval (`draft.no-user-numbers`), so the checklist is a convenience,
  * not the gate. The parent keys it on the Draft's id, state and text, so a
  * changed Draft starts over and a refetch never drops an edit in progress.
+ *
+ * A scheduled Auto Probe shows "Sends at HH:MM" in the User's time zone
+ * with Cancel, which turns it into a Draft waiting for Approval
+ * (`autoprobe.cancel`); Send, Edit and Ignore work as for any Draft, and
+ * Edit cancels the Auto Probe first.
  */
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { inboxKeys } from "#/lib/query-keys";
 import {
 	type ApproveResult,
 	approveDraft,
+	cancelAutoProbe,
 	checkDraft,
 	type DraftCheck,
 	ignoreDraft,
 	type OpenDraftView,
 } from "#/server/inbox/inbox.functions";
-import { draftKindName } from "./format";
+import { draftKindName, sendsAtLabel } from "./format";
 
 const RECHECK_MS = 250;
 
@@ -30,14 +37,18 @@ export type DraftAction =
 export function DraftCard({
 	draft,
 	comp,
+	timeZone,
 	onDone,
 }: {
 	draft: OpenDraftView;
 	/** The one-line Comp summary shown over the bar on a phone. */
 	comp: string;
+	/** The User's, for "Sends at". */
+	timeZone: string;
 	onDone: (action: DraftAction) => void;
 }) {
 	const ids = useId();
+	const queryClient = useQueryClient();
 	const [editing, setEditing] = useState(false);
 	const [text, setText] = useState(draft.body);
 	const [checks, setChecks] = useState<DraftCheck[]>(draft.checks);
@@ -101,12 +112,27 @@ export function DraftCard({
 		},
 	});
 
+	const cancel = useMutation({
+		mutationFn: () => cancelAutoProbe({ data: { draftId: draft.id } }),
+		onSuccess: async (result) => {
+			if (!result.ok) setRefusal("This Auto Probe is no longer scheduled.");
+			await queryClient.invalidateQueries({ queryKey: inboxKeys.all });
+		},
+		onError: () => setRefusal("Could not cancel. Try again."),
+	});
+
 	const sending = draft.state === "sending";
+	const scheduled =
+		draft.state === "waiting" && draft.autoSendAt !== null
+			? draft.autoSendAt
+			: null;
 	const allOk = checks.every((c) => c.ok);
-	const busy = send.isPending || ignore.isPending;
+	const busy = send.isPending || ignore.isPending || cancel.isPending;
 	const canSend = !sending && !busy && !checking && allOk && text.trim() !== "";
 
 	function toggleEdit() {
+		// An edit is never overtaken by the scheduled send of the old text.
+		if (!editing && scheduled) cancel.mutate();
 		setEditing((on) => !on);
 		if (!editing) requestAnimationFrame(() => area.current?.focus());
 	}
@@ -118,6 +144,24 @@ export function DraftCard({
 					<h3 id={`${ids}-h`}>Draft</h3>
 					<b className="font-head text-a">{draftKindName(draft.kind)}</b>
 				</div>
+				{scheduled ? (
+					<div
+						data-testid="auto-probe"
+						className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-paper py-1 pr-1 pl-3"
+					>
+						<p className="font-semibold text-a" suppressHydrationWarning>
+							{sendsAtLabel(scheduled, timeZone)}
+						</p>
+						<button
+							type="button"
+							className="min-h-10 rounded-lg px-3 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)]"
+							onClick={() => cancel.mutate()}
+							disabled={busy}
+						>
+							{cancel.isPending ? "Cancelling" : "Cancel"}
+						</button>
+					</div>
+				) : null}
 				{draft.state === "failed" && draft.sendError ? (
 					<p role="alert" className="mt-2 text-sm font-semibold text-bad">
 						Not sent: {draft.sendError}

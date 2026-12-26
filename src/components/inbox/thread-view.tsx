@@ -1,6 +1,6 @@
 /**
  * One Recruiter Thread, as the Tide mock's reader: the company, who wrote
- * and when, the recruiter's mail, the extracted fields (Comp is always
+ * and when, its Fit with the reason, the recruiter's mail, the extracted fields (Comp is always
  * shown, "not stated" when missing), the Draft with its bar, and a region
  * for Company Research. The Floor never reaches this page
  * (`profile.floor-private`).
@@ -14,15 +14,19 @@ import type {
 	ThreadMessageView,
 } from "#/server/inbox/inbox.functions";
 import { type DraftAction, DraftCard } from "./draft-card";
+import { FitChip } from "./fit-chip";
 import { age, compLine, levelLabel, remoteName } from "./format";
 import { MessageBody } from "./message-body";
 
 export function ThreadView({
 	thread,
+	timeZone,
 	onDone,
 	research,
 }: {
 	thread: ThreadDetail;
+	/** The User's, for "Sends at". */
+	timeZone: string;
 	onDone: (action: DraftAction) => void;
 	/** Company Research for this thread; a placeholder region when not given. */
 	research?: ReactNode;
@@ -56,6 +60,11 @@ export function ThreadView({
 					<span suppressHydrationWarning> · {age(last.at)} ago</span>
 				) : null}
 			</div>
+			{thread.fit ? (
+				<div className="mt-2">
+					<FitChip fit={thread.fit} reason={thread.fitReason} wrap />
+				</div>
+			) : null}
 			<Messages messages={thread.messages} />
 			<dl className="my-2.5 flex flex-wrap gap-x-3 gap-y-1 border-y border-line py-2 text-[13px] desk:my-4.5 desk:grid desk:grid-cols-[2fr_1fr_1fr] desk:gap-2.5 desk:py-3.5 desk:text-[15px]">
 				{fields.map(([name, value]) => (
@@ -83,6 +92,7 @@ export function ThreadView({
 					key={`${thread.draft.id}:${thread.draft.state}:${thread.draft.body}`}
 					draft={thread.draft}
 					comp={comp}
+					timeZone={timeZone}
 					onDone={onDone}
 				/>
 			) : (

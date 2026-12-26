@@ -1,0 +1,72 @@
+{
+	"$comment": "Setup Interview rounds (spec 002 contracts/interview.md). Interview requests carry no <email> block, so entries match on 'contains' over the whole user message: the round tag the prompt writes. Round 1 and 2 ask questions; round 3 or later proposes.",
+	"entries": [
+		{
+			"purpose": "interview",
+			"contains": ["<round>1</round>"],
+			"answer": {
+				"kind": "questions",
+				"questions": [
+					{
+						"id": "roles",
+						"text": "What roles do you want next?",
+						"options": [
+							{ "label": "Staff platform or infra", "recommended": true },
+							{ "label": "Senior product backend", "recommended": false },
+							{ "label": "Engineering manager", "recommended": false }
+						]
+					},
+					{
+						"id": "pay",
+						"text": "What total pay makes a move worth it?",
+						"options": [
+							{ "label": "£250k or more", "recommended": false },
+							{ "label": "£300k or more", "recommended": true },
+							{ "label": "Pay is not the main thing", "recommended": false }
+						]
+					}
+				]
+			}
+		},
+		{
+			"purpose": "interview",
+			"contains": ["<round>2</round>"],
+			"answer": {
+				"kind": "questions",
+				"questions": [
+					{
+						"id": "companies",
+						"text": "Which companies count as Fit?",
+						"options": [
+							{ "label": "AI labs and trading firms", "recommended": true },
+							{ "label": "Any well-funded scale-up", "recommended": false },
+							{ "label": "Big tech only", "recommended": false }
+						]
+					},
+					{
+						"id": "location",
+						"text": "Where will you work?",
+						"options": [
+							{ "label": "London or remote UK", "recommended": true },
+							{ "label": "Remote anywhere", "recommended": false }
+						]
+					}
+				]
+			}
+		},
+		{
+			"purpose": "interview",
+			"contains": ["</round> of at most"],
+			"answer": {
+				"kind": "proposal",
+				"brief": "Looking for Staff platform or infra roles.\nTotal pay of £300k or more.\nFit: AI labs and trading firms. Maybe: any other company.\nLondon or remote UK.\nNot a fit: crypto, gambling, contract roles.",
+				"profile": {
+					"level": "staff",
+					"floorGbp": 300000,
+					"targetLocations": ["london", "remote_uk"],
+					"stack": ["TypeScript", "Kubernetes", "Postgres"]
+				}
+			}
+		}
+	]
+}

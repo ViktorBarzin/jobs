@@ -1,6 +1,7 @@
 /**
- * The two LLM steps of `thread.process`: extraction, and the Follow-up
- * Reply. The Follow-up passes the numbers guard and the style rules, gets
+ * The LLM steps of `thread.process`: extraction (with the Fit when a Brief
+ * is given), and the Follow-up Reply, whose `decline` variant also writes
+ * the decline Draft of a Not a fit thread (spec 002 `fit.decline-draft`). The Follow-up passes the numbers guard and the style rules, gets
  * one regeneration, then falls back to the fixed text of its variant
  * (contracts/llm.md, "Numbers guard"). An LlmError that stops the run is
  * thrown on; any other leaves the fixed text, so the User still has a Draft.
@@ -14,31 +15,35 @@ import { fixedFollowUp, type ReplyNames } from "./compose";
 import { type Extracted, extractSchema, normaliseExtract } from "./extract";
 import { type GuardInput, guardDraft, styleProblems } from "./guard";
 import {
-	EXTRACT_SYSTEM,
+	type ExtractPromptInput,
+	extractSystem,
 	extractUser,
+	type FitProfile,
 	FOLLOW_UP_SYSTEM,
 	followUpUser,
 } from "./prompts.server";
 
 const log = getLogger("jobs.drafts");
 
+/**
+ * One extract call. With `fit`, the request carries the Brief and the
+ * Profile facts and the answer keeps its Fit; without it any Fit the model
+ * volunteers is dropped, so a thread gets one only from a Brief.
+ */
 export async function extractMessage(
 	llm: Llm,
-	message: {
-		fromName: string;
-		fromAddr: string;
-		subject: string;
-		bodyText: string;
-	},
+	message: ExtractPromptInput,
+	fit?: { brief: string; profile: FitProfile },
 ): Promise<Extracted> {
 	const answer = await llm.json({
 		purpose: "extract",
-		system: EXTRACT_SYSTEM,
-		user: extractUser(message),
+		system: extractSystem(fit !== undefined),
+		user: extractUser(message, fit),
 		maxTokens: 1200,
 		schema: extractSchema,
 	});
-	return normaliseExtract(answer);
+	const extracted = normaliseExtract(answer);
+	return fit ? extracted : { ...extracted, fit: null, fitReason: null };
 }
 
 /** How the stored text came about; kept for logs and tests. */

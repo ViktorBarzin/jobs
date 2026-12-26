@@ -39,3 +39,9 @@ export type SourcesQueue =
 	| "fx.refresh";
 /** src/server/jobs (foundation) */
 export type MaintenanceQueue = "maintenance.sweep";
+/** src/server/drafts/auto-probe.server.ts (spec 002) */
+export type AutoProbeQueue = "draft.auto-probe";
+/** src/server/interview (spec 002) */
+export type InterviewQueue = "interview.round";
+/** src/server/agent (spec 003) */
+export type ApiKeyQueue = "apikey.notice";

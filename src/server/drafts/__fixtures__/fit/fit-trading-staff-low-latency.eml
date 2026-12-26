@@ -1,0 +1,19 @@
+From: Marcus Webb <marcus.webb@halyard-capital.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Staff Low-Latency Engineer, Halyard Capital
+Date: Tue, 15 Dec 2026 10:00:00 +0000
+Message-ID: <fit-trading-staff-low-latency@fixtures.jobs.example>
+X-Fit-Label: fit
+X-Fit-Rule: Fit: trading firms (Staff role, low latency)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear Alex,
+
+Halyard Capital is a quantitative trading firm in Canary Wharf. Our execution team is looking for a Staff Low-Latency Engineer to own the market data feed handlers and the order path, measured in nanoseconds, in modern C++ on Linux.
+
+It is an office-based role. Could we find twenty minutes this week?
+
+Regards,
+Marcus Webb

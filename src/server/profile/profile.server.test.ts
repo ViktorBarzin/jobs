@@ -70,8 +70,17 @@ describe("profile.fields: input ranges", () => {
 			{ stack: Array.from({ length: 31 }, (_, i) => `tool${i}`) },
 		],
 		["an empty template", { probeTemplate: "   " }],
+		["an unknown time zone", { timeZone: "Mars/Olympus" }],
+		["a UTC offset for a time zone", { timeZone: "+01:00" }],
 	])("refuses %s", (_name, change) => {
 		expect(profileInput.safeParse({ ...FULL, ...change }).success).toBe(false);
+	});
+
+	test("autoprobe.time-zone: a time zone is optional and must be an IANA name", () => {
+		expect(profileInput.parse(FULL).timeZone).toBeUndefined();
+		expect(
+			profileInput.parse({ ...FULL, timeZone: " Europe/Sofia " }).timeZone,
+		).toBe("Europe/Sofia");
 	});
 
 	test("the edges are allowed: £0, £10,000,000, 10 locations, 30 stack items", () => {
@@ -98,6 +107,7 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			stack: [],
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
+			timeZone: "Europe/London",
 		});
 		// Reading again does not reset it.
 		await saveProfile(database.db, "new-sub", profileInput.parse(FULL));
@@ -121,7 +131,27 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			stack: ["TypeScript", "Postgres", "Kubernetes"],
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
+			timeZone: "Europe/London",
 		});
+	});
+
+	test("autoprobe.time-zone: a save stores the time zone; one without it keeps the stored zone", async () => {
+		await saveProfile(
+			database.db,
+			"zoned",
+			profileInput.parse({ ...FULL, timeZone: "America/New_York" }),
+		);
+		expect((await getOrCreateProfile(database.db, "zoned")).timeZone).toBe(
+			"America/New_York",
+		);
+		await saveProfile(
+			database.db,
+			"zoned",
+			profileInput.parse({ ...FULL, floorGbp: 220_000 }),
+		);
+		const after = await getOrCreateProfile(database.db, "zoned");
+		expect(after.timeZone).toBe("America/New_York");
+		expect(after.floorGbp).toBe(220_000);
 	});
 
 	test("draft.probe-template: a template that drops topics is saved, with a warning naming them", async () => {

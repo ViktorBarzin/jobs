@@ -1,9 +1,11 @@
 /**
  * Small words and numbers the Inbox shows: a Recruiter Thread's age, its
- * state as the Tide mock names it, and the one-line Comp summary. Pure.
+ * state as the Tide mock names it, its Fit, when an Auto Probe sends, and
+ * the one-line Comp summary. Pure.
  */
 import { levelName } from "#/lib/levels";
 import { formatRange, payHeadline, type StatedPay } from "#/lib/pay";
+import { formatLocalTime, localDay } from "#/lib/send-window";
 import type { InboxDraft, InboxThread } from "#/server/inbox/inbox.functions";
 
 const MINUTE = 60_000;
@@ -24,18 +26,61 @@ export function isWaiting(draft: Pick<InboxDraft, "state"> | null): boolean {
 	return draft?.state === "waiting" || draft?.state === "failed";
 }
 
+const KIND_NAMES: Record<InboxDraft["kind"], string> = {
+	probe: "Probe Reply",
+	follow_up: "Follow-up Reply",
+	decline: "Decline",
+};
+
 export function draftKindName(kind: InboxDraft["kind"]): string {
-	return kind === "probe" ? "Probe Reply" : "Follow-up Reply";
+	return KIND_NAMES[kind];
+}
+
+const FIT_NAMES: Record<NonNullable<InboxThread["fit"]>, string> = {
+	fit: "Fit",
+	maybe: "Maybe",
+	not_fit: "Not a fit",
+};
+
+export function fitName(fit: NonNullable<InboxThread["fit"]>): string {
+	return FIT_NAMES[fit];
+}
+
+/**
+ * "Sends at 11:12" in the User's time zone, with the weekday when it is not
+ * today there ("Sends at 08:00 Mon").
+ */
+export function sendsAtLabel(
+	iso: string,
+	timeZone: string,
+	now = new Date(),
+): string {
+	const at = new Date(iso);
+	const time = `Sends at ${formatLocalTime(at, timeZone)}`;
+	if (localDay(at, timeZone) === localDay(now, timeZone)) return time;
+	const weekday = new Intl.DateTimeFormat("en-GB", {
+		timeZone,
+		weekday: "short",
+	}).format(at);
+	return `${time} ${weekday}`;
 }
 
 export function stateLabel(
 	thread: Pick<InboxThread, "state" | "draft">,
+	timeZone: string,
+	now = new Date(),
 ): string {
 	const { draft } = thread;
 	if (draft?.state === "failed") return "Send failed";
 	if (draft?.state === "sending") return "Sending";
+	if (draft?.state === "waiting" && draft.autoSendAt)
+		return sendsAtLabel(draft.autoSendAt, timeZone, now);
 	if (draft?.state === "waiting")
-		return draft.kind === "probe" ? "Draft waiting" : "Follow-up waiting";
+		return draft.kind === "probe"
+			? "Draft waiting"
+			: draft.kind === "decline"
+				? "Decline waiting"
+				: "Follow-up waiting";
 	switch (thread.state) {
 		case "replied":
 			return "Replied";

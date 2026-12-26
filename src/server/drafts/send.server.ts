@@ -1,12 +1,16 @@
 /**
  * `draft.send` and `draft.reconcile` (contracts/jobs.md, data-model.md
  * "drafts" state machine). `draft.send` sends only a Draft it finds in
- * `sending` whose hold for Undo has passed, with the Message-ID the Approval
- * stored, once (`retryLimit` 0): accepted is `sent`, refused is `failed`
- * with the error. A crash or an unknown answer leaves the Draft in
- * `sending`; `draft.reconcile` looks for its Message-ID in Sent after 10
+ * `sending` whose hold for Undo has passed, with the Message-ID stored by
+ * whoever moved it there, once (`retryLimit` 0): accepted is `sent`, refused
+ * is `failed` with the error. A crash or an unknown answer leaves the Draft
+ * in `sending`; `draft.reconcile` looks for its Message-ID in Sent after 10
  * minutes and settles it as `sent` or `failed`. Neither ever creates a
- * `sending` Draft, and reconcile never sends (`draft.approval-required`).
+ * `sending` Draft, and reconcile never sends. Two writers move a Draft to
+ * `sending` (spec 002 data-model.md): the User's Approval, `approveDraftFor`
+ * in inbox/inbox.server.ts (`draft.approval-required`), and the Auto Probe,
+ * `runAutoProbe` in drafts/auto-probe.server.ts (`autoprobe.send-path`),
+ * which sends a scheduled Probe Reply with no hold.
  *
  * A non-Gmail IMAP mailbox gets its Sent copy from us, so the copy goes to
  * `\Sent` before the SMTP send: a mail that left before a crash is always in

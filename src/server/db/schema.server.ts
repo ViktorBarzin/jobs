@@ -33,6 +33,8 @@ import {
 	varchar,
 } from "drizzle-orm/pg-core";
 
+import type { ApiKeyKind } from "#/lib/api-keys";
+import type { InterviewState, Proposal, Round } from "#/lib/interview";
 import type { StatedPay } from "#/lib/pay";
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
 
@@ -75,6 +77,18 @@ export const profiles = pgTable("profiles", {
 	digestEnabled: boolean("digest_enabled").default(true).notNull(),
 	/** Set on the privacy page; a User without it is sent there first. */
 	privacyAcceptedAt: timestamp("privacy_accepted_at", tz),
+	/** The Brief (spec 002 `brief.edit`): at most 2,000 chars; empty is saved as null. */
+	brief: text("brief"),
+	/** IANA time zone for the Auto Probe send window (`autoprobe.time-zone`). */
+	timeZone: varchar("time_zone", { length: 64 })
+		.default("Europe/London")
+		.notNull(),
+	/** True only while `brief` is not null (`autoprobe.default-off`). */
+	autoProbeEnabled: boolean("auto_probe_enabled").default(false).notNull(),
+	/** When Auto Probe was switched on; mail before it is never Auto Probed. */
+	autoProbeEnabledAt: timestamp("auto_probe_enabled_at", tz),
+	/** 1 to 50 Auto Probes per local day (`autoprobe.daily-cap`). */
+	autoProbeDailyCap: smallint("auto_probe_daily_cap").default(10).notNull(),
 	createdAt: createdAt(),
 	updatedAt: timestamp("updated_at", tz).defaultNow().notNull(),
 });
@@ -223,6 +237,8 @@ export type RemotePolicy = "remote" | "hybrid" | "onsite";
 export type ThreadState = "waiting" | "replied" | "ignored" | "history";
 export type ThreadOrigin = "live" | "history" | "migrated";
 export type ExtractStatus = "ok" | "extract_failed" | "pending";
+/** How a Recruiter Thread matches its User's Brief (spec 002 `fit.label`). */
+export type Fit = "fit" | "maybe" | "not_fit";
 
 /** Recruiter Thread. */
 export const recruiterThreads = pgTable(
@@ -264,6 +280,10 @@ export const recruiterThreads = pgTable(
 			.$type<ExtractStatus>()
 			.default("pending")
 			.notNull(),
+		/** Null without a Brief or when the extract failed; set once (`fit.set-once`). */
+		fit: varchar("fit", { length: 8 }).$type<Fit>(),
+		/** One line, shown only to the User. */
+		fitReason: varchar("fit_reason", { length: 200 }),
 		createdAt: createdAt(),
 		updatedAt: timestamp("updated_at", tz).defaultNow().notNull(),
 	},
@@ -315,12 +335,17 @@ export const threadMessages = pgTable(
 	],
 );
 
-export type DraftKind = "probe" | "follow_up";
+/** `decline`: the Not a fit reply (spec 002 `fit.decline-draft`); never Auto Probed. */
+export type DraftKind = "probe" | "follow_up" | "decline";
 export type FollowUpVariant = "decline" | "call" | "ask_band";
 export type DraftState = "waiting" | "sending" | "sent" | "ignored" | "failed";
+/** Who moved a Draft to `sending`. */
+export type SentBy = "approval" | "auto_probe";
 
 /**
- * Draft. The only path to `sending` is the Approval server function; at
+ * Draft. Two writers move a row to `sending`: the Approval
+ * (`approveDraftFor` in inbox/inbox.server.ts, any kind) and the Auto Probe
+ * (`runAutoProbe` in drafts/auto-probe.server.ts, kind `probe` only). At
  * most one open Draft (waiting, sending, failed) per thread.
  */
 export const drafts = pgTable(
@@ -348,6 +373,10 @@ export const drafts = pgTable(
 		approvedAt: timestamp("approved_at", tz),
 		sendingAt: timestamp("sending_at", tz),
 		sentAt: timestamp("sent_at", tz),
+		/** Set: a scheduled Auto Probe; null: needs Approval. Kept after the send. */
+		autoSendAt: timestamp("auto_send_at", tz),
+		/** Set on the move to `sending`. */
+		sentBy: varchar("sent_by", { length: 12 }).$type<SentBy>(),
 		createdAt: createdAt(),
 	},
 	(t) => [
@@ -355,6 +384,10 @@ export const drafts = pgTable(
 			.on(t.threadId)
 			.where(sql`${t.state} in ('waiting', 'sending', 'failed')`),
 		index("drafts_user_sub_state_idx").on(t.userSub, t.state),
+		/** The cap count and the due scan (spec 002 data-model). */
+		index("drafts_auto_due")
+			.on(t.userSub, t.autoSendAt)
+			.where(sql`${t.autoSendAt} is not null`),
 	],
 );
 
@@ -400,6 +433,69 @@ export const digestSends = pgTable(
 		error: text("error"),
 	},
 	(t) => [primaryKey({ columns: [t.userSub, t.day] })],
+);
+
+// ---------------------------------------------------------------------------
+// Setup Interview and API Keys (specs 002 and 003)
+
+/** Setup Interview (spec 002 data-model.md); at most one open per User (`interview.resume`). */
+export const setupInterviews = pgTable(
+	"setup_interviews",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		userSub: userSub(),
+		state: varchar("state", { length: 10 }).$type<InterviewState>().notNull(),
+		rounds: jsonb("rounds")
+			.$type<Round[]>()
+			.default(sql`'[]'::jsonb`)
+			.notNull(),
+		proposal: jsonb("proposal").$type<Proposal>(),
+		/** LLM error class and message while `failed`. */
+		error: text("error"),
+		createdAt: createdAt(),
+		updatedAt: timestamp("updated_at", tz).defaultNow().notNull(),
+	},
+	(t) => [
+		uniqueIndex("setup_interviews_one_open_per_user")
+			.on(t.userSub)
+			.where(sql`${t.state} in ('asking', 'thinking', 'proposed', 'failed')`),
+	],
+);
+
+/** API Key (spec 003 data-model.md, ADR-0004): only the sha256 of the key is stored. */
+export const apiKeys = pgTable(
+	"api_keys",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		userSub: userSub(),
+		name: varchar("name", { length: 100 }).notNull(),
+		kind: varchar("kind", { length: 4 }).$type<ApiKeyKind>().notNull(),
+		/** sha256 hex of the whole key (`apikey.stored-hashed`). */
+		hash: char("hash", { length: 64 }).notNull().unique(),
+		/** `jobs_` plus the first 4 key characters. */
+		hint: varchar("hint", { length: 12 }).notNull(),
+		createdAt: createdAt(),
+		/** Written at most once a minute per key. */
+		lastUsedAt: timestamp("last_used_at", tz),
+		/** Null for Never. */
+		expiresAt: timestamp("expires_at", tz),
+		revokedAt: timestamp("revoked_at", tz),
+	},
+	(t) => [
+		index("api_keys_user_sub_created_idx").on(t.userSub, t.createdAt.desc()),
+	],
+);
+
+/** Requests per bucket per minute (`api.rate-limit`); `maintenance.sweep` deletes rows over an hour old. */
+export const apiRateCounts = pgTable(
+	"api_rate_counts",
+	{
+		/** `key:<api_keys.id>` or `sub:<user_sub>`. */
+		bucket: varchar("bucket", { length: 300 }).notNull(),
+		minute: timestamp("minute", tz).notNull(),
+		count: integer("count").notNull(),
+	},
+	(t) => [primaryKey({ columns: [t.bucket, t.minute] })],
 );
 
 // ---------------------------------------------------------------------------
@@ -650,3 +746,5 @@ export type Company = typeof companies.$inferSelect;
 export type JobSource = typeof jobSources.$inferSelect;
 export type Role = typeof roles.$inferSelect;
 export type CompPoint = typeof compPoints.$inferSelect;
+export type SetupInterview = typeof setupInterviews.$inferSelect;
+export type ApiKey = typeof apiKeys.$inferSelect;

@@ -20,3 +20,9 @@ export const researchKeys = {
 	thread: (id: string) => ["research", id] as const,
 };
 export const adminKeys = { all: ["admin"] as const };
+/** The Brief, Auto Probe switch and cap, and the time zone (spec 002). */
+export const briefKeys = { all: ["brief"] as const };
+/** The open Setup Interview (spec 002). */
+export const interviewKeys = { all: ["interview"] as const };
+/** The User's API Keys (spec 003). */
+export const apiKeyKeys = { all: ["api-keys"] as const };

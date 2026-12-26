@@ -1,0 +1,19 @@
+From: Hannah Price <hannah.price@meridian-ai.example>
+To: Alex Morgan <alex.morgan@candidate.example>
+Subject: Staff ML Infrastructure Engineer, Meridian AI
+Date: Tue, 15 Dec 2026 10:00:00 +0000
+Message-ID: <fit-ai-lab-staff-ml-infra@fixtures.jobs.example>
+X-Fit-Label: fit
+X-Fit-Rule: Fit: AI labs (Staff role, ML infra)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi Alex,
+
+I lead technical hiring at Meridian AI, a research lab training frontier language models. We are hiring a Staff ML Infrastructure Engineer to run the training clusters behind our largest runs: scheduling, checkpointing and fault tolerance across thousands of GPUs.
+
+The team sits in our London office, three days a week. Would you be open to a chat?
+
+Best,
+Hannah Price

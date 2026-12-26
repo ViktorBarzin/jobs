@@ -9,10 +9,15 @@
  * (data-model.md, "Per-user isolation"). Writes publish to the User inside
  * their transaction.
  *
- * `approveDraft` is the only path to `sending` (`draft.approval-required`):
- * one UPDATE ... WHERE state IN (waiting, failed) RETURNING, then
- * `draft.send` inserted through the same transaction, so a double tap sends
- * once. The send starts after a hold of `SEND_HOLD_SECONDS`, which is what
+ * Two writers move a Draft to `sending` (spec 002 data-model.md):
+ * `approveDraftFor` here, the User's Approval of any kind
+ * (`draft.approval-required`), and `runAutoProbe` in
+ * drafts/auto-probe.server.ts, a scheduled Probe Reply
+ * (`autoprobe.send-path`). The Approval is one UPDATE ... WHERE state IN
+ * (waiting, failed) RETURNING, then `draft.send` inserted through the same
+ * transaction, so a double tap sends once. It sets `sent_by = approval` and
+ * clears `auto_send_at`, which stays set only on scheduled and auto-sent
+ * rows. The send starts after a hold of `SEND_HOLD_SECONDS`, which is what
  * Undo can take back.
  */
 import { ApiError } from "@viktorbarzin/runtime";
@@ -26,6 +31,7 @@ import {
 	type DraftState,
 	drafts,
 	type ExtractStatus,
+	type Fit,
 	type FollowUpVariant,
 	llmKeys,
 	type MessageDirection,
@@ -53,6 +59,8 @@ export interface InboxDraft {
 	state: DraftState;
 	body: string;
 	sendError: string | null;
+	/** ISO 8601: when a scheduled Auto Probe sends ("Sends at"); null when it needs Approval. */
+	autoSendAt: string | null;
 }
 
 export interface InboxThread {
@@ -67,6 +75,9 @@ export interface InboxThread {
 	remotePolicy: RemotePolicy | null;
 	statedPay: StatedPay | null;
 	state: ThreadState;
+	/** Against the User's Brief; null without a Brief or when the extract failed. */
+	fit: Fit | null;
+	fitReason: string | null;
 	/** ISO 8601. */
 	lastRecruiterMessageAt: string;
 	/** The open Draft: waiting, sending or failed. */
@@ -183,6 +194,8 @@ export async function listInboxThreads(
 			remotePolicy: thread.remotePolicy,
 			statedPay: thread.statedPay,
 			state: thread.state,
+			fit: thread.fit,
+			fitReason: thread.fitReason,
 			lastRecruiterMessageAt: thread.lastRecruiterMessageAt.toISOString(),
 			draft: draft
 				? {
@@ -192,6 +205,7 @@ export async function listInboxThreads(
 						state: draft.state,
 						body: draft.bodySent ?? draft.bodyGenerated,
 						sendError: draft.sendError,
+						autoSendAt: draft.autoSendAt?.toISOString() ?? null,
 					}
 				: null,
 		})),
@@ -369,6 +383,7 @@ export async function getThreadDetail(
 		state: d.state,
 		body: d.bodySent ?? d.bodyGenerated,
 		sendError: d.sendError,
+		autoSendAt: d.autoSendAt?.toISOString() ?? null,
 		createdAt: d.createdAt.toISOString(),
 		sentAt: d.sentAt?.toISOString() ?? null,
 	}));
@@ -405,6 +420,8 @@ export async function getThreadDetail(
 		statedPay: thread.statedPay,
 		summary: thread.summary,
 		state: thread.state,
+		fit: thread.fit,
+		fitReason: thread.fitReason,
 		extractStatus: thread.extractStatus,
 		lastRecruiterMessageAt: thread.lastRecruiterMessageAt.toISOString(),
 		messages: messages.map((m) => ({
@@ -499,6 +516,8 @@ export async function approveDraftFor(
 			.update(drafts)
 			.set({
 				state: "sending",
+				sentBy: "approval",
+				autoSendAt: null,
 				approvedAt: sql`now()`,
 				sendingAt: sql`now() + make_interval(secs => ${hold})`,
 				bodySent: body,
@@ -540,7 +559,7 @@ export async function ignoreDraftFor(
 	return db.transaction(async (tx) => {
 		const [ignored] = await tx
 			.update(drafts)
-			.set({ state: "ignored" })
+			.set({ state: "ignored", autoSendAt: null })
 			.where(
 				and(
 					eq(drafts.id, draft.id),
@@ -589,6 +608,7 @@ export async function undoDraftFor(
 				approvedAt: null,
 				sendingAt: null,
 				outgoingMessageId: null,
+				sentBy: null,
 			})
 			.where(
 				and(

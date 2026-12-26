@@ -3,10 +3,12 @@
  * with the Digest on; `digest.send` inserts `digest_sends (user_sub, day)`
  * first, so a second run the same day stops on the conflict
  * (`digest.daily`), lists the Drafts waiting for Approval, up to 10 new
- * matching Roles and mailboxes newly in error, deletes the row and stops
- * when both lists are empty (`digest.skip-empty`), and otherwise sends one
- * mail from noreply@ (`digest.sender`). The mail holds no Floor and no pay
- * figure (`profile.floor-private`).
+ * matching Roles, the Auto Probes sent since the last Digest (spec 002
+ * `digest.lists-auto-probes`) and mailboxes newly in error, deletes the row
+ * and stops when the Drafts, Roles and Auto Probes are all empty
+ * (`digest.skip-empty`), and otherwise sends one mail from noreply@
+ * (`digest.sender`). The mail holds no Floor and no pay figure
+ * (`profile.floor-private`).
  */
 import { getLogger } from "@viktorbarzin/log";
 import {
@@ -14,6 +16,7 @@ import {
 	asc,
 	desc,
 	eq,
+	gt,
 	inArray,
 	isNotNull,
 	isNull,
@@ -25,6 +28,7 @@ import { mailboxKeys } from "#/lib/query-keys";
 import {
 	authAccount,
 	authUser,
+	type DraftKind,
 	digestSends,
 	drafts,
 	mailboxes,
@@ -76,7 +80,7 @@ export async function fanOutDigest(
 
 export interface DigestDraftItem {
 	threadId: string;
-	kind: "probe" | "follow_up";
+	kind: DraftKind;
 	state: "waiting" | "failed";
 	recruiterName: string;
 	company: string | null;
@@ -90,9 +94,19 @@ export interface DigestMailboxItem {
 	detail: string | null;
 }
 
+/** An Auto Probe Jobs sent in the User's name. */
+export interface DigestAutoProbeItem {
+	threadId: string;
+	company: string | null;
+	roleTitle: string | null;
+	sentAt: Date;
+}
+
 export interface DigestContent {
 	drafts: DigestDraftItem[];
 	roles: RoleDigestItem[];
+	/** Sent since the last Digest, oldest first. */
+	autoProbes: DigestAutoProbeItem[];
 	mailboxes: DigestMailboxItem[];
 }
 
@@ -120,7 +134,7 @@ export async function sendDigest(
 ): Promise<DigestOutcome> {
 	const { db } = deps;
 	const [profile] = await db
-		.select({ on: profiles.digestEnabled })
+		.select({ on: profiles.digestEnabled, timeZone: profiles.timeZone })
 		.from(profiles)
 		.where(eq(profiles.userSub, userSub));
 	// Checked again here: the User may have switched it off since the fan-out.
@@ -137,18 +151,24 @@ export async function sendDigest(
 		.returning({ day: digestSends.day });
 	if (!claimed) return "already_sent";
 
+	const since = await lastDigestAt(db, userSub, day, deps.now);
 	const content: DigestContent = {
 		drafts: await openDrafts(db, userSub),
 		roles: await deps.roles.newMatchingRoles(
 			db,
 			userSub,
-			await lastDigestAt(db, userSub, day, deps.now),
+			since,
 			DIGEST_ROLE_LIMIT,
 		),
+		autoProbes: await sentAutoProbes(db, userSub, since),
 		mailboxes: await newlyBrokenMailboxes(db, userSub),
 	};
 	content.roles = content.roles.slice(0, DIGEST_ROLE_LIMIT);
-	if (content.drafts.length === 0 && content.roles.length === 0) {
+	if (
+		content.drafts.length === 0 &&
+		content.roles.length === 0 &&
+		content.autoProbes.length === 0
+	) {
 		await db
 			.delete(digestSends)
 			.where(and(eq(digestSends.userSub, userSub), eq(digestSends.day, day)));
@@ -156,7 +176,9 @@ export async function sendDigest(
 	}
 
 	try {
-		await deps.noreply.send(digestMail(to, content, deps.baseUrl));
+		await deps.noreply.send(
+			digestMail(to, content, deps.baseUrl, profile.timeZone),
+		);
 	} catch (err) {
 		// The row stays: one attempt a day, never a second mail (`digest.daily`).
 		await db
@@ -258,6 +280,36 @@ async function openDrafts(db: Db, userSub: string): Promise<DigestDraftItem[]> {
 	}));
 }
 
+/** Auto Probes sent after `since` (`digest.lists-auto-probes`). */
+async function sentAutoProbes(
+	db: Db,
+	userSub: string,
+	since: Date,
+): Promise<DigestAutoProbeItem[]> {
+	const rows = await db
+		.select({
+			threadId: drafts.threadId,
+			company: recruiterThreads.companyName,
+			roleTitle: recruiterThreads.roleTitle,
+			sentAt: drafts.sentAt,
+		})
+		.from(drafts)
+		.innerJoin(recruiterThreads, eq(recruiterThreads.id, drafts.threadId))
+		.where(
+			and(
+				eq(drafts.userSub, userSub),
+				eq(recruiterThreads.userSub, userSub),
+				eq(drafts.sentBy, "auto_probe"),
+				eq(drafts.state, "sent"),
+				gt(drafts.sentAt, since),
+			),
+		)
+		.orderBy(asc(drafts.sentAt));
+	return rows.flatMap((row) =>
+		row.sentAt ? [{ ...row, sentAt: row.sentAt }] : [],
+	);
+}
+
 async function newlyBrokenMailboxes(
 	db: Db,
 	userSub: string,
@@ -283,15 +335,35 @@ function plural(n: number, word: string): string {
 	return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
+const KIND_NAMES: Record<DraftKind, string> = {
+	probe: "Probe Reply",
+	follow_up: "Follow-up Reply",
+	decline: "Decline",
+};
+
+/** "Tue 11:12" in the User's time zone. */
+function sentAtLabel(at: Date, timeZone: string): string {
+	return new Intl.DateTimeFormat("en-GB", {
+		timeZone,
+		weekday: "short",
+		hour: "2-digit",
+		minute: "2-digit",
+		hourCycle: "h23",
+	}).format(at);
+}
+
 /** The mail: plain text, links into the app, no Floor and no pay figure. */
 export function digestMail(
 	to: string,
 	content: DigestContent,
 	baseUrl: string,
+	timeZone = "Europe/London",
 ): NoreplyMail {
 	const parts: string[] = [];
 	if (content.drafts.length > 0)
 		parts.push(`${plural(content.drafts.length, "Draft")} waiting`);
+	if (content.autoProbes.length > 0)
+		parts.push(`${plural(content.autoProbes.length, "Auto Probe")} sent`);
 	if (content.roles.length > 0)
 		parts.push(plural(content.roles.length, "new Role"));
 	const lines: string[] = ["Your Jobs Digest for today.", ""];
@@ -299,12 +371,26 @@ export function digestMail(
 	if (content.drafts.length > 0) {
 		lines.push("Drafts waiting for your Approval", "");
 		for (const draft of content.drafts) {
-			const kind = draft.kind === "probe" ? "Probe Reply" : "Follow-up Reply";
+			const kind = KIND_NAMES[draft.kind];
 			const about = [draft.role, draft.company].filter(Boolean).join(" at ");
 			const failed = draft.state === "failed" ? " (the last send failed)" : "";
 			lines.push(
 				`- ${kind} to ${draft.recruiterName}: ${about || draft.subject}${failed}`,
 				`  ${baseUrl}/inbox/${draft.threadId}`,
+			);
+		}
+		lines.push("");
+	}
+
+	if (content.autoProbes.length > 0) {
+		lines.push("Auto Probes sent in your name", "");
+		for (const probe of content.autoProbes) {
+			const about =
+				[probe.roleTitle, probe.company].filter(Boolean).join(" at ") ||
+				"Recruiter Thread";
+			lines.push(
+				`- ${about}, ${sentAtLabel(probe.sentAt, timeZone)}`,
+				`  ${baseUrl}/inbox/${probe.threadId}`,
 			);
 		}
 		lines.push("");

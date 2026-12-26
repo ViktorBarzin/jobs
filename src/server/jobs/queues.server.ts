@@ -36,6 +36,9 @@ const PAYLOADS = {
 	}),
 	"fx.refresh": empty,
 	"maintenance.sweep": empty,
+	"draft.auto-probe": z.object({ draftId: z.uuid() }),
+	"interview.round": z.object({ interviewId: z.uuid() }),
+	"apikey.notice": z.object({ apiKeyId: z.uuid() }),
 } as const;
 
 type Payloads = {
@@ -126,6 +129,32 @@ export const QUEUES: { [Q in QueueName]: QueueDef<Q> } = {
 	},
 	"fx.refresh": singleton(10 * MINUTE),
 	"maintenance.sweep": singleton(10 * MINUTE),
+	/**
+	 * Sent by `thread.process` with `startAfter: auto_send_at`, up to about
+	 * 62 hours out (Fri 18:30 to Mon 08:00). pg-boss keeps a `created` job
+	 * for its queue's retention counted from `startAfter`, 14 days by
+	 * default, so the wait needs no retention setting.
+	 */
+	"draft.auto-probe": {
+		policy: "exclusive",
+		singletonKey: (d) => d.draftId,
+		localConcurrency: 2,
+		expireInSeconds: 5 * MINUTE,
+	},
+	/** One LLM call per round; about 2 minutes on the house model. */
+	"interview.round": {
+		policy: "exclusive",
+		singletonKey: (d) => d.interviewId,
+		localConcurrency: 2,
+		expireInSeconds: 30 * MINUTE,
+	},
+	/** The mail about a new API Key, one attempt (`apikey.creation-mail`). */
+	"apikey.notice": {
+		policy: "exclusive",
+		singletonKey: (d) => d.apiKeyId,
+		localConcurrency: 1,
+		expireInSeconds: 5 * MINUTE,
+	},
 };
 
 export const QUEUE_NAMES = Object.keys(QUEUES) as QueueName[];

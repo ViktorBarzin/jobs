@@ -2,7 +2,8 @@
  * The Digest on a real Postgres with the fixture noreply mailer and a fake
  * RolesSeam (quickstart Q11): one mail from noreply@ with the Draft and 10
  * of 12 Roles, nothing on a second run the same day, nothing with both
- * lists empty or the Digest off, and a mailbox in error mentioned once.
+ * lists empty or the Digest off, and a mailbox in error mentioned once;
+ * and the Auto Probes sent since the last Digest (spec 002 US5).
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -260,5 +261,116 @@ describe.skipIf(!testAdminUrl)("the Digest", () => {
 		await handlers["digest.send"]({ userSub: "hana", day }, workerDeps, ctx);
 		const [mail] = mailsTo("hana@example.com");
 		expect(mail?.text).toContain(`${BASE}/inbox/`);
+	});
+});
+
+describe.skipIf(!testAdminUrl)("Auto Probes in the Digest (spec 002)", () => {
+	/** A thread whose Draft left at `sentAt`, by an Auto Probe or an Approval. */
+	async function sentThread(
+		sub: string,
+		company: string,
+		role: string,
+		sentAt: Date,
+		sentBy: "auto_probe" | "approval" = "auto_probe",
+	) {
+		const { threadId, draftId } = await seedThread(client, sub, {
+			notify: false,
+			company,
+			role,
+		});
+		await client`
+			update drafts set state = 'sent', sent_by = ${sentBy}, sent_at = ${sentAt},
+				auto_send_at = ${sentBy === "auto_probe" ? sentAt : null},
+				approved_at = ${sentAt}, sending_at = ${sentAt}
+			where id = ${draftId}`;
+		await client`update recruiter_threads set state = 'replied' where id = ${threadId}`;
+		return threadId;
+	}
+
+	test("digest.lists-auto-probes, digest.skip-empty: two Auto Probes sent since the last Digest make a Digest on their own, with company, role and time", async () => {
+		await user("ivy");
+		const first = await sentThread(
+			"ivy",
+			"Kestrel Trading",
+			"Staff Systems Engineer",
+			new Date("2026-12-13T11:12:00Z"),
+		);
+		const second = await sentThread(
+			"ivy",
+			"Orbital AI",
+			"Staff ML Engineer",
+			new Date("2026-12-13T15:30:00Z"),
+		);
+		// Before the last Digest (a day ago for a first one), and sent by an Approval: neither listed.
+		await sentThread(
+			"ivy",
+			"Old Co",
+			"Old Role",
+			new Date("2026-12-13T06:00:00Z"),
+		);
+		await sentThread(
+			"ivy",
+			"Approved Co",
+			"Approved Role",
+			new Date("2026-12-13T16:00:00Z"),
+			"approval",
+		);
+
+		expect(await sendDigest(deps(NOW), "ivy", digestDay(NOW))).toBe("sent");
+		const [mail] = mailsTo("ivy@example.com");
+		expect(mail?.subject).toBe("Jobs: 2 Auto Probes sent");
+		expect(mail?.text).toContain("Auto Probes sent in your name");
+		expect(mail?.text).toContain(
+			`- Staff Systems Engineer at Kestrel Trading, Sun 11:12\n  ${BASE}/inbox/${first}`,
+		);
+		expect(mail?.text).toContain(
+			`- Staff ML Engineer at Orbital AI, Sun 15:30\n  ${BASE}/inbox/${second}`,
+		);
+		expect(mail?.text).not.toContain("Old Co");
+		expect(mail?.text).not.toContain("Approved Co");
+		expect(mail?.text).not.toContain("Drafts waiting");
+	});
+
+	test("digest.lists-auto-probes: the next Digest lists only Auto Probes sent after the last one went out", async () => {
+		const later = await sentThread(
+			"ivy",
+			"Halyard Capital",
+			"Staff Low-Latency Engineer",
+			new Date("2026-12-14T09:00:00Z"),
+		);
+		expect(await sendDigest(deps(NEXT_DAY), "ivy", digestDay(NEXT_DAY))).toBe(
+			"sent",
+		);
+		const [, mail] = mailsTo("ivy@example.com");
+		expect(mail?.subject).toBe("Jobs: 1 Auto Probe sent");
+		expect(mail?.text).toContain(`${BASE}/inbox/${later}`);
+		expect(mail?.text).not.toContain("Kestrel Trading");
+	});
+
+	test("digest.lists-auto-probes: the time is in the User's time zone", async () => {
+		await user("jay");
+		await client`update profiles set time_zone = 'America/New_York' where user_sub = 'jay'`;
+		await sentThread(
+			"jay",
+			"Kestrel Trading",
+			"Staff Systems Engineer",
+			new Date("2026-12-13T15:30:00Z"),
+		);
+		expect(await sendDigest(deps(NOW), "jay", digestDay(NOW))).toBe("sent");
+		const [mail] = mailsTo("jay@example.com");
+		expect(mail?.text).toContain(
+			"Staff Systems Engineer at Kestrel Trading, Sun 10:30",
+		);
+	});
+
+	test("fit.decline-draft: a waiting decline Draft is listed as a Decline", async () => {
+		await user("kit");
+		const { draftId } = await seedThread(client, "kit", { notify: false });
+		await client`update drafts set kind = 'decline', variant = 'decline' where id = ${draftId}`;
+		expect(await sendDigest(deps(NOW), "kit", digestDay(NOW))).toBe("sent");
+		const [mail] = mailsTo("kit@example.com");
+		expect(mail?.text).toContain(
+			"- Decline to Priya Shah: Senior Platform Engineer at Helix Payments",
+		);
 	});
 });

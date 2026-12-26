@@ -16,6 +16,7 @@ import {
 	memberChecks,
 	profiles,
 	recruiterThreads,
+	type ThreadOrigin,
 	threadMessages,
 } from "../db/schema.server";
 import type { Externals } from "../externals/index.server";
@@ -124,6 +125,11 @@ export interface UserOptions {
 	floorGbp?: number | null;
 	currentPayGbp?: number | null;
 	probeTemplate?: string;
+	/** The Brief (spec 002); none by default. */
+	brief?: string;
+	/** Auto Probe on since `enabledAt` (needs `brief`), with its cap (10 by default). */
+	autoProbe?: { enabledAt: Date; dailyCap?: number };
+	timeZone?: string;
 }
 
 /** A User on the house model (member_checks.admin), with a Profile and an IMAP mailbox. */
@@ -153,6 +159,15 @@ export async function seedUser(
 			...(options.probeTemplate
 				? { probeTemplate: options.probeTemplate }
 				: {}),
+			...(options.brief ? { brief: options.brief } : {}),
+			...(options.autoProbe
+				? {
+						autoProbeEnabled: true,
+						autoProbeEnabledAt: options.autoProbe.enabledAt,
+						autoProbeDailyCap: options.autoProbe.dailyCap ?? 10,
+					}
+				: {}),
+			...(options.timeZone ? { timeZone: options.timeZone } : {}),
 			privacyAcceptedAt: new Date(),
 		})
 		.onConflictDoNothing();
@@ -216,7 +231,14 @@ export async function deliver(
 	sub: string,
 	mailboxId: string,
 	name: string,
-	options: { threadId?: string; daysAgo?: number } = {},
+	options: {
+		threadId?: string;
+		daysAgo?: number;
+		/** The mail's date is this, less `daysAgo`; NOW by default. */
+		now?: Date;
+		/** How a new thread came in; `live` by default. */
+		origin?: ThreadOrigin;
+	} = {},
 ): Promise<{ threadId: string; messageId: string; raw: RawMessage }> {
 	const raw = await corpusMessage(name, options);
 	return world.db.transaction(async (tx) => {
@@ -232,7 +254,7 @@ export async function deliver(
 					recruiterEmail: raw.from.address,
 					recruiterKind: "agency",
 					state: "waiting",
-					origin: "live",
+					origin: options.origin ?? "live",
 					lastRecruiterMessageAt: raw.date,
 				})
 				.returning({ id: recruiterThreads.id });

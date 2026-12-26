@@ -6,7 +6,8 @@
  * waiting loads in full, so the list and Next Draft reach each one the
  * "N Drafts waiting" chip counts; older threads load a page at a time. A User with no LLM Key sees
  * why no mail is read (`llm.no-key-no-mail`); a key that stopped working
- * shows its error (`llm.stop-on-auth-error`).
+ * shows its error (`llm.stop-on-auth-error`). "Sends at" reads the User's
+ * time zone from the Brief query (spec 002), Europe/London until it loads.
  *
  * The test ids `inbox-threads`, `inbox-empty` and `inbox-blocked` are used
  * by the plumbing e2e tests.
@@ -20,7 +21,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { Card, PageTitle } from "#/components/shell/app-shell";
-import { inboxKeys } from "#/lib/query-keys";
+import { briefKeys, inboxKeys } from "#/lib/query-keys";
 import {
 	getThread,
 	type InboxLlmError,
@@ -30,12 +31,24 @@ import {
 	type ThreadDetail,
 	undoDraft,
 } from "#/server/inbox/inbox.functions";
+import { getBrief } from "#/server/profile/brief.functions";
 import type { DraftAction } from "./draft-card";
 import { inboxOrder, isWaiting } from "./format";
 import { ThreadList } from "./thread-list";
 import { ThreadView } from "./thread-view";
 
 const TOAST_MS = 10_000;
+/** The Profile's default time zone (`autoprobe.time-zone`). */
+const DEFAULT_TIME_ZONE = "Europe/London";
+
+/** The User's time zone, shared with the Brief page's query. */
+function useTimeZone(): string {
+	const brief = useQuery({
+		queryKey: briefKeys.all,
+		queryFn: () => getBrief(),
+	});
+	return brief.data?.timeZone ?? DEFAULT_TIME_ZONE;
+}
 
 function listQuery(view: "waiting" | "all", pollMs: number | false) {
 	return {
@@ -76,6 +89,7 @@ export function InboxScreen({
 	>(null);
 	const waiting = useInfiniteQuery(listQuery("waiting", pollMs));
 	const all = useInfiniteQuery(listQuery("all", pollMs));
+	const timeZone = useTimeZone();
 	const { hasNextPage, isFetchingNextPage, fetchNextPage } = waiting;
 
 	useEffect(() => {
@@ -177,7 +191,11 @@ export function InboxScreen({
 								No Recruiter Threads yet.
 							</p>
 						) : (
-							<ThreadList threads={threads} selectedId={selectedId} />
+							<ThreadList
+								threads={threads}
+								selectedId={selectedId}
+								timeZone={timeZone}
+							/>
 						)}
 						{all.hasNextPage ? (
 							<button
@@ -196,6 +214,7 @@ export function InboxScreen({
 							<OpenThread
 								id={selectedId}
 								pollMs={pollMs}
+								timeZone={timeZone}
 								research={research}
 								onDone={(action) => {
 									setToast({ ...action, threadId: selectedId });
@@ -222,11 +241,13 @@ export function InboxScreen({
 function OpenThread({
 	id,
 	pollMs,
+	timeZone,
 	onDone,
 	research,
 }: {
 	id: string;
 	pollMs: number | false;
+	timeZone: string;
 	onDone: (action: DraftAction) => void;
 	research: ((thread: ThreadDetail) => ReactNode) | undefined;
 }) {
@@ -251,6 +272,7 @@ function OpenThread({
 	return (
 		<ThreadView
 			thread={thread.data}
+			timeZone={timeZone}
 			onDone={onDone}
 			research={research?.(thread.data)}
 		/>

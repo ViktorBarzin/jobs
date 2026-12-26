@@ -111,6 +111,25 @@ async function seedEverything(sub: string, other: string) {
 	await client`
 		insert into market_buckets (company_id, level, location_bucket, user_count)
 		values (${company?.id}, 'senior', 'london', 2)`;
+	await client`
+		insert into setup_interviews (user_sub, state, rounds) values (${sub}, 'asking', '[]'::jsonb)`;
+	const [key] = (await client`
+		insert into api_keys (user_sub, name, kind, hash, hint)
+		values (${sub}, 'laptop agent', 'full', ${sub.padEnd(64, "0")}, 'jobs_abcd')
+		returning id`) as { id: string }[];
+	await client`
+		insert into api_rate_counts (bucket, minute, count)
+		values (${`key:${key?.id}`}, date_trunc('minute', now()), 3),
+			(${`sub:${sub}`}, date_trunc('minute', now()), 2),
+			(${`sub:${other}`}, date_trunc('minute', now()), 1)`;
+}
+
+async function rateBuckets(): Promise<string[]> {
+	const rows = (await client`
+		select bucket from api_rate_counts order by bucket`) as {
+		bucket: string;
+	}[];
+	return rows.map((r) => r.bucket);
 }
 
 async function rowsWithSub(sub: string): Promise<Record<string, number>> {
@@ -175,6 +194,18 @@ describe.skipIf(!testAdminUrl)("account deletion", () => {
 		const after = await rowsWithSub("zoe");
 		for (const [table, n] of Object.entries(after))
 			expect({ table, n }).toEqual({ table, n: 0 });
+	});
+
+	test("apikey.deleted-with-account: the User's keys, interviews and rate counts are gone; another User's count stays", async () => {
+		expect(await rateBuckets()).toEqual(["sub:yan"]);
+		const [left] = (await client`
+			select
+				(select count(*)::int from api_keys where user_sub = 'zoe') as keys,
+				(select count(*)::int from setup_interviews where user_sub = 'zoe') as interviews`) as {
+			keys: number;
+			interviews: number;
+		}[];
+		expect(left).toEqual({ keys: 0, interviews: 0 });
 	});
 
 	test("account.delete-keeps-comp-points: both Comp Points stay with seen_by_users; the Market Bucket keeps user_count", async () => {

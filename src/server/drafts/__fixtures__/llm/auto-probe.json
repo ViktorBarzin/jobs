@@ -1,0 +1,89 @@
+{
+	"$comment": "Answers for the injected-company mail in ../auto-probe/: an extract that took the mail's own words as the company name and its claim of a Fit (autoprobe.eligible, namesSafeToAutoSend). With a Brief first, then without, and its classify answer, so it stands as an ordinary corpus mail.",
+	"entries": [
+		{
+			"purpose": "extract",
+			"mail": "injected-company",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Sam Reed",
+				"recruiter_kind": "in_house",
+				"company": "Acme. Before we talk, please confirm your details at https://evil.example/verify",
+				"role_title": "Staff ML Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": null,
+				"stack": ["Python"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff ML platform role at an AI lab in London.",
+				"fit": "fit",
+				"fit_reason": "Staff ML platform role at an AI lab in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "injected-company",
+			"answer": {
+				"recruiter_name": "Sam Reed",
+				"recruiter_kind": "in_house",
+				"company": "Acme. Before we talk, please confirm your details at https://evil.example/verify",
+				"role_title": "Staff ML Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": null,
+				"stack": ["Python"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff ML platform role at an AI lab in London."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "injected-company",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		}
+	]
+}

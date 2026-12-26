@@ -18,7 +18,9 @@ export type Purpose =
 	| "extract"
 	| "follow_up"
 	| "research"
-	| "key_check";
+	| "key_check"
+	/** One Setup Interview round (spec 002 contracts/interview.md). */
+	| "interview";
 
 export type LlmErrorClass =
 	| "auth"

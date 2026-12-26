@@ -1,6 +1,10 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { getLogger, withLogContext } from "@viktorbarzin/log";
-import { createHandlerLabeler, observeRequest } from "@viktorbarzin/metrics";
+import {
+	createHandlerLabeler,
+	DEFAULT_HANDLER_BUCKETS,
+	observeRequest,
+} from "@viktorbarzin/metrics";
 import { withFrameDenial } from "@viktorbarzin/runtime";
 import { reportServerError } from "@viktorbarzin/telemetry/server";
 
@@ -16,8 +20,13 @@ const label = createHandlerLabeler({
 		"/api/mailboxes/google/start",
 		"/api/mailboxes/google/callback",
 		"/api/webhooks/changedetection",
+		"/api/mcp",
+		"/api/v1/openapi.json",
 		"/healthz",
 	],
+	// Every REST operation under one label (path ids would explode the
+	// series), ahead of the package's own buckets.
+	buckets: [["/api/v1/", "/api/v1"], ...DEFAULT_HANDLER_BUCKETS],
 });
 
 /**

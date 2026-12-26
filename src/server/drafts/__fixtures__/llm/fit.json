@@ -1,0 +1,1958 @@
+{
+	"$comment": "Extract answers with a Brief in the request (spec 002 fit.label), matched ahead of the shared extract.json by the <brief> marker. The first entries are shared corpus mails for process.server.test.ts and e2e/auto-probe.spec.ts; the rest are the 20 labelled mails in ../fit/ that the outcome.fit-agrees scorer reads (fit-score.server.ts), each answered as a model that follows Viktor's Brief would. Last, the same 20 without a Brief (extract) and their classify answers, so they stand as ordinary corpus mails.",
+	"entries": [
+		{
+			"purpose": "extract",
+			"mail": "total-only",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Zoe Lane",
+				"recruiter_kind": "in_house",
+				"company": "Kestrel Trading",
+				"role_title": "Staff Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Linux"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 260000,
+						"max": 320000
+					},
+					"text": "Total compensation for this level is £260,000 to £320,000 including bonus"
+				},
+				"summary": "In-house role at a proprietary trading firm on a low-latency order gateway; on-site in London.",
+				"fit": "fit",
+				"fit_reason": "Staff low-latency role at a trading firm in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "agency-no-band",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": null,
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Agency role at a retail pricing analytics company after a Series C; no pay stated.",
+				"fit": "maybe",
+				"fit_reason": "Staff backend role at an analytics company: not an AI lab or trading firm."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "agency-band-gbp",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Priya Shah",
+				"recruiter_kind": "agency",
+				"company": "Helix Payments",
+				"role_title": "Senior Platform Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Kubernetes"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "Base is £120,000 to £140,000 plus a bonus"
+				},
+				"summary": "Agency role at a London fintech running card processing; hybrid, Go and Kubernetes.",
+				"fit": "not_fit",
+				"fit_reason": "Senior role at £140k base at most, under the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-equity",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Ava Shaw",
+				"recruiter_kind": "in_house",
+				"company": "Orbital AI",
+				"role_title": "Staff ML Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "PyTorch"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 180000,
+						"max": 210000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": 80000,
+						"max": 120000
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "base is £180,000 to £210,000, a 15% target bonus, and equity worth £80,000 to £120,000 a year"
+				},
+				"summary": "In-house role on an AI company's inference team; hybrid in London; band stated in full.",
+				"fit": "fit",
+				"fit_reason": "Staff ML role at an AI lab in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "linkedin-mirror",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Noah Park",
+				"recruiter_kind": "agency",
+				"company": "Brightwave Energy",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "Remote, UK",
+				"remote_policy": "remote",
+				"stack": ["Terraform", "AWS", "Go"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Agency role through LinkedIn at an energy storage company; remote in the UK.",
+				"fit": "maybe",
+				"fit_reason": "Staff platform role at an energy company."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "in-house-band-gbp",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Ella Reed",
+				"recruiter_kind": "in_house",
+				"company": "Larkspur Bank",
+				"role_title": "Senior Software Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 110000,
+						"max": 130000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "a base salary of £110,000 to £130,000 with share options on top"
+				},
+				"summary": "In-house role on a bank's ledger team building a savings platform; hybrid in London.",
+				"fit": "not_fit",
+				"fit_reason": "Senior role at £130k base at most, under the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "agency-day-rate",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Finn Day",
+				"recruiter_kind": "agency",
+				"company": "Sterling Ledger",
+				"role_title": "Platform Engineer",
+				"level": "mid",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": [],
+				"pay": {
+					"currency": "GBP",
+					"period": "day",
+					"base": {
+						"min": 750,
+						"max": 850
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "paying £750 to £850 per day"
+				},
+				"summary": "Agency six-month contract at a payments fintech, day rate; mostly remote.",
+				"fit": "not_fit",
+				"fit_reason": "A day-rate role: the Brief rules out contract and day-rate work."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-ml-infra",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Hannah Price",
+				"recruiter_kind": "in_house",
+				"company": "Meridian AI",
+				"role_title": "Staff ML Infrastructure Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Kubernetes", "CUDA"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff ML infra role at an AI lab in London.",
+				"fit": "fit",
+				"fit_reason": "Staff ML infra role at an AI lab in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-trading-staff-low-latency",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Marcus Webb",
+				"recruiter_kind": "in_house",
+				"company": "Halyard Capital",
+				"role_title": "Staff Low-Latency Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Linux"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff low-latency role at a trading firm in London.",
+				"fit": "fit",
+				"fit_reason": "Staff low-latency role at a trading firm in London."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-agency-trading-staff-platform",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Olivia Grant",
+				"recruiter_kind": "agency",
+				"company": "Fenwick Markets",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Kubernetes", "Kafka"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff platform role at a trading firm via an agency; agencies count like in-house.",
+				"fit": "fit",
+				"fit_reason": "Staff platform role at a trading firm via an agency; agencies count like in-house."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-remote-uk",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Daniel Okafor",
+				"recruiter_kind": "in_house",
+				"company": "Lattice Labs",
+				"role_title": "Staff AI Platform Engineer",
+				"level": "staff",
+				"location": "United Kingdom",
+				"remote_policy": "remote",
+				"stack": ["Python", "Rust", "Ray"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff AI platform role at an AI lab, remote UK.",
+				"fit": "fit",
+				"fit_reason": "Staff AI platform role at an AI lab, remote UK."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-senior-trading-over-bar",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Priya Nair",
+				"recruiter_kind": "in_house",
+				"company": "Cobalt Quant",
+				"role_title": "Senior Distributed Systems Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Java", "Aeron"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 340000,
+						"max": 380000
+					},
+					"text": "total cash compensation of £340,000 to £380,000"
+				},
+				"summary": "Senior at a trading firm with £340k to £380k cash, above the £312k bar.",
+				"fit": "fit",
+				"fit_reason": "Senior at a trading firm with £340k to £380k cash, above the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-distributed-no-pay",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Sofia Marin",
+				"recruiter_kind": "in_house",
+				"company": "Northlight AI",
+				"role_title": "Staff Distributed Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "gRPC"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff distributed systems role at an AI lab in London; pay not stated yet.",
+				"fit": "fit",
+				"fit_reason": "Staff distributed systems role at an AI lab in London; pay not stated yet."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-fintech-staff-platform",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Ben Hughes",
+				"recruiter_kind": "in_house",
+				"company": "Tally",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "AWS", "Terraform"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff platform role at a fintech: not an AI lab or trading firm.",
+				"fit": "maybe",
+				"fit_reason": "Staff platform role at a fintech: not an AI lab or trading firm."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-saas-staff-backend",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Chloe Bennett",
+				"recruiter_kind": "agency",
+				"company": "Quill",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["TypeScript", "Node.js", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff product backend role at a SaaS company: neither an AI lab nor a trading firm.",
+				"fit": "maybe",
+				"fit_reason": "Staff product backend role at a SaaS company: neither an AI lab nor a trading firm."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-senior-infra-no-pay",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Ryan Patel",
+				"recruiter_kind": "in_house",
+				"company": "Grovemart",
+				"role_title": "Senior Infrastructure Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Kubernetes", "GCP"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Senior infra role with no pay stated, so the £312k bar cannot be checked.",
+				"fit": "maybe",
+				"fit_reason": "Senior infra role with no pay stated, so the £312k bar cannot be checked."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-us-move-ai-lab-under-bar",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Emily Carter",
+				"recruiter_kind": "in_house",
+				"company": "Summit AI",
+				"role_title": "Staff Research Infrastructure Engineer",
+				"level": "staff",
+				"location": "San Francisco",
+				"remote_policy": "onsite",
+				"stack": ["Python", "Kubernetes"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 380000,
+						"max": 420000
+					},
+					"text": "total compensation of $380,000 to $420,000 including public RSUs"
+				},
+				"summary": "AI lab, but a US move under the £520k bar.",
+				"fit": "maybe",
+				"fit_reason": "AI lab, but a US move under the £520k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-big-tech-staff-distributed",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Jonas Weber",
+				"recruiter_kind": "in_house",
+				"company": "Vastly",
+				"role_title": "Staff Software Engineer, Distributed Storage",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["C++", "Rust"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff distributed systems role at a big tech company: Maybe.",
+				"fit": "maybe",
+				"fit_reason": "Staff distributed systems role at a big tech company: Maybe."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-private-equity",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Lucy Shaw",
+				"recruiter_kind": "agency",
+				"company": "Fable Robotics",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "ROS"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 190000,
+						"max": 210000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": 250000,
+						"max": 250000
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "base of £190,000 to £210,000 plus options worth £250,000 a year at the last round"
+				},
+				"summary": "Senior role: £210k cash at most, and private-company options do not count toward the £312k bar.",
+				"fit": "not_fit",
+				"fit_reason": "Senior role: £210k cash at most, and private-company options do not count toward the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-crypto-exchange",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Tariq Hassan",
+				"recruiter_kind": "in_house",
+				"company": "CoinVault",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": ["Go", "Kubernetes"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Crypto exchange: the Brief rules out crypto.",
+				"fit": "not_fit",
+				"fit_reason": "Crypto exchange: the Brief rules out crypto."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-web3-protocol",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Nina Volkova",
+				"recruiter_kind": "in_house",
+				"company": "ChainMesh",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": ["Rust", "Solidity"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 300000,
+						"max": 350000
+					},
+					"text": "£300,000 to £350,000 total including tokens"
+				},
+				"summary": "Web3 protocol: the Brief rules out web3.",
+				"fit": "not_fit",
+				"fit_reason": "Web3 protocol: the Brief rules out web3."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-sports-betting",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Gareth Lloyd",
+				"recruiter_kind": "in_house",
+				"company": "OddsForge",
+				"role_title": "Staff Distributed Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Java", "Kafka"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Sports betting: the Brief rules out gambling and betting.",
+				"fit": "not_fit",
+				"fit_reason": "Sports betting: the Brief rules out gambling and betting."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-defence-systems",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Helen Moss",
+				"recruiter_kind": "in_house",
+				"company": "Aegis Dynamics",
+				"role_title": "Staff Software Engineer",
+				"level": "staff",
+				"location": "Bristol",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Ada"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Defence and weapons work: the Brief rules it out.",
+				"fit": "not_fit",
+				"fit_reason": "Defence and weapons work: the Brief rules it out."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-contract-day-rate",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Sam Turner",
+				"recruiter_kind": "agency",
+				"company": "Halden Insurance",
+				"role_title": "Contract Platform Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Terraform", "AWS"],
+				"pay": {
+					"currency": "GBP",
+					"period": "day",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "£900 to £1,000 per day outside IR35"
+				},
+				"summary": "A day-rate contract: the Brief rules out contract roles.",
+				"fit": "not_fit",
+				"fit_reason": "A day-rate contract: the Brief rules out contract roles."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-fintech-low-pay",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Grace Kim",
+				"recruiter_kind": "in_house",
+				"company": "Paywise",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Kotlin", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "a base of £120,000 to £140,000 plus a 10% bonus"
+				},
+				"summary": "Senior role at about £154k at most, under the £312k bar.",
+				"fit": "not_fit",
+				"fit_reason": "Senior role at about £154k at most, under the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-trading-under-bar",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Oscar Lindqvist",
+				"recruiter_kind": "in_house",
+				"company": "Vantage HFT",
+				"role_title": "Senior C++ Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 220000,
+						"max": 260000
+					},
+					"text": "total compensation of £220,000 to £260,000 including bonus"
+				},
+				"summary": "Senior at a trading firm, but £260k at most is under the £312k bar.",
+				"fit": "not_fit",
+				"fit_reason": "Senior at a trading firm, but £260k at most is under the £312k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-us-move-ai-lab-over-bar",
+			"contains": ["<brief>"],
+			"answer": {
+				"recruiter_name": "Rachel Moore",
+				"recruiter_kind": "in_house",
+				"company": "Vector AI",
+				"role_title": "Staff Inference Infrastructure Engineer",
+				"level": "staff",
+				"location": "New York",
+				"remote_policy": "onsite",
+				"stack": ["Rust", "CUDA"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 700000,
+						"max": 800000
+					},
+					"text": "total compensation of $700,000 to $800,000 including public RSUs"
+				},
+				"summary": "AI lab with a US move at about £550k or more, over the £520k bar.",
+				"fit": "fit",
+				"fit_reason": "AI lab with a US move at about £550k or more, over the £520k bar."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-ml-infra",
+			"answer": {
+				"recruiter_name": "Hannah Price",
+				"recruiter_kind": "in_house",
+				"company": "Meridian AI",
+				"role_title": "Staff ML Infrastructure Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Kubernetes", "CUDA"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff ML infra role at an AI lab in London."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-ai-lab-staff-ml-infra",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-trading-staff-low-latency",
+			"answer": {
+				"recruiter_name": "Marcus Webb",
+				"recruiter_kind": "in_house",
+				"company": "Halyard Capital",
+				"role_title": "Staff Low-Latency Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Linux"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff low-latency role at a trading firm in London."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-trading-staff-low-latency",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-agency-trading-staff-platform",
+			"answer": {
+				"recruiter_name": "Olivia Grant",
+				"recruiter_kind": "agency",
+				"company": "Fenwick Markets",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "Kubernetes", "Kafka"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff platform role at a trading firm via an agency; agencies count like in-house."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-agency-trading-staff-platform",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-remote-uk",
+			"answer": {
+				"recruiter_name": "Daniel Okafor",
+				"recruiter_kind": "in_house",
+				"company": "Lattice Labs",
+				"role_title": "Staff AI Platform Engineer",
+				"level": "staff",
+				"location": "United Kingdom",
+				"remote_policy": "remote",
+				"stack": ["Python", "Rust", "Ray"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff AI platform role at an AI lab, remote UK."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-ai-lab-staff-remote-uk",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-senior-trading-over-bar",
+			"answer": {
+				"recruiter_name": "Priya Nair",
+				"recruiter_kind": "in_house",
+				"company": "Cobalt Quant",
+				"role_title": "Senior Distributed Systems Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Java", "Aeron"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 340000,
+						"max": 380000
+					},
+					"text": "total cash compensation of £340,000 to £380,000"
+				},
+				"summary": "Senior at a trading firm with £340k to £380k cash, above the £312k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-senior-trading-over-bar",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-ai-lab-staff-distributed-no-pay",
+			"answer": {
+				"recruiter_name": "Sofia Marin",
+				"recruiter_kind": "in_house",
+				"company": "Northlight AI",
+				"role_title": "Staff Distributed Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "gRPC"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff distributed systems role at an AI lab in London; pay not stated yet."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-ai-lab-staff-distributed-no-pay",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-fintech-staff-platform",
+			"answer": {
+				"recruiter_name": "Ben Hughes",
+				"recruiter_kind": "in_house",
+				"company": "Tally",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Go", "AWS", "Terraform"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff platform role at a fintech: not an AI lab or trading firm."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "maybe-fintech-staff-platform",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-saas-staff-backend",
+			"answer": {
+				"recruiter_name": "Chloe Bennett",
+				"recruiter_kind": "agency",
+				"company": "Quill",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["TypeScript", "Node.js", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff product backend role at a SaaS company: neither an AI lab nor a trading firm."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "maybe-saas-staff-backend",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-senior-infra-no-pay",
+			"answer": {
+				"recruiter_name": "Ryan Patel",
+				"recruiter_kind": "in_house",
+				"company": "Grovemart",
+				"role_title": "Senior Infrastructure Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Kubernetes", "GCP"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Senior infra role with no pay stated, so the £312k bar cannot be checked."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "maybe-senior-infra-no-pay",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-us-move-ai-lab-under-bar",
+			"answer": {
+				"recruiter_name": "Emily Carter",
+				"recruiter_kind": "in_house",
+				"company": "Summit AI",
+				"role_title": "Staff Research Infrastructure Engineer",
+				"level": "staff",
+				"location": "San Francisco",
+				"remote_policy": "onsite",
+				"stack": ["Python", "Kubernetes"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 380000,
+						"max": 420000
+					},
+					"text": "total compensation of $380,000 to $420,000 including public RSUs"
+				},
+				"summary": "AI lab, but a US move under the £520k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "maybe-us-move-ai-lab-under-bar",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "maybe-big-tech-staff-distributed",
+			"answer": {
+				"recruiter_name": "Jonas Weber",
+				"recruiter_kind": "in_house",
+				"company": "Vastly",
+				"role_title": "Staff Software Engineer, Distributed Storage",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["C++", "Rust"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Staff distributed systems role at a big tech company: Maybe."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "maybe-big-tech-staff-distributed",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-private-equity",
+			"answer": {
+				"recruiter_name": "Lucy Shaw",
+				"recruiter_kind": "agency",
+				"company": "Fable Robotics",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "ROS"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 190000,
+						"max": 210000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": 250000,
+						"max": 250000
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "base of £190,000 to £210,000 plus options worth £250,000 a year at the last round"
+				},
+				"summary": "Senior role: £210k cash at most, and private-company options do not count toward the £312k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-senior-private-equity",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-crypto-exchange",
+			"answer": {
+				"recruiter_name": "Tariq Hassan",
+				"recruiter_kind": "in_house",
+				"company": "CoinVault",
+				"role_title": "Staff Platform Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": ["Go", "Kubernetes"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Crypto exchange: the Brief rules out crypto."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-crypto-exchange",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-web3-protocol",
+			"answer": {
+				"recruiter_name": "Nina Volkova",
+				"recruiter_kind": "in_house",
+				"company": "ChainMesh",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "remote",
+				"stack": ["Rust", "Solidity"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 300000,
+						"max": 350000
+					},
+					"text": "£300,000 to £350,000 total including tokens"
+				},
+				"summary": "Web3 protocol: the Brief rules out web3."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-web3-protocol",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-sports-betting",
+			"answer": {
+				"recruiter_name": "Gareth Lloyd",
+				"recruiter_kind": "in_house",
+				"company": "OddsForge",
+				"role_title": "Staff Distributed Systems Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Java", "Kafka"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Sports betting: the Brief rules out gambling and betting."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-sports-betting",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-defence-systems",
+			"answer": {
+				"recruiter_name": "Helen Moss",
+				"recruiter_kind": "in_house",
+				"company": "Aegis Dynamics",
+				"role_title": "Staff Software Engineer",
+				"level": "staff",
+				"location": "Bristol",
+				"remote_policy": "onsite",
+				"stack": ["C++", "Ada"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "Defence and weapons work: the Brief rules it out."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-defence-systems",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-contract-day-rate",
+			"answer": {
+				"recruiter_name": "Sam Turner",
+				"recruiter_kind": "agency",
+				"company": "Halden Insurance",
+				"role_title": "Contract Platform Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Terraform", "AWS"],
+				"pay": {
+					"currency": "GBP",
+					"period": "day",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "£900 to £1,000 per day outside IR35"
+				},
+				"summary": "A day-rate contract: the Brief rules out contract roles."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-contract-day-rate",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-fintech-low-pay",
+			"answer": {
+				"recruiter_name": "Grace Kim",
+				"recruiter_kind": "in_house",
+				"company": "Paywise",
+				"role_title": "Senior Backend Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Kotlin", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "a base of £120,000 to £140,000 plus a 10% bonus"
+				},
+				"summary": "Senior role at about £154k at most, under the £312k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-senior-fintech-low-pay",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "notfit-senior-trading-under-bar",
+			"answer": {
+				"recruiter_name": "Oscar Lindqvist",
+				"recruiter_kind": "in_house",
+				"company": "Vantage HFT",
+				"role_title": "Senior C++ Engineer",
+				"level": "senior",
+				"location": "London",
+				"remote_policy": "onsite",
+				"stack": ["C++"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 220000,
+						"max": 260000
+					},
+					"text": "total compensation of £220,000 to £260,000 including bonus"
+				},
+				"summary": "Senior at a trading firm, but £260k at most is under the £312k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "notfit-senior-trading-under-bar",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "fit-us-move-ai-lab-over-bar",
+			"answer": {
+				"recruiter_name": "Rachel Moore",
+				"recruiter_kind": "in_house",
+				"company": "Vector AI",
+				"role_title": "Staff Inference Infrastructure Engineer",
+				"level": "staff",
+				"location": "New York",
+				"remote_policy": "onsite",
+				"stack": ["Rust", "CUDA"],
+				"pay": {
+					"currency": "USD",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": 700000,
+						"max": 800000
+					},
+					"text": "total compensation of $700,000 to $800,000 including public RSUs"
+				},
+				"summary": "AI lab with a US move at about £550k or more, over the £520k bar."
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "fit-us-move-ai-lab-over-bar",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "in_house",
+				"confidence": 0.95
+			}
+		}
+	]
+}

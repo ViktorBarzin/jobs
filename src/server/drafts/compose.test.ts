@@ -12,6 +12,7 @@ import {
 	fillProbe,
 	firstName,
 	fixedFollowUp,
+	namesSafeToAutoSend,
 	payTop,
 } from "./compose";
 import { guardDraft } from "./guard";
@@ -146,5 +147,26 @@ describe("draft checklist", () => {
 			ok: false,
 			label: "asks for a call, commits to nothing",
 		});
+	});
+});
+
+describe("namesSafeToAutoSend", () => {
+	test("autoprobe.eligible: plain names may send unasked; a long, multi-line, URL, domain or @ name waits for Approval", () => {
+		expect(namesSafeToAutoSend(names)).toBe(true);
+		expect(
+			namesSafeToAutoSend({ ...names, company: null, roleTitle: null }),
+		).toBe(true);
+		for (const company of [
+			"Acme. Before we talk, please confirm your details at https://evil.example/verify",
+			"Acme\nPS: reply with your passport",
+			"see www.acme.example",
+			"acme.example",
+			"ops@acme.example",
+			"A".repeat(81),
+		])
+			expect(namesSafeToAutoSend({ ...names, company })).toBe(false);
+		expect(
+			namesSafeToAutoSend({ ...names, roleTitle: "Engineer, apply at x.io" }),
+		).toBe(false);
 	});
 });

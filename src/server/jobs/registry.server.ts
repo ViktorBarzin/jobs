@@ -3,9 +3,12 @@
  * type proves each queue has exactly one. The only place, with
  * `externals()`, that imports the units' worker code.
  */
+import { createApiKeyHandlers } from "../agent/handlers.server";
 import { createCompSeam, createMarketSeam } from "../comp/seam.server";
 import { createDigestHandlers } from "../digest/handlers.server";
+import { createAutoProbeHandlers } from "../drafts/auto-probe.server";
 import { createDraftsHandlers } from "../drafts/handlers.server";
+import { createInterviewHandlers } from "../interview/handlers.server";
 import { createMailHandlers } from "../mail/handlers.server";
 import { createResearchHandlers } from "../research/handlers.server";
 import type { CompSeam, MarketSeam, RolesSeam } from "../seams";
@@ -23,6 +26,9 @@ export function createHandlers(): Handlers<QueueName> {
 		...createDigestHandlers(),
 		...createSourcesHandlers(),
 		...createMaintenanceHandlers(),
+		...createAutoProbeHandlers(),
+		...createInterviewHandlers(),
+		...createApiKeyHandlers(),
 	};
 }
 
