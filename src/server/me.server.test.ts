@@ -26,6 +26,7 @@ import {
 import {
 	GOOGLE_USER_CAP,
 	gmailConnectOpen,
+	gmailConnectState,
 	hasLlm,
 	loadMe,
 	subOf,
@@ -65,6 +66,7 @@ describe.skipIf(!testAdminUrl)("loadMe", () => {
 			llm: "none",
 			mailboxCount: 0,
 			gmailConnectOpen: true,
+			gmailConnect: "open",
 		});
 		expect(await hasLlm(database.db, user("fresh"))).toBe(false);
 	});
@@ -122,6 +124,7 @@ describe.skipIf(!testAdminUrl)("loadMe", () => {
 		expect(await gmailConnectOpen(database.db)).toBe(true);
 		process.env.GMAIL_CONNECT = "off";
 		expect(await gmailConnectOpen(database.db)).toBe(false);
+		expect(await gmailConnectState(database.db)).toBe("off");
 		delete process.env.GMAIL_CONNECT;
 		await database.db.insert(googleGrantLedger).values(
 			Array.from({ length: GOOGLE_USER_CAP }, (_, i) => ({
@@ -132,5 +135,6 @@ describe.skipIf(!testAdminUrl)("loadMe", () => {
 		expect((await loadMe(database.db, user("late"))).gmailConnectOpen).toBe(
 			false,
 		);
+		expect(await gmailConnectState(database.db)).toBe("full");
 	});
 });

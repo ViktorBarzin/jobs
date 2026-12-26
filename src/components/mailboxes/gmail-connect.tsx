@@ -10,14 +10,16 @@ import { Card } from "#/components/shell/app-shell";
 import { buttonVariants } from "#/components/ui/button";
 import { HistoryRange, type RangeMonths } from "./history-range";
 
-export function GmailConnect({ open }: { open: boolean }) {
+export function GmailConnect({ state }: { state: "open" | "full" | "off" }) {
 	const [range, setRange] = useState<RangeMonths>(3);
-	if (!open)
+	if (state !== "open")
 		return (
 			<Card className="p-6" data-testid="gmail-closed">
 				<h2 className="mb-1">Gmail</h2>
 				<p className="max-w-prose">
-					Gmail connect is full at 100 Users.{" "}
+					{state === "full"
+						? "Gmail connect is full at 100 Users."
+						: "Gmail connect is not available yet."}{" "}
 					<a
 						className="font-semibold text-a underline-offset-4 hover:underline"
 						href="#imap"

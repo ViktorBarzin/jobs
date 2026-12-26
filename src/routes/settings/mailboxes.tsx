@@ -100,7 +100,7 @@ function Mailboxes() {
 			) : (
 				<MailboxList boxes={boxes.data} />
 			)}
-			{me.data ? <GmailConnect open={me.data.gmailConnectOpen} /> : null}
+			{me.data ? <GmailConnect state={me.data.gmailConnect} /> : null}
 			<ImapForm />
 		</div>
 	);

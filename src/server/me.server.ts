@@ -31,6 +31,7 @@ export interface Me {
 	mailboxCount: number;
 	/** GMAIL_CONNECT is on and fewer than 100 Google accounts ever granted. */
 	gmailConnectOpen: boolean;
+	gmailConnect: GmailConnectState;
 }
 
 /** The key per-user rows are filed under: the OIDC `sub`, or the dev user's name. */
@@ -46,10 +47,19 @@ export async function requireUserSub(
 	return { user, sub: subOf(user) };
 }
 
-export async function gmailConnectOpen(db: Db | Tx): Promise<boolean> {
-	if (gmailConnect() === "off") return false;
+/** Whether Gmail connect is open, full (`mailbox.gmail-cap`) or switched off. */
+export type GmailConnectState = "open" | "full" | "off";
+
+export async function gmailConnectState(
+	db: Db | Tx,
+): Promise<GmailConnectState> {
+	if (gmailConnect() === "off") return "off";
 	const [row] = await db.select({ n: count() }).from(googleGrantLedger);
-	return (row?.n ?? 0) < GOOGLE_USER_CAP;
+	return (row?.n ?? 0) < GOOGLE_USER_CAP ? "open" : "full";
+}
+
+export async function gmailConnectOpen(db: Db | Tx): Promise<boolean> {
+	return (await gmailConnectState(db)) === "open";
 }
 
 /**
@@ -78,6 +88,7 @@ export async function loadMe(
 		.where(
 			and(eq(mailboxes.userSub, sub), ne(mailboxes.status, "disconnected")),
 		);
+	const gmail = await gmailConnectState(db);
 	return {
 		sub,
 		username: user.username,
@@ -86,7 +97,8 @@ export async function loadMe(
 		hasProfile: Boolean(profile?.level),
 		llm: user.admin ? "house" : key ? "own" : "none",
 		mailboxCount: boxes?.n ?? 0,
-		gmailConnectOpen: await gmailConnectOpen(db),
+		gmailConnectOpen: gmail === "open",
+		gmailConnect: gmail,
 	};
 }
 

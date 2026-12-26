@@ -56,6 +56,7 @@ export const meAnswer = z.object({
 	llm: z.enum(["house", "own", "none"]),
 	mailboxCount: z.number(),
 	gmailConnectOpen: z.boolean(),
+	gmailConnect: z.enum(["open", "full", "off"]),
 });
 
 export const profileAnswer = z.object({
