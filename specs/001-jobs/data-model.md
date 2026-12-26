@@ -180,7 +180,7 @@ stateDiagram-v2
   sending --> sent: reconcile found outgoing_message_id in Sent
 ```
 
-- Only the Approval server function moves a row to `sending`, writing `approved_at`, `body_sent`, `outgoing_message_id` and enqueuing `draft.send` in one transaction. No job creates a `sending` row, so `outcome.zero-unapproved-sends` holds by construction.
+- Only the Approval server function moves a row to `sending`, writing `approved_at`, `body_sent`, `outgoing_message_id` and enqueuing `draft.send` in one transaction. The one other writer is the Auto Probe job, for Probe Replies only (spec 002 data-model.md).
 - `draft.send` sends only a `sending` row with its `outgoing_message_id`, pg-boss `retryLimit: 0`. After a crash, the `draft.reconcile` schedule searches the mailbox's Sent for that Message-ID (IMAP `SEARCH HEADER Message-ID`, Gmail `q=rfc822msgid:`) after 10 minutes and sets `sent` or `failed`. Never sent twice.
 - `failed` shows in the Inbox like `waiting`, with `send_error`.
 

@@ -28,6 +28,18 @@ _Avoid_: inbox, account, integration
 A **User**'s own key for an LLM provider. A **User** with no LLM Key gets no mail features.
 _Avoid_: API key, token, BYO key
 
+**Brief**:
+A **User**'s own short description of the work they want: roles, companies, deal breakers and pay bars. Jobs judges each **Recruiter Thread** against it.
+_Avoid_: preferences, criteria, prompt
+
+**Setup Interview**:
+Rounds of question cards that ask a **User** what they want and end with a **Brief** and **Profile** changes to save.
+_Avoid_: onboarding chat, questionnaire, wizard
+
+**API Key**:
+A **User**'s key for their own agents, either Full or Read only. It is not an **LLM Key**.
+_Avoid_: token, PAT, access key
+
 ## Recruiter mail
 
 **Recruiter Thread**:
@@ -39,7 +51,7 @@ A one-time read of the mail that is already in a new **Connected Mailbox**, back
 _Avoid_: backfill, import, sync
 
 **Draft**:
-A reply to a **Recruiter Thread** that Jobs writes and the **User** approves, edits or ignores. Nothing is sent without an **Approval**.
+A reply to a **Recruiter Thread** that Jobs writes and the **User** approves, edits or ignores. Nothing is sent without an **Approval**, except an **Auto Probe**.
 _Avoid_: response, suggestion
 
 **Approval**:
@@ -49,6 +61,14 @@ _Avoid_: confirmation, sign-off
 **Probe Reply**:
 The first **Draft** in a **Recruiter Thread**. It asks for the pay band, level, location, remote policy and team, and says neither yes nor no.
 _Avoid_: warm engage, first reply, inquiry
+
+**Fit**:
+How well a **Recruiter Thread** matches its **User**'s **Brief**: Fit, Maybe or Not a fit.
+_Avoid_: score, match, relevance
+
+**Auto Probe**:
+A **Probe Reply** that Jobs sends without an **Approval**, for a thread whose **Fit** is Fit or Maybe, after a delay the **User** can cancel.
+_Avoid_: auto reply, autoresponder
 
 **Follow-up Reply**:
 The **Draft** that follows the recruiter's answer to a **Probe Reply**. It declines politely when the band is under the **Floor** and asks for a call when it is above.

@@ -8,7 +8,7 @@
 
 **Input**: 2026-12-26 grilling session with Viktor. Vocabulary: `GLOSSARY.md`. Reasons: `docs/adr/0001`-`0003`.
 
-Jobs is one web app that replaces job-hunter and recruiter-responder. It reads a User's recruiter mail, drafts replies that ask for the band, sends only what the User approves, keeps one shared Roles catalogue, and pools every User's Comp Points into market figures.
+Jobs is one web app that replaces job-hunter and recruiter-responder. It reads a User's recruiter mail, drafts replies that ask for the band, sends only what the User approves or an Auto Probe (spec 002), keeps one shared Roles catalogue, and pools every User's Comp Points into market figures.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -192,7 +192,7 @@ A User deletes their account from Settings.
 
 **Drafts**
 
-- **draft.approval-required**: Jobs MUST NOT send any mail without its User's Approval of that Draft.
+- **draft.approval-required**: Jobs MUST NOT send any mail without its User's Approval of that Draft, except an Auto Probe (spec 002, `autoprobe.*`).
 - **draft.approve-edit-ignore**: The User MUST be able to send a Draft as written, edit and send it, or ignore it.
 - **draft.probe-content**: A Probe Reply MUST ask for the band (base, bonus, equity), level, location, remote policy and team, and say neither yes nor no.
 - **draft.probe-template**: Each User MUST be able to edit their Probe Reply template; the model fills in names and role.
@@ -256,7 +256,7 @@ Each entity is defined in `GLOSSARY.md`; columns and states are in [data-model.m
 - **outcome.probe-within-10min**: A recruiter mail has a Probe Reply waiting for Approval within 10 minutes of arriving.
 - **outcome.approve-in-one-tap**: A User sends a Probe Reply as written with one action from the Inbox, on phone or desktop.
 - **outcome.connect-under-3min**: A new User goes from sign-up to a Connected Mailbox and a running History Scan in under 3 minutes.
-- **outcome.zero-unapproved-sends**: Zero mails leave Jobs without an Approval.
+- **outcome.zero-unapproved-sends**: Zero mails other than Auto Probes (spec 002) leave Jobs without an Approval.
 - **outcome.no-user-numbers-leaked**: Zero Drafts state a User's pay or Floor, checked on sample recruiter mails.
 - **outcome.comp-point-rate**: At least half of recruiter answers to a Probe Reply that contain pay produce a Comp Point with at least a base.
 - **outcome.jobs-parity**: After launch, each Job Source yields at least as many Roles per weekly run as job-hunter did in its last month.
@@ -267,7 +267,7 @@ Each entity is defined in `GLOSSARY.md`; columns and states are in [data-model.m
 - Default stack, deployed with the infra `tanstack_app` module and open sign-up. Not on Cloud, which has no open sign-up.
 - The house model is claude-agent-service's no-tools mode, for the Admin only.
 - The Google app stays unverified: Users see Google's unverified-app screen, and Gmail read access stops at 100 Users for the life of the Google project. Google's policy requires verification for restricted scopes, so Google may suspend the app; IMAP and SMTP cover that case. Paying for Google's security review is out of scope.
-- Out of scope for this version: Microsoft one-click connect, LinkedIn message reading, any automatic send.
+- Out of scope for this version: Microsoft one-click connect, LinkedIn message reading, any automatic send other than the Auto Probe (spec 002).
 - The Admin connects me@viktorbarzin.me and spam@viktorbarzin.me by IMAP and SMTP on the homelab mail server.
 - The Digest goes out through the homelab mail server.
 - The Admin's Floor and current pay come from current pay records at launch, not the old recruiter-responder settings.
