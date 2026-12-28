@@ -4,7 +4,7 @@
 
 ### One default stack, shared plumbing in packages
 
-Every app copied from this template is TanStack Start on Bun, Drizzle on the shared Postgres and Authentik sign-in (app-kit ADR-0001). It is not Next.js: data loads in route loaders and server functions. Sign-in, logs, metrics, the pool, realtime and telemetry come from the `@viktorbarzin/*` packages; the repo holds only what is specific to the app.
+Every app copied from this template is TanStack Start on Bun, Drizzle on the shared Postgres and Authentik sign-in (app-stack ADR-0001). It is not Next.js: data loads in route loaders and server functions. Sign-in, logs, metrics, the pool, realtime and telemetry come from the `@viktorbarzin/*` packages; the repo holds only what is specific to the app.
 
 ### Server-only code stays in `*.server.ts`
 
