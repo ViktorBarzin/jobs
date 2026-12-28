@@ -19,6 +19,8 @@ import { getLogger } from "@viktorbarzin/log";
 import { ApiError } from "@viktorbarzin/runtime";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
+import { z } from "zod";
+
 import {
 	type AnswerRoundInput,
 	type InterviewIdInput,
@@ -26,11 +28,15 @@ import {
 	type InterviewState,
 	type InterviewView,
 	type InterviewWriteResult,
+	MAX_QUESTIONS,
 	OPEN_INTERVIEW_STATES,
 	type ProfileChanges,
+	Question,
 	type Round,
 	type SaveInterviewInput,
+	type SaveInterviewResult,
 	type StartInterviewResult,
+	TOPICS_QUESTION,
 } from "#/lib/interview";
 import {
 	LOCATION_BUCKETS,
@@ -57,6 +63,7 @@ import type { JobSender } from "../jobs/send.server";
 import { clearLlmError, noteLlmError } from "../llm-status.server";
 import { loadMe } from "../me.server";
 import { writeBrief } from "../profile/brief.server";
+import { topicsToStore } from "../profile/probe-topics.server";
 import { getOrCreateProfile } from "../profile/profile.server";
 import { publishToUser } from "../publish.server";
 import {
@@ -64,6 +71,7 @@ import {
 	INTERVIEW_SYSTEM,
 	interviewUserMessage,
 	mustPropose,
+	topicsCardDue,
 } from "./prompts.server";
 
 const log = getLogger("jobs.interview");
@@ -337,19 +345,38 @@ function profileFields(changes: ProfileChanges) {
 /**
  * Saves the proposal as edited (`interview.save`): `profiles.brief` and
  * the given Profile fields, state `saved`. The interview must be
- * `proposed`.
+ * `proposed`. The Probe Topics pass the numbers guard against the pay and
+ * Floor the save leaves stored, as a Profile save does; a refused own line
+ * saves nothing and the interview stays `proposed`.
  */
 export async function saveInterview(
 	db: Db,
 	sub: string,
 	input: SaveInterviewInput,
 	source: string | null = null,
-): Promise<InterviewWriteResult> {
+): Promise<SaveInterviewResult> {
 	return db.transaction(async (tx) => {
 		const row = await lockOwn(tx, sub, input.id);
 		if (row.state !== "proposed") throw wrongState(row, "proposed");
+		const [numbers] = await tx
+			.select({
+				currentPayGbp: profiles.currentPayGbp,
+				floorGbp: profiles.floorGbp,
+			})
+			.from(profiles)
+			.where(eq(profiles.userSub, sub))
+			.for("update");
+		const { probeTopics, ...changes } = input.profile;
+		const topics = await topicsToStore(tx, sub, probeTopics, {
+			currentPayGbp: numbers?.currentPayGbp ?? null,
+			floorGbp: changes.floorGbp ?? numbers?.floorGbp ?? null,
+		});
+		if (!topics.ok) return topics;
 		await writeBrief(tx, sub, input.brief);
-		const fields = profileFields(input.profile);
+		const fields = {
+			...profileFields(changes),
+			...(probeTopics === undefined ? {} : { probeTopics: topics.topics }),
+		};
 		if (Object.keys(fields).length > 0)
 			await tx
 				.update(profiles)
@@ -394,6 +421,21 @@ export async function abandonInterview(
 		return { ok: true } as const;
 	});
 }
+
+/**
+ * The model's answer in the round that gets the Probe Topics card
+ * (`interview.topics-card`): questions only, none up to one fewer than the
+ * cap, none with the card's id; the card may be the round's only question.
+ */
+const QUESTIONS_BEFORE_TOPICS_CARD = z.object({
+	kind: z.literal("questions"),
+	questions: z
+		.array(Question)
+		.max(MAX_QUESTIONS - 1)
+		.refine((qs) => qs.every((q) => q.id !== TOPICS_QUESTION.id), {
+			message: `"${TOPICS_QUESTION.id}" is the card Jobs adds`,
+		}),
+});
 
 export interface RunRoundDeps {
 	db: Db;
@@ -466,18 +508,23 @@ export async function runInterviewRound(
 				targetLocations: profile.targetLocations,
 				stack: profile.stack,
 				floorGbp: profile.floorGbp,
+				probeTopics: profile.probeTopics,
 			},
 			rounds,
 		}),
 		maxTokens: INTERVIEW_MAX_TOKENS,
 	};
 
+	const withTopicsCard = topicsCardDue(rounds);
 	let answer: InterviewLlmAnswer;
 	try {
-		// The last allowed round accepts only the proposal (`interview.rounds`).
+		// The last allowed round accepts only the proposal (`interview.rounds`);
+		// the round that gets the Probe Topics card only questions.
 		answer = mustPropose(rounds)
 			? await llm.json({ ...request, schema: InterviewLlmAnswer.options[1] })
-			: await llm.json({ ...request, schema: InterviewLlmAnswer });
+			: withTopicsCard
+				? await llm.json({ ...request, schema: QUESTIONS_BEFORE_TOPICS_CARD })
+				: await llm.json({ ...request, schema: InterviewLlmAnswer });
 	} catch (err) {
 		if (!isLlmError(err)) {
 			await finish({
@@ -506,7 +553,15 @@ export async function runInterviewRound(
 			{
 				state: "asking",
 				error: null,
-				rounds: [...rounds, { questions: answer.questions, answers: null }],
+				rounds: [
+					...rounds,
+					{
+						questions: withTopicsCard
+							? [...answer.questions, TOPICS_QUESTION]
+							: answer.questions,
+						answers: null,
+					},
+				],
 			},
 			(tx) => clearLlmError(tx, sub),
 		);

@@ -7,13 +7,13 @@ import {
 	type ProfileFormValues,
 } from "#/components/profile/profile-form";
 import { Card } from "#/components/shell/app-shell";
-import { PROBE_REQUIRED_TOPICS } from "#/lib/probe-template";
+import { TEMPLATE_GAPS } from "#/lib/probe-template";
 import { briefKeys, jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
 import { getProfile, saveProfile } from "#/server/profile/profile.functions";
 
 /**
  * Settings, Profile (`profile.fields`, `profile.floor-private`,
- * `draft.probe-template`, `digest.opt-out`). The Floor is shown only here,
+ * `draft.probe-template`, `profile.probe-topics`, `digest.opt-out`). The Floor is shown only here,
  * to its User, marked private and hidden until "Show my Floor".
  */
 export const Route = createFileRoute("/settings/profile")({
@@ -42,7 +42,9 @@ function ProfileSettings() {
 	if (profile.isPending) return <p className="text-mut">Loading...</p>;
 	if (profile.isError) return <p role="alert">Could not load your Profile.</p>;
 
-	const missing = save.data?.missingTopics ?? [];
+	const saved = save.data?.ok === true ? save.data : null;
+	const refused = save.data?.ok === false ? save.data.refused : [];
+	const missing = saved?.missingTopics ?? [];
 	return (
 		<div className="flex flex-col gap-5">
 			<Card className="p-5 desk:p-7">
@@ -52,22 +54,32 @@ function ProfileSettings() {
 					submitLabel="Save Profile"
 					pending={save.isPending}
 					requireLevel={false}
+					refused={refused}
 					onSubmit={(values) => save.mutate(values)}
 				/>
-				{save.isSuccess ? (
+				{saved ? (
 					<output
 						className="mt-3 block text-sm font-semibold text-a"
 						data-testid="profile-saved"
 					>
 						Saved.
 						{missing.length > 0
-							? ` Your Probe Reply template does not ask about ${PROBE_REQUIRED_TOPICS.filter(
+							? ` Your Probe Reply template does not ask about ${TEMPLATE_GAPS.filter(
 									(t) => missing.includes(t.id),
 								)
 									.map((t) => t.label)
 									.join("; ")}.`
 							: ""}
 					</output>
+				) : null}
+				{refused.length > 0 ? (
+					<p
+						role="alert"
+						className="mt-3 text-sm font-semibold text-bad"
+						data-testid="profile-refused"
+					>
+						Not saved. Take the numbers out of your own topics.
+					</p>
 				) : null}
 				{save.isError ? (
 					<p role="alert" className="mt-3 text-sm text-bad">

@@ -6,7 +6,8 @@
  * older than the mailbox's `drafts_not_before` or 14 days, or a Draft is
  * already open (`history.drafts-recent-only`): a Probe Reply from the
  * User's template for a thread nothing was sent in, a Follow-up Reply with
- * a variant chosen in code otherwise (`draft.followup-by-floor`).
+ * the variant the Follow-up order picks in code otherwise
+ * (`draft.followup-order`).
  *
  * LLM calls run outside any transaction; every write, the Comp Point and
  * the realtime publish share one transaction at the end. An LLM error of
@@ -42,7 +43,7 @@ import {
 	sql,
 } from "drizzle-orm";
 import { locationBucket, UNSPECIFIED_LOCATION } from "#/lib/location";
-import { hasAmount, type StatedPay } from "#/lib/pay";
+import { hasAmount, type PayRange, type StatedPay } from "#/lib/pay";
 import { briefKeys, inboxKeys } from "#/lib/query-keys";
 import { autoProbeSendAt } from "#/lib/send-window";
 import { findOrCreateCompany } from "../companies.server";
@@ -71,6 +72,7 @@ import {
 } from "./compose";
 import {
 	type DraftText,
+	earlierRecruiterMessages,
 	guardInputOf,
 	recentStop,
 	STOPPED_RUN_MS,
@@ -166,12 +168,42 @@ function isoDay(date: Date): string {
 	return date.toISOString().slice(0, 10);
 }
 
-/** The thread's pay after this message: a message that states an amount replaces what was stated before. */
+function statedRange(range: PayRange | null): boolean {
+	return range !== null && (range.min !== null || range.max !== null);
+}
+
+/**
+ * The thread's pay after this message, part by part: a stated base, bonus
+ * or equity replaces only that part, and the parts stated before are kept,
+ * so an answer to the full-package ask that gives only the bonus and equity
+ * keeps the base (`draft.followup-order`). The total is the latest
+ * statement's: parts stated with no total are the later offer, so a total
+ * stated before is dropped, and an answer that raises the base after the
+ * flexibility ask is judged on the raise. Pay in another currency replaces
+ * it all, since parts in two currencies cannot be added.
+ */
 function mergePay(
 	previous: StatedPay | null,
 	next: StatedPay | null,
 ): StatedPay | null {
-	return hasAmount(next) ? next : previous;
+	if (!next || !hasAmount(next)) return previous;
+	if (!previous || !hasAmount(previous)) return next;
+	if (
+		next.currency !== null &&
+		previous.currency !== null &&
+		next.currency !== previous.currency
+	)
+		return next;
+	const part = (key: "base" | "bonus" | "equity") =>
+		statedRange(next[key]) ? next[key] : previous[key];
+	return {
+		currency: next.currency ?? previous.currency,
+		base: part("base"),
+		bonus: part("bonus"),
+		equity: part("equity"),
+		total: next.total,
+		text: next.text ?? previous.text,
+	};
 }
 
 export async function processThread(
@@ -295,9 +327,12 @@ export async function processThread(
 				names,
 				guard,
 				lastMessage: message.bodyText,
-				pay,
-				probeTemplate: profile?.probeTemplate ?? null,
-				floorGbp: profile?.floorGbp ?? null,
+				earlierMessages: earlierRecruiterMessages(messages, message),
+				threadId: thread.id,
+				// The thread's pay after this message: a reply that states no
+				// number is judged on what was stated before.
+				pay: mergePay(thread.statedPay, pay),
+				profile: profile ?? null,
 				now,
 			});
 		} catch (err) {

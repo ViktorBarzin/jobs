@@ -10,6 +10,8 @@
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { probeTopicsShape } from "#/lib/probe-topics";
+import { FOLLOW_UP_VARIANTS } from "../../../db/schema.server";
 
 /** T as `JSON.stringify` writes it: a Date is its ISO string, readonly arrays are arrays. */
 export type Wire<T> = T extends Date
@@ -68,14 +70,32 @@ export const profileAnswer = z.object({
 	probeTemplate: z.string(),
 	digestEnabled: z.boolean(),
 	timeZone: z.string(),
+	probeTopics: probeTopicsShape.describe(
+		"What the Probe Reply asks about: catalogue ids (pay_band always) and up to 5 own lines.",
+	),
 });
 
-export const savedProfileAnswer = z.object({
-	ok: z.literal(true),
-	missingTopics: z
-		.array(z.enum(["band", "level", "location", "team"]))
-		.describe("Topics the Probe Reply template no longer asks about."),
+/** An own Probe Topic line the numbers guard refused: nothing was saved. */
+export const topicsRefusedAnswer = z.object({
+	ok: z.literal(false),
+	refused: z
+		.array(z.object({ index: z.number(), message: z.string() }))
+		.describe(
+			"Own lines that state a money amount or a number near the User's pay or Floor; index is the line's place in probeTopics.own.",
+		),
 });
+
+export const savedProfileAnswer = z.discriminatedUnion("ok", [
+	z.object({
+		ok: z.literal(true),
+		missingTopics: z
+			.array(z.enum(["topics"]))
+			.describe(
+				'What the Probe Reply template lacks: "topics" when it has no {topics} placeholder. A warning; the Profile was saved.',
+			),
+	}),
+	topicsRefusedAnswer,
+]);
 
 const llmErrorClass = z.enum([
 	"auth",
@@ -160,7 +180,7 @@ const draftState = z.enum(["waiting", "sending", "sent", "ignored", "failed"]);
 const inboxDraft = z.object({
 	id: z.string(),
 	kind: z.enum(["probe", "follow_up", "decline"]),
-	variant: z.enum(["decline", "call", "ask_band"]).nullable(),
+	variant: z.enum(FOLLOW_UP_VARIANTS).nullable(),
 	state: draftState,
 	body: z.string(),
 	sendError: z.string().nullable(),

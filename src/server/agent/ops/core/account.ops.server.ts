@@ -59,7 +59,7 @@ export const getProfileOperation = defineOperation({
 	path: "/profile",
 	scope: "read",
 	summary:
-		"The Profile: level, current pay, Floor, target locations, stack, Probe Reply template, Digest and time zone.",
+		"The Profile: level, current pay, Floor, target locations, stack, Probe Reply template, Probe Topics, Digest and time zone.",
 	description:
 		"The Floor is private: it is shown only to its own User and never sent to a recruiter.",
 	webFunction: "getProfile",
@@ -78,7 +78,9 @@ export const saveProfileOperation = defineOperation({
 	path: "/profile",
 	scope: "full",
 	summary:
-		"Save the whole Profile; missingTopics names what the Probe Reply template no longer asks about.",
+		'Save the whole Profile; missingTopics is ["topics"] when the Probe Reply template has no {topics} placeholder.',
+	description:
+		"probeTopics sets what the Probe Reply asks about; omitted keeps the stored ones. An own line that states a money amount or a number near the User's pay or Floor is refused with ok: false, and nothing is saved.",
 	webFunction: "saveProfile",
 	annotations: {},
 	input: profileInput,

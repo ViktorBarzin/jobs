@@ -1,13 +1,14 @@
 /**
  * Profile, Digest and privacy (contracts/server-functions.md): the first
  * read creates the default Profile with DEFAULT_PROBE_TEMPLATE, saves keep
- * to the ranges of data-model.md, a template missing a topic saves with a
- * warning, and the Digest switch and privacy acceptance stick.
+ * to the ranges of data-model.md, a template without `{topics}` saves with
+ * a warning, and the Digest switch and privacy acceptance stick.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
+import { DEFAULT_PROBE_TOPICS, type ProbeTopics } from "#/lib/probe-topics";
 import { memberChecks, profiles } from "../db/schema.server";
 import {
 	createTestDb,
@@ -108,6 +109,7 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
 			timeZone: "Europe/London",
+			probeTopics: DEFAULT_PROBE_TOPICS,
 		});
 		// Reading again does not reset it.
 		await saveProfile(database.db, "new-sub", profileInput.parse(FULL));
@@ -132,7 +134,85 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
 			timeZone: "Europe/London",
+			probeTopics: DEFAULT_PROBE_TOPICS,
 		});
+	});
+
+	test("profile.probe-topics: a save stores the ticks and own lines; one without them keeps the stored ones", async () => {
+		const result = await saveProfile(
+			database.db,
+			"topics-saver",
+			profileInput.parse({
+				...FULL,
+				probeTopics: {
+					ticked: ["team", "level", "pay_band", "ai_tooling"],
+					own: ["  whether the team works in Rust  ", ""],
+				},
+			}),
+		);
+		expect(result).toEqual({ ok: true, missingTopics: [] });
+		const stored: ProbeTopics = {
+			ticked: ["pay_band", "level", "team", "ai_tooling"],
+			own: ["whether the team works in Rust"],
+		};
+		expect(
+			(await getOrCreateProfile(database.db, "topics-saver")).probeTopics,
+		).toEqual(stored);
+		await saveProfile(
+			database.db,
+			"topics-saver",
+			profileInput.parse({ ...FULL, level: "principal" }),
+		);
+		const after = await getOrCreateProfile(database.db, "topics-saver");
+		expect([after.level, after.probeTopics]).toEqual(["principal", stored]);
+	});
+
+	test("profile.probe-topics: an own line stating a number about the User is refused against the pay and Floor being saved, and nothing is saved", async () => {
+		await saveProfile(database.db, "topics-leak", profileInput.parse(FULL));
+		// 250k is far from the stored Floor (215k) but within 5% of the new one.
+		const refused = await saveProfile(
+			database.db,
+			"topics-leak",
+			profileInput.parse({
+				...FULL,
+				level: "principal",
+				floorGbp: 255_000,
+				probeTopics: {
+					ticked: ["level"],
+					own: ["whether the team works in Rust", "could it reach 250000?"],
+				},
+			}),
+		);
+		expect(refused).toEqual({
+			ok: false,
+			refused: [{ index: 1, message: expect.stringContaining("Own line 2") }],
+		});
+		const unchanged = await getOrCreateProfile(database.db, "topics-leak");
+		expect([
+			unchanged.level,
+			unchanged.floorGbp,
+			unchanged.probeTopics,
+		]).toEqual(["staff", 215_000, DEFAULT_PROBE_TOPICS]);
+
+		// A stored own line is checked again when a save moves the Floor near it.
+		await saveProfile(
+			database.db,
+			"topics-leak",
+			profileInput.parse({
+				...FULL,
+				probeTopics: { ticked: [], own: ["is 300000 the top of the band?"] },
+			}),
+		);
+		expect(
+			await saveProfile(
+				database.db,
+				"topics-leak",
+				profileInput.parse({ ...FULL, floorGbp: 300_000 }),
+			),
+		).toMatchObject({ ok: false });
+		expect(
+			(await getOrCreateProfile(database.db, "topics-leak")).floorGbp,
+		).toBe(215_000);
 	});
 
 	test("autoprobe.time-zone: a save stores the time zone; one without it keeps the stored zone", async () => {
@@ -154,18 +234,15 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 		expect(after.floorGbp).toBe(220_000);
 	});
 
-	test("draft.probe-template: a template that drops topics is saved, with a warning naming them", async () => {
+	test("draft.topics-placeholder: a template without {topics} is saved, with a warning", async () => {
 		const template =
-			"Hi {recruiter_first_name},\n\nWhat is the pay band?\n\nThanks";
+			"Hi {recruiter_first_name},\n\nWhat are the pay band, level, location and team?\n\nKind regards";
 		const result = await saveProfile(
 			database.db,
 			"terse",
 			profileInput.parse({ ...FULL, probeTemplate: template }),
 		);
-		expect(result).toEqual({
-			ok: true,
-			missingTopics: ["level", "location", "team"],
-		});
+		expect(result).toEqual({ ok: true, missingTopics: ["topics"] });
 		expect((await getOrCreateProfile(database.db, "terse")).probeTemplate).toBe(
 			template,
 		);

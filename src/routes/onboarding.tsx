@@ -44,7 +44,9 @@ function Onboarding() {
 			saveProfile({
 				data: { ...values, digestEnabled: profile.data?.digestEnabled ?? true },
 			}),
-		onSuccess: async () => {
+		onSuccess: async (result) => {
+			// A refused own Probe Topic line saved nothing; the form shows why.
+			if (!result.ok) return;
 			await queryClient.invalidateQueries({ queryKey: meKeys.all });
 			await queryClient.invalidateQueries({ queryKey: profileKeys.all });
 			const me = await getMe();
@@ -79,6 +81,7 @@ function Onboarding() {
 						submitLabel="Save and open the Inbox"
 						pending={save.isPending}
 						requireLevel
+						refused={save.data?.ok === false ? save.data.refused : []}
 						onSubmit={(values) => save.mutate(values)}
 					/>
 				)}

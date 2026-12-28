@@ -7,11 +7,20 @@
  * `llm_keys.last_error*` and ends the User's run for STOPPED_RUN_MS.
  */
 import { getLogger } from "@viktorbarzin/log";
-import { eq } from "drizzle-orm";
-import { hasAmount, type StatedPay } from "#/lib/pay";
+import { and, eq, isNotNull } from "drizzle-orm";
+import type { StatedPay } from "#/lib/pay";
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
 import {
+	DEFAULT_PROBE_TOPICS,
+	PAY_BAND_TOPIC,
+	PROBE_TOPICS,
+	type ProbeTopics,
+	parseStoredProbeTopics,
+	probeTopicLines,
+} from "#/lib/probe-topics";
+import {
 	type Draft,
+	drafts,
 	type Fit,
 	type FollowUpVariant,
 	llmKeys,
@@ -23,6 +32,7 @@ import type { Llm } from "../externals/types";
 import { toGbp } from "../fx.server";
 import { noteLlmError } from "../llm-status.server";
 import {
+	chasesTopics,
 	chooseVariant,
 	defaultProbe,
 	fillProbe,
@@ -61,26 +71,74 @@ export interface DraftRuleInput {
 	guard: GuardInput;
 	/** The recruiter message the Draft answers. */
 	lastMessage: string;
-	/** The pay the recruiter stated, for the Follow-up's variant. */
+	/**
+	 * The recruiter's messages on the thread before `lastMessage`, oldest
+	 * first (`earlierRecruiterMessages`): a chasing Follow-up skips the
+	 * topics they answered (`draft.chase-topics`).
+	 */
+	earlierMessages: string[];
+	threadId: string;
+	/** The pay the recruiter stated on the thread so far, for the Follow-up's variant. */
 	pay: StatedPay | null;
-	probeTemplate: string | null;
-	floorGbp: number | null;
+	/** The User's Profile row; null before it exists. */
+	profile: DraftProfile | null;
 	now: Date;
+}
+
+/** The Profile columns the Draft rule reads. `probeTopics` is the stored jsonb, parsed here. */
+export interface DraftProfile {
+	probeTemplate: string;
+	probeTopics: unknown;
+	floorGbp: number | null;
+}
+
+/**
+ * The variants of the Follow-ups sent on the thread: what the Follow-up
+ * order and the chase rule count as asked before (`draft.followup-order`,
+ * `draft.chase-topics`).
+ */
+async function sentFollowUps(
+	db: Db | Tx,
+	threadId: string,
+): Promise<FollowUpVariant[]> {
+	const rows = await db
+		.select({ variant: drafts.variant })
+		.from(drafts)
+		.where(
+			and(
+				eq(drafts.threadId, threadId),
+				eq(drafts.state, "sent"),
+				isNotNull(drafts.variant),
+			),
+		);
+	return rows.flatMap((r) => (r.variant ? [r.variant] : []));
+}
+
+const PAY_BAND_LABEL = PROBE_TOPICS.find((t) => t.id === PAY_BAND_TOPIC)?.label;
+
+/**
+ * The Probe Topics a Follow-up may chase: every line but the pay band,
+ * which the Follow-up order asks for on its own.
+ */
+function chaseLines(topics: ProbeTopics): string[] {
+	return probeTopicLines(topics).filter((line) => line !== PAY_BAND_LABEL);
 }
 
 /**
  * The Draft for a thread. On `reply`: a decline for a Not a fit thread
  * nothing was sent in (`fit.decline-draft`), a Probe Reply from the User's
- * template for any other thread nothing was sent in, else a Follow-up Reply
- * whose variant the Floor picks in code (`draft.followup-by-floor`). On
- * `decline`: the decline. An LlmError that stops the run is thrown on.
+ * template and Probe Topics for any other thread nothing was sent in, else
+ * the Follow-up Reply the Follow-up order picks in code
+ * (`draft.followup-order`), chasing unanswered Probe Topics when it may
+ * (`draft.chase-topics`). On `decline`: the decline. An LlmError that stops
+ * the run is thrown on.
  */
 export async function writeDraft(
 	db: Db | Tx,
 	llm: Llm,
 	input: DraftRuleInput,
 ): Promise<DraftText> {
-	const { names, guard } = input;
+	const { names, guard, profile } = input;
 	if (
 		input.ask === "decline" ||
 		(!input.sentBefore && input.fit === "not_fit")
@@ -93,12 +151,19 @@ export async function writeDraft(
 		log.info("decline written", { source: written.source });
 		return { kind: "decline", variant: "decline", body: written.body };
 	}
+	const topics = profile
+		? parseStoredProbeTopics(profile.probeTopics)
+		: DEFAULT_PROBE_TOPICS;
 	if (!input.sentBefore) {
-		const own = fillProbe(input.probeTemplate ?? DEFAULT_PROBE_TEMPLATE, names);
+		const own = fillProbe(
+			profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE,
+			names,
+			topics,
+		);
 		return {
 			kind: "probe",
 			variant: null,
-			body: guardDraft(own, guard).ok ? own : defaultProbe(names),
+			body: guardDraft(own, guard).ok ? own : defaultProbe(names, topics),
 		};
 	}
 	const { pay } = input;
@@ -107,14 +172,48 @@ export async function writeDraft(
 		top === null
 			? null
 			: await toGbp(db, top, pay?.currency ?? "GBP", input.now);
-	const variant = chooseVariant(topGbp, hasAmount(pay), input.floorGbp);
+	const asked = await sentFollowUps(db, input.threadId);
+	const variant = chooseVariant({
+		pay,
+		topGbp,
+		floorGbp: profile?.floorGbp ?? null,
+		sentBefore: asked,
+	});
+	const chase = chasesTopics(variant, asked);
 	const written = await writeFollowUp(
 		llm,
-		{ variant, names, lastMessage: input.lastMessage },
+		{
+			variant,
+			names,
+			lastMessage: input.lastMessage,
+			chaseTopics: chase ? chaseLines(topics) : undefined,
+			earlierMessages: chase ? input.earlierMessages : undefined,
+		},
 		guard,
 	);
-	log.info("follow-up written", { variant, source: written.source });
+	log.info("follow-up written", { variant, chase, source: written.source });
 	return { kind: "follow_up", variant, body: written.body };
+}
+
+/** The bodies of the thread's recruiter messages before `answered`, oldest first. */
+export function earlierRecruiterMessages(
+	messages: {
+		id: string;
+		direction: MessageDirection;
+		at: Date;
+		bodyText: string;
+	}[],
+	answered: { id: string; at: Date },
+): string[] {
+	return messages
+		.filter(
+			(m) =>
+				m.direction === "in" &&
+				m.id !== answered.id &&
+				m.at.getTime() <= answered.at.getTime(),
+		)
+		.sort((a, b) => a.at.getTime() - b.at.getTime())
+		.map((m) => m.bodyText);
 }
 
 /** The numbers guard's input: every recruiter message of the thread, and the User's pay and Floor. */

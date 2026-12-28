@@ -11,14 +11,20 @@ import { eq, sql } from "drizzle-orm";
 import { isLevelSlug, type LevelSlug } from "#/lib/levels";
 import {
 	DEFAULT_PROBE_TEMPLATE,
-	missingProbeTopics,
-	type ProbeTopic,
+	type TemplateGap,
+	templateGaps,
 } from "#/lib/probe-template";
+import {
+	type ProbeTopics,
+	parseStoredProbeTopics,
+	type TopicsRefused,
+} from "#/lib/probe-topics";
 import { briefKeys, jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
 import { memberChecks, profiles } from "../db/schema.server";
 import type { Db } from "../db.server";
 import { subOf } from "../me.server";
 import { publishToUser } from "../publish.server";
+import { topicsToStore } from "./probe-topics.server";
 import type { ProfileValues } from "./schemas";
 
 export interface Profile {
@@ -31,13 +37,24 @@ export interface Profile {
 	digestEnabled: boolean;
 	/** IANA name, default `Europe/London` (spec 002 `autoprobe.time-zone`). */
 	timeZone: string;
+	/** What the Probe Reply asks about (`profile.probe-topics`). */
+	probeTopics: ProbeTopics;
 }
 
-export interface SavedProfile {
-	ok: true;
-	/** Topics the Probe Reply template no longer asks about: a warning, not a refusal (`draft.probe-template`). */
-	missingTopics: ProbeTopic["id"][];
-}
+/**
+ * A saved Profile, or an own Probe Topic line the numbers guard refused, in
+ * which case nothing was saved (`profile.probe-topics`).
+ */
+export type SavedProfile =
+	| {
+			ok: true;
+			/**
+			 * What the Probe Reply template lacks: `["topics"]` when it has no
+			 * `{topics}` placeholder. A warning, not a refusal (`draft.topics-placeholder`).
+			 */
+			missingTopics: TemplateGap["id"][];
+	  }
+	| TopicsRefused;
 
 /**
  * The dev user (DEV_USER, sign-in off) is the Admin in the UI, but the
@@ -87,6 +104,7 @@ export async function getOrCreateProfile(
 		probeTemplate: row.probeTemplate,
 		digestEnabled: row.digestEnabled,
 		timeZone: row.timeZone,
+		probeTopics: parseStoredProbeTopics(row.probeTopics),
 	};
 }
 
@@ -95,12 +113,17 @@ export async function saveProfile(
 	sub: string,
 	values: ProfileValues,
 ): Promise<SavedProfile> {
-	await db.transaction(async (tx) => {
-		// An omitted time zone keeps the stored one (the default on insert).
-		const { timeZone, ...rest } = values;
+	return db.transaction(async (tx) => {
+		// An omitted time zone or Probe Topics keep the stored ones (the
+		// defaults on insert); the topics are checked against the pay and
+		// Floor this save stores.
+		const { timeZone, probeTopics, ...rest } = values;
+		const topics = await topicsToStore(tx, sub, probeTopics, rest);
+		if (!topics.ok) return topics;
 		const fields = {
 			...rest,
 			...(timeZone === undefined ? {} : { timeZone }),
+			...(probeTopics === undefined ? {} : { probeTopics: topics.topics }),
 			updatedAt: new Date(),
 		};
 		await tx
@@ -115,11 +138,11 @@ export async function saveProfile(
 			jobsKeys.all,
 			briefKeys.all,
 		]);
+		return {
+			ok: true,
+			missingTopics: templateGaps(values.probeTemplate).map((t) => t.id),
+		} as const;
 	});
-	return {
-		ok: true,
-		missingTopics: missingProbeTopics(values.probeTemplate).map((t) => t.id),
-	};
 }
 
 export async function setDigest(

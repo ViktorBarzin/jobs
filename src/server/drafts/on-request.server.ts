@@ -32,6 +32,7 @@ import type { WorkerDeps } from "../seams";
 import { firstName } from "./compose";
 import {
 	type DraftText,
+	earlierRecruiterMessages,
 	guardInputOf,
 	recentStop,
 	stopRun,
@@ -106,9 +107,10 @@ export async function draftOnRequest(
 			},
 			guard: guardInputOf(messages, profile ?? null),
 			lastMessage: message.bodyText,
+			earlierMessages: earlierRecruiterMessages(messages, message),
+			threadId: thread.id,
 			pay: thread.statedPay,
-			probeTemplate: profile?.probeTemplate ?? null,
-			floorGbp: profile?.floorGbp ?? null,
+			profile: profile ?? null,
 			now: deps.clock.now(),
 		});
 	} catch (err) {

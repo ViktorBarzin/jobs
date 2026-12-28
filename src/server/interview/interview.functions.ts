@@ -12,6 +12,7 @@ import {
 	type InterviewView,
 	type InterviewWriteResult,
 	interviewIdInput,
+	type SaveInterviewResult,
 	type StartInterviewResult,
 	saveInterviewInput,
 } from "#/lib/interview";
@@ -58,7 +59,7 @@ export const retryRound = createServerFn({ method: "POST" })
 
 export const saveInterview = createServerFn({ method: "POST" })
 	.validator(saveInterviewInput)
-	.handler(async ({ data }): Promise<InterviewWriteResult> => {
+	.handler(async ({ data }): Promise<SaveInterviewResult> => {
 		const { sub } = await requireUserSub(getRequest());
 		return save(pool.getDb(), sub, data);
 	});

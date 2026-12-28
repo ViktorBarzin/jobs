@@ -1,25 +1,33 @@
 {
-	"$comment": "Follow-up Replies for the four answers to a sent Probe Reply (quickstart Q3) with a Floor of 200,000: answer-under-floor is decline, answer-over-floor and answer-usd are call, answer-no-number is ask_band. Keyed on the mail only; a unit that needs per-variant text adds entries with 'contains' beside its own code.",
+	"$comment": "Follow-up Replies for the four answers to a sent Probe Reply (quickstart Q3) with a Floor of 200,000 (draft.followup-order): answer-under-floor and answer-usd state a base only, so they get the full-package ask; answer-over-floor states a total over the Floor and gets a call; answer-no-number gets the band ask, or a call when the thread's earlier pay is over the Floor. An entry with no 'contains' answers any variant.",
 	"entries": [
 		{
 			"purpose": "follow_up",
 			"mail": "answer-under-floor",
-			"answer": "Hi Tom,\n\nThanks for coming back with the details. It is not a fit for me at this point, so I will pass on this one. Feel free to get in touch again if something changes later on.\n\nAlex"
+			"contains": ["Variant: ask_package"],
+			"answer": "Hi Tom,\n\nThank you for coming back with the base. Could you share the full package for the level in writing, with the bonus and equity, so I can see the whole picture?\n\nKind regards,\nAlex"
 		},
 		{
 			"purpose": "follow_up",
 			"mail": "answer-over-floor",
-			"answer": "Hi Tom,\n\nThanks for putting the details in writing. This looks worth a conversation. Could you suggest two or three times over the next week that suit the hiring manager?\n\nAlex"
+			"answer": "Hi Tom,\n\nThanks for putting the details in writing. This looks worth a conversation. Could you suggest two or three times over the next week that suit the hiring manager?\n\nKind regards,\nAlex"
 		},
 		{
 			"purpose": "follow_up",
 			"mail": "answer-usd",
-			"answer": "Hi Tom,\n\nThanks for putting the details in writing. This looks worth a conversation. Could you suggest two or three times over the next week that suit the hiring manager?\n\nAlex"
+			"contains": ["Variant: ask_package"],
+			"answer": "Hi Tom,\n\nThank you for the update. Could you share the full package for the level in writing, with the bonus and equity, so I can see the whole picture?\n\nKind regards,\nAlex"
 		},
 		{
 			"purpose": "follow_up",
 			"mail": "answer-no-number",
-			"answer": "Hi Tom,\n\nBefore going further I need the band in writing: base, bonus and equity at the level you have in mind. Could you send that over?\n\nAlex"
+			"contains": ["Variant: call"],
+			"answer": "Hi Tom,\n\nThank you for the details so far. The role sounds worth a conversation. Could you suggest two or three times that suit the hiring manager?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-no-number",
+			"answer": "Hi Tom,\n\nBefore going further I need the band in writing: base, bonus and equity at the level you have in mind. Could you send that over?\n\nKind regards,\nAlex"
 		}
 	]
 }

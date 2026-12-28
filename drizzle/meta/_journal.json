@@ -36,6 +36,20 @@
       "when": 1798316913126,
       "tag": "0004_auto_probe_and_api_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798462432834,
+      "tag": "0005_probe_topics",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798462435778,
+      "tag": "0006_probe_template_upgrade",
+      "breakpoints": true
     }
   ]
 }

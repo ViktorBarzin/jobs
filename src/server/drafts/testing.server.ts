@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 
+import type { ProbeTopics } from "#/lib/probe-topics";
 import { encryptSecret } from "../crypto.server";
 import {
 	mailboxes,
@@ -125,6 +126,8 @@ export interface UserOptions {
 	floorGbp?: number | null;
 	currentPayGbp?: number | null;
 	probeTemplate?: string;
+	/** The Probe Topics; the default set when absent. */
+	probeTopics?: ProbeTopics;
 	/** The Brief (spec 002); none by default. */
 	brief?: string;
 	/** Auto Probe on since `enabledAt` (needs `brief`), with its cap (10 by default). */
@@ -159,6 +162,7 @@ export async function seedUser(
 			...(options.probeTemplate
 				? { probeTemplate: options.probeTemplate }
 				: {}),
+			...(options.probeTopics ? { probeTopics: options.probeTopics } : {}),
 			...(options.brief ? { brief: options.brief } : {}),
 			...(options.autoProbe
 				? {

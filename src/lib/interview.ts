@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
 import { MAX_BRIEF } from "./brief";
+import { probeTopicsInput, probeTopicsShape } from "./probe-topics";
 
 /** Round 5 at the latest ends with a proposal (`interview.rounds`). */
 export const MAX_ROUNDS = 5;
@@ -29,6 +30,36 @@ export const Question = z
 	.describe("A question card: 2 to 4 options, exactly one Recommended.");
 export type Question = z.infer<typeof Question>;
 
+/**
+ * The Probe Topics card (`interview.topics-card`): Jobs, not the model,
+ * adds it to the first round that asks, so every interview asks it once.
+ * The model reads the answer and proposes `profile.probeTopics`; the
+ * proposal shows the full tick list, editable.
+ */
+export const TOPICS_QUESTION: Question = {
+	id: "probe-topics",
+	text: "Your Probe Reply always asks for the pay band. What else should it ask the recruiter about?",
+	options: [
+		{ label: "The level and location", recommended: true },
+		{
+			label: "Level, location, the team and who it reports to",
+			recommended: false,
+		},
+		{
+			label: "Level, location, interview steps and the AI tooling budget",
+			recommended: false,
+		},
+		{ label: "Only the pay band", recommended: false },
+	],
+};
+
+/** Whether an earlier round asked the Probe Topics card. */
+export function topicsAsked(rounds: readonly Round[]): boolean {
+	return rounds.some((r) =>
+		r.questions.some((q) => q.id === TOPICS_QUESTION.id),
+	);
+}
+
 /** One answer per question: an option index, free text, or both. */
 export const Answer = z
 	.object({
@@ -47,6 +78,8 @@ export const ProfileChanges = z.object({
 	floorGbp: z.number().min(0).max(10_000_000).optional(),
 	targetLocations: z.array(z.string()).max(10).optional(),
 	stack: z.array(z.string()).max(30).optional(),
+	/** `interview.topics-card`: the Probe Topics; checked by the numbers guard at Save. */
+	probeTopics: probeTopicsShape.optional(),
 });
 export type ProfileChanges = z.infer<typeof ProfileChanges>;
 
@@ -125,13 +158,15 @@ export const answerRoundInput = z.object({
 });
 export type AnswerRoundInput = z.infer<typeof answerRoundInput>;
 
-/** `saveInterview`: the edited proposal. */
+/** `saveInterview`: the edited proposal; the Probe Topics are normalised as a Profile save does. */
 export const saveInterviewInput = z.object({
 	id: z.uuid(),
 	brief: z.string().trim().min(1).max(MAX_BRIEF),
-	profile: ProfileChanges,
+	profile: ProfileChanges.extend({
+		probeTopics: probeTopicsInput.optional(),
+	}),
 });
-export type SaveInterviewInput = z.infer<typeof saveInterviewInput>;
+export type SaveInterviewInput = z.output<typeof saveInterviewInput>;
 
 /** `startInterview`: reuses the open interview, else starts one; `no_llm` without a back end. */
 export const startInterviewResult = z.discriminatedUnion("ok", [
@@ -140,6 +175,24 @@ export const startInterviewResult = z.discriminatedUnion("ok", [
 ]);
 export type StartInterviewResult = z.infer<typeof startInterviewResult>;
 
-/** `answerRound`, `retryRound`, `saveInterview`, `abandonInterview`. */
+/** `answerRound`, `retryRound`, `abandonInterview`. */
 export const interviewWriteResult = z.object({ ok: z.literal(true) });
 export type InterviewWriteResult = z.infer<typeof interviewWriteResult>;
+
+/**
+ * `saveInterview`: saved, or an own Probe Topic line the numbers guard
+ * refused, in which case nothing was saved and the interview stays
+ * `proposed` (`profile.probe-topics`).
+ */
+export const saveInterviewResult = z.discriminatedUnion("ok", [
+	interviewWriteResult,
+	z.object({
+		ok: z.literal(false),
+		refused: z
+			.array(z.object({ index: z.number(), message: z.string() }))
+			.describe(
+				"Own lines that state a money amount or a number near the User's pay or Floor; index is the line's place in profile.probeTopics.own.",
+			),
+	}),
+]);
+export type SaveInterviewResult = z.infer<typeof saveInterviewResult>;

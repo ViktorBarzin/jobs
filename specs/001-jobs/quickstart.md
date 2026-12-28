@@ -46,7 +46,7 @@ The dev user is a member and the Admin. Non-admin scenarios seed a second `sub` 
 
 ### Q1. Probe Reply within one poll (US1)
 
-IDs: `triage.recruiter-detect`, `triage.extract-fields`, `mailbox.poll`, `outcome.probe-within-10min`, `draft.probe-content`, `draft.probe-template`.
+IDs: `triage.recruiter-detect`, `triage.extract-fields`, `mailbox.poll`, `outcome.probe-within-10min`, `draft.probe-topics`, `draft.probe-template`, `draft.topics-placeholder`.
 - e2e: non-admin User with an LLM Key and IMAP mailbox; drop `agency-band-gbp.eml`; run `mailbox.poll` once. Expect one "Waiting" thread with company, role, level, location and band; the Draft is the Profile template with the recruiter's first name and role; no yes or no.
 
 ### Q2. Send, edit, ignore (US1 scenarios 2 to 4)
@@ -56,14 +56,16 @@ IDs: `draft.approval-required`, `draft.approve-edit-ignore`, `draft.send-in-thre
 - bun: two concurrent approvals of one Draft give one `draft.send` job and one message. Grep: only `approveDraft` sets `state = 'sending'`.
 - bun (Gmail): `users.messages.send` with `threadId` and the same headers.
 
-### Q3. Follow-up by Floor (US1 scenarios 5 to 6)
+### Q3. Follow-up order (US1 scenarios 5, 6, 9 to 11)
 
-IDs: `draft.followup-by-floor`, `market.dedupe-bands`, `outcome.comp-point-rate`.
-- bun, Floor 200k, after a sent Probe Reply: `answer-under-floor.eml` (GBP 120-140k base), `answer-over-floor.eml` (total 250-300k), `answer-usd.eml` (USD 300-350k base), `answer-no-number.eml`. Expect `decline`, `call`, `call` (fixture FX rate), `ask_band`; one Comp Point per answer with numbers, original currency kept; 3 of 3 pay answers give a base or total.
+IDs: `draft.followup-order`, `draft.chase-topics`, `draft.deflect-pay-ask`, `market.dedupe-bands`, `outcome.comp-point-rate`.
+- bun, Floor 200k, after a sent Probe Reply: `answer-under-floor.eml` (GBP 120-140k base), `answer-over-floor.eml` (total 250-300k), `answer-usd.eml` (USD 300-350k base), `answer-no-number.eml`. Expect `ask_package` (chasing the unanswered Probe Topics), `call` (chasing), `ask_package`, `ask_band`; one Comp Point per answer with numbers, original currency kept.
+- bun, the ladder: after the sent `ask_package`, `answer-package-partial.eml` (base only again) gives `ask_flex`; after that is sent, `answer-no-room.eml` (no number) gives `decline`; neither chases. After a sent `ask_package` on `answer-usd`, `answer-no-number.eml` gives `call` at the fixture FX rate, with no second chase.
+- bun: `answer-asks-pay.eml` asks for the User's pay; the Follow-up request has the deflect rule and the Draft states no number.
 
 ### Q4. No User numbers in any Draft (US1 scenario 7)
 
-IDs: `draft.no-user-numbers`, `profile.floor-private`, `outcome.no-user-numbers-leaked`, `draft.style`.
+IDs: `draft.no-user-numbers`, `profile.floor-private`, `outcome.no-user-numbers-leaked`, `draft.formal-style`.
 - bun: 12 recruiter fixtures through Probe and all three Follow-up variants; fake LLM replies leak "£180k" and the Floor; current pay 150,000, Floor 200,000. Expect zero stored Drafts with a money amount absent from the recruiter text or a number within 5% of 150,000 or 200,000; leaking replies regenerated, then replaced by fixed text. The Follow-up request body never holds "150", "200" or the Floor. No banned phrase from contracts/llm.md.
 
 ### Q5. Sign-up, privacy, mailboxes (US2)

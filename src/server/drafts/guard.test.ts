@@ -97,13 +97,34 @@ describe("draft.no-user-numbers", () => {
 	});
 });
 
-describe("draft.style", () => {
-	test("draft.style: banned phrases, placeholders and long text are problems", () => {
-		expect(styleProblems("I appreciate you reaching out about this.")).toEqual([
-			"I appreciate you reaching out",
+describe("draft.formal-style", () => {
+	test("draft.formal-style: banned phrases, placeholders, long text, a missing greeting or close and a second thank-you are problems", () => {
+		const ok = (body: string) => `Hi Tom,\n\n${body}\n\nKind regards,\nAlex`;
+		expect(styleProblems(ok("I am excited about this."))).toEqual(["excited"]);
+		expect(styleProblems(ok("Hi [Name], thanks."))).toEqual(["[Name]"]);
+		expect(styleProblems(ok("word ".repeat(120).trim()))).toEqual([
+			"125 words",
 		]);
-		expect(styleProblems("Hi [Name], thanks.")).toEqual(["[Name]"]);
-		expect(styleProblems("word ".repeat(200))).toEqual(["200 words"]);
-		expect(styleProblems("Hi Tom,\n\nWorth a call.\n\nAlex")).toEqual([]);
+		expect(styleProblems("Hi Tom,\n\nWorth a call.\n\nAlex")).toEqual([
+			'no "Kind regards," to close',
+		]);
+		expect(
+			styleProblems("Tom,\n\nWorth a call.\n\nKind regards,\nAlex"),
+		).toEqual(['no "Hi" to open']);
+		expect(
+			styleProblems(
+				ok("Thank you for the details. Thanks again for your time."),
+			),
+		).toEqual(["2 thank-yous"]);
+		expect(
+			styleProblems(
+				ok(
+					"Thank you for getting in touch. The role sounds interesting; could you suggest two or three times for a call?",
+				),
+			),
+		).toEqual([]);
+		expect(styleProblems("Hi Tom,\n\nWorth a call.\n\nKind regards,")).toEqual(
+			[],
+		);
 	});
 });

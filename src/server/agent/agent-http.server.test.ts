@@ -656,6 +656,51 @@ describe.skipIf(!ready)("writes", () => {
 		expect(profile.digestEnabled).toBe(false);
 	});
 
+	test("api.full, profile.probe-topics: a Full key sets the Probe Topics with save_profile as the web does; a refused own line saves nothing", async () => {
+		const key = await makeKey(alice.user.uid, { kind: "full" });
+		const profile = (await ok(
+			await call("GET", "/api/v1/profile", key),
+		)) as Record<string, unknown>;
+		const topics = { ticked: ["visa", "team"], own: ["whether it is Rust"] };
+		expect(
+			await ok(
+				await call("PUT", "/api/v1/profile", key, {
+					...profile,
+					probeTopics: topics,
+				}),
+			),
+		).toEqual({ ok: true, missingTopics: [] });
+		const stored = {
+			ticked: ["pay_band", "team", "visa"],
+			own: ["whether it is Rust"],
+		};
+		expect(
+			(
+				(await ok(await call("GET", "/api/v1/profile", key))) as {
+					probeTopics: unknown;
+				}
+			).probeTopics,
+		).toEqual(stored);
+		expect(
+			await ok(
+				await call("PUT", "/api/v1/profile", key, {
+					...profile,
+					probeTopics: { ticked: [], own: ["is £5k usual?"] },
+				}),
+			),
+		).toEqual({
+			ok: false,
+			refused: [{ index: 0, message: expect.stringContaining("Own line 1") }],
+		});
+		expect(
+			(
+				(await ok(await call("GET", "/api/v1/profile", key))) as {
+					probeTopics: unknown;
+				}
+			).probeTopics,
+		).toEqual(stored);
+	});
+
 	test("access.single-admin: an Admin operation with a member's Full key is 403 forbidden", async () => {
 		const key = await makeKey(alice.user.uid, { kind: "full" });
 		expect(

@@ -7,8 +7,8 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 | Tool | REST | Scope | Calls | Web server function |
 |---|---|---|---|---|
 | `get_me` | GET /me | read | `loadMe` | `getMe` |
-| `get_profile` | GET /profile | read | `getOrCreateProfile` | `getProfile` |
-| `save_profile` | PUT /profile | full | `saveProfile` | `saveProfile` |
+| `get_profile` | GET /profile | read | `getOrCreateProfile`; answers the Probe Topics too | `getProfile` |
+| `save_profile` | PUT /profile | full | `saveProfile`; `probeTopics` sets the Probe Topics, omitted keeps them; a refused own line answers `{ ok: false, refused }` | `saveProfile` |
 | `set_digest` | PUT /digest | full | `setDigest` | `setDigest` |
 | `get_brief` | GET /brief | read | spec 002 `getBrief` | `getBrief` |
 | `save_brief` | PUT /brief | full | spec 002 `saveBrief` | `saveBrief` |
@@ -17,7 +17,7 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 | `start_interview` | POST /interview | full | spec 002 | `startInterview` |
 | `answer_interview` | POST /interview/{id}/answers | full | spec 002 | `answerRound` |
 | `retry_interview` | POST /interview/{id}/retry | full | spec 002 | `retryRound` |
-| `save_interview` | POST /interview/{id}/save | full | spec 002 | `saveInterview` |
+| `save_interview` | POST /interview/{id}/save | full | spec 002; `profile.probeTopics` sets the Probe Topics; a refused own line answers `{ ok: false, refused }` | `saveInterview` |
 | `abandon_interview` | DELETE /interview/{id} | full | spec 002 | `abandonInterview` |
 | `get_llm_key` | GET /llm-key | read | `getLlmKey` | `getLlmKey` |
 | `save_llm_key` | PUT /llm-key | full | `saveLlmKey` | `saveLlmKey` |

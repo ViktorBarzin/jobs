@@ -2,7 +2,8 @@
  * The Setup Interview (spec 002 `interview.*`): start, question cards
  * (`interview.cards`), a thinking state that survives a reload
  * (`interview.resume`), a failed round with Retry, and the editable
- * proposal that only Save writes (`interview.proposal`, `interview.save`).
+ * proposal that only Save writes (`interview.proposal`, `interview.save`),
+ * with the Probe Topics tick list (`interview.topics-card`).
  * The worker publishes each round; polling while thinking covers a tab with
  * realtime off.
  */
@@ -17,6 +18,7 @@ import {
 	parsePounds,
 } from "#/components/profile/fields";
 import { FloorField } from "#/components/profile/floor-field";
+import { ProbeTopicsField } from "#/components/profile/probe-topics-field";
 import { Button } from "#/components/ui/button";
 import { MAX_BRIEF } from "#/lib/brief";
 import type {
@@ -27,6 +29,7 @@ import type {
 } from "#/lib/interview";
 import { LEVELS } from "#/lib/levels";
 import { LOCATION_BUCKETS, locationName } from "#/lib/location";
+import { type ProbeTopics, probeTopicsInput } from "#/lib/probe-topics";
 import {
 	briefKeys,
 	interviewKeys,
@@ -362,12 +365,17 @@ function ProposalEditor({
 	const [stack, setStack] = useState(
 		(proposed.stack ?? profile.stack).join(", "),
 	);
+	const [topics, setTopics] = useState<ProbeTopics>(
+		proposed.probeTopics ?? profile.probeTopics,
+	);
 	const [floorStored] = useState(floor !== "");
 	const [problem, setProblem] = useState<string | null>(null);
 	const save = useMutation({
 		mutationFn: (changes: ProfileChanges) =>
 			saveInterview({ data: { id: view.id, brief, profile: changes } }),
-		onSuccess: () =>
+		// A refused own topic line saved nothing; the tick list shows why.
+		onSuccess: (result) =>
+			result.ok &&
 			Promise.all(
 				[
 					interviewKeys.all,
@@ -388,8 +396,16 @@ function ProposalEditor({
 		if (floorGbp === "invalid")
 			return setProblem("The Floor is not an amount.");
 		const chosen = LEVELS.find((l) => l.slug === level)?.slug;
+		const probeTopics = probeTopicsInput.safeParse(topics);
+		if (!probeTopics.success)
+			return setProblem(
+				probeTopics.error.issues[0]?.message ?? "Check the Probe Topics.",
+			);
 		setProblem(null);
+		// The lines on screen are the lines sent, so a refused line's number matches.
+		setTopics(probeTopics.data);
 		save.mutate({
+			probeTopics: probeTopics.data,
 			...(chosen ? { level: chosen } : {}),
 			...(floorGbp === null ? {} : { floorGbp }),
 			targetLocations: locations.slice(0, 10),
@@ -485,6 +501,11 @@ function ProposalEditor({
 					onChange={(e) => setStack(e.target.value)}
 				/>
 			</Field>
+			<ProbeTopicsField
+				value={topics}
+				onChange={setTopics}
+				refused={save.data?.ok === false ? save.data.refused : []}
+			/>
 			{problem ? (
 				<p role="alert" className="text-sm font-semibold text-bad">
 					{problem}

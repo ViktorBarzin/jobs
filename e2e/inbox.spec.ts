@@ -93,6 +93,15 @@ async function seedProbe(
 	mailName = "agency-no-band",
 ): Promise<Seeded> {
 	const sub = await onboardUser(username, { llm: "own" });
+	return seedProbeFor(sub, username, mailName);
+}
+
+/** `seedProbe` for a User already onboarded: onboarding again would give a new `sub`. */
+async function seedProbeFor(
+	sub: string,
+	username: string,
+	mailName = "agency-no-band",
+): Promise<Seeded> {
 	const mail = corpus(mailName);
 	const [box] = await sql<{ id: string }>(
 		`insert into mailboxes (user_sub, kind, address, status, imap_host, imap_port, smtp_host, smtp_port, username, sent_folder)
@@ -214,7 +223,7 @@ async function openThread(page: Page, seeded: Seeded) {
 	);
 }
 
-test("triage.extract-fields, draft.probe-content, outcome.probe-within-10min: the Inbox shows the thread's fields and a Probe Reply from the template", async ({
+test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: the Inbox shows the thread's fields and a Probe Reply from the template", async ({
 	browser,
 }) => {
 	const seeded = await seedProbe("q1-inbox@example.com", "agency-band-gbp");
@@ -237,10 +246,10 @@ test("triage.extract-fields, draft.probe-content, outcome.probe-within-10min: th
 	await expect(view).toContainText("Hybrid");
 	const draft = page.getByTestId("draft-body");
 	await expect(draft).toContainText(
-		"Before I spend time on Senior Platform Engineer at Helix Payments",
+		"Thank you for getting in touch about Senior Platform Engineer at Helix Payments",
 	);
 	await expect(draft).toContainText(
-		"the pay band at the level you have in mind",
+		"the pay band for the level: base, bonus and equity",
 	);
 	await expect(
 		page.getByTestId("draft-checks").locator("li[data-ok=true]"),
@@ -251,6 +260,47 @@ test("triage.extract-fields, draft.probe-content, outcome.probe-within-10min: th
 	await expect(actions.getByTestId("research-ask")).toBeVisible();
 	await expect(actions.getByTestId("draft-reply")).toHaveCount(0);
 	await expect(actions.getByTestId("draft-decline")).toHaveCount(0);
+	expect(errors).toEqual([]);
+});
+
+test("profile.probe-topics, draft.topics-placeholder: a topic ticked and an own line added in Settings become bullets in the next Probe Reply", async ({
+	browser,
+}) => {
+	const username = "topics-probe@example.com";
+	const sub = await onboardUser(username, { llm: "own" });
+	const settings = await signedInPage(browser, username, "/settings/profile");
+	const errors = collectErrors(settings);
+	const topics = settings.getByTestId("probe-topics");
+	await topics
+		.getByRole("checkbox", { name: "Who the role reports to" })
+		.check();
+	await topics.getByLabel("Own topic 1").fill("whether the team works in Rust");
+	await settings.getByRole("button", { name: "Save Profile" }).click();
+	await expect(settings.getByTestId("profile-saved")).toBeVisible();
+
+	const seeded = await seedProbeFor(sub, username);
+	await openThread(settings, seeded);
+	const draft = settings.getByTestId("draft-body");
+	// The ticked topics in catalogue order, then the own line, one bullet each.
+	await expect(draft).toContainText(
+		"the pay band for the level: base, bonus and equity",
+	);
+	await expect(draft).toContainText("who the role reports to");
+	await expect(draft).toContainText("whether the team works in Rust");
+	const [row] = await sql<{ body: string }>(
+		`select body_generated as body from drafts where id = $1`,
+		[seeded.draftId],
+	);
+	expect(row?.body).toContain(
+		[
+			"- the pay band for the level: base, bonus and equity",
+			"- the level",
+			"- location and the office or remote policy",
+			"- who the role reports to",
+			"- whether the team works in Rust",
+		].join("\n"),
+	);
+	expect(row?.body).not.toContain("{topics}");
 	expect(errors).toEqual([]);
 });
 
@@ -268,7 +318,7 @@ test("draft.send-in-thread, outcome.approve-in-one-tap: one tap on Send at 1280 
 	const sent = await nextSent(before);
 	expectInThread(sent.raw, seeded);
 	expect(body(sent.raw)).toContain(
-		"Before I spend time on Staff Backend Engineer at Corvid Analytics",
+		"Thank you for getting in touch about Staff Backend Engineer at Corvid Analytics",
 	);
 	expect(await draftState(seeded.draftId)).toBe("sent");
 	const [thread] = await sql<{ state: string }>(
@@ -526,7 +576,7 @@ test("inbox.thread-actions, draft.on-request: with no Draft open, Draft reply wr
 	await page.getByTestId("draft-reply").click();
 	await expect(page.getByTestId("draft")).toContainText("Probe Reply");
 	await expect(page.getByTestId("draft-body")).toContainText(
-		"Before I spend time on Staff Backend Engineer at Corvid Analytics",
+		"Thank you for getting in touch about Staff Backend Engineer at Corvid Analytics",
 	);
 	await expect(page.getByTestId("draft-reply")).toHaveCount(0);
 	await expectDraftAboveMail(page);

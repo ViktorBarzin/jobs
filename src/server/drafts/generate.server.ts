@@ -1,7 +1,9 @@
 /**
  * The LLM steps of `thread.process`: extraction (with the Fit when a Brief
  * is given), and the Follow-up Reply, whose `decline` variant also writes
- * the decline Draft of a Not a fit thread (spec 002 `fit.decline-draft`). The Follow-up passes the numbers guard and the style rules, gets
+ * the decline Draft of a Not a fit thread (spec 002 `fit.decline-draft`).
+ * The Follow-up passes the numbers guard and the style rules
+ * (`draft.formal-style`), gets
  * one regeneration, then falls back to the fixed text of its variant
  * (contracts/llm.md, "Numbers guard"). An LlmError that stops the run is
  * thrown on; any other leaves the fixed text, so the User still has a Draft.
@@ -58,8 +60,16 @@ function usable(text: string, guard: GuardInput): boolean {
 	return guardDraft(text, guard).ok && styleProblems(text).length === 0;
 }
 
-const RETRY_NOTE =
-	"Your previous reply broke the rules: it stated a number, used a banned phrase or a placeholder, or ran long. Write it again within the rules.";
+/**
+ * Why the first answer was refused: the style problems by name, which hold
+ * no number about the User, and a general line for the numbers guard, whose
+ * findings may quote the User's pay or Floor (`draft.no-user-numbers`).
+ */
+function retryNote(text: string, guard: GuardInput): string {
+	const reasons = styleProblems(text);
+	if (!guardDraft(text, guard).ok) reasons.push("it stated a number");
+	return `Your previous reply broke the rules (${reasons.join("; ")}). Write it again within the rules.`;
+}
 
 export async function writeFollowUp(
 	llm: Llm,
@@ -67,6 +77,10 @@ export async function writeFollowUp(
 		variant: FollowUpVariant;
 		names: ReplyNames;
 		lastMessage: string;
+		/** Probe Topics to ask about again if unanswered; only when the variant may chase (`draft.chase-topics`). */
+		chaseTopics?: readonly string[];
+		/** The recruiter's earlier messages on the thread, oldest first; sent only with `chaseTopics`. */
+		earlierMessages?: readonly string[];
 	},
 	guard: GuardInput,
 ): Promise<FollowUpResult> {
@@ -74,20 +88,26 @@ export async function writeFollowUp(
 		variant: input.variant,
 		...input.names,
 		lastMessage: input.lastMessage,
+		chaseTopics: input.chaseTopics,
+		earlierMessages: input.earlierMessages,
 	};
 	try {
+		let refused: string | null = null;
 		for (const source of ["model", "regenerated"] as const) {
 			const text = (
 				await llm.complete({
 					purpose: "follow_up",
 					system: FOLLOW_UP_SYSTEM,
 					user: followUpUser(
-						source === "model" ? prompt : { ...prompt, retryNote: RETRY_NOTE },
+						refused === null
+							? prompt
+							: { ...prompt, retryNote: retryNote(refused, guard) },
 					),
 					maxTokens: 400,
 				})
 			).trim();
 			if (usable(text, guard)) return { body: text, source };
+			refused = text;
 		}
 	} catch (err) {
 		if (!isLlmError(err) || err.stopsRun) throw err;

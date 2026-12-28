@@ -8,12 +8,14 @@ interface ProfileRow {
 	floor_gbp: string | null;
 	target_locations: string[];
 	stack: string[];
+	/** jsonb as text: the app's driver stores some values as JSON strings. */
+	probe_topics: string;
 }
 
 async function profileRow(sub: string): Promise<ProfileRow | undefined> {
 	const [row] = await call<ProfileRow[]>("/sql", {
 		query:
-			"select brief, level, floor_gbp, target_locations, stack from profiles where user_sub = $1",
+			"select brief, level, floor_gbp, target_locations, stack, probe_topics #>> '{}' as probe_topics from profiles where user_sub = $1",
 		params: [sub],
 	});
 	return row;
@@ -51,7 +53,17 @@ test("interview.cards: start, answer 2 rounds, edit the proposal; only Save writ
 	// Round 1: question cards, 2 to 4 options, exactly one Recommended each.
 	await expectRound(page, 1);
 	const cards = page.getByTestId("question-card");
-	await expect(cards).toHaveCount(2);
+	// The model's two cards, then the Probe Topics card Jobs adds.
+	await expect(cards).toHaveCount(3);
+	await expect(cards.nth(2)).toContainText(
+		"Your Probe Reply always asks for the pay band. What else should it ask the recruiter about?",
+	);
+	await cards
+		.nth(2)
+		.getByRole("radio", {
+			name: "Level, location, the team and who it reports to",
+		})
+		.check();
 	for (const card of await cards.all()) {
 		const options = await card.getByRole("radio").count();
 		// The options plus "Only my own words".
@@ -94,6 +106,20 @@ test("interview.cards: start, answer 2 rounds, edit the proposal; only Save writ
 	await proposal.getByLabel("Floor").fill("310k");
 	await proposal.getByLabel("Remote, UK").uncheck();
 	await page.getByLabel("Proposed stack").fill("Rust, Kubernetes");
+	// interview.topics-card: the proposed Probe Topics, editable.
+	const topics = proposal.getByTestId("probe-topics");
+	await expect(
+		topics.getByRole("checkbox", { name: "Who the role reports to" }),
+	).toBeChecked();
+	await expect(topics.getByLabel("Own topic 1")).toHaveValue(
+		"whether the team works in Rust",
+	);
+	await topics
+		.getByRole("checkbox", { name: "The team and what it owns" })
+		.uncheck();
+	await topics
+		.getByRole("checkbox", { name: "Visa sponsorship and relocation support" })
+		.check();
 	await proposal.getByRole("button", { name: "Save" }).click();
 
 	// Saved: the interview closes and the Brief shows in Settings.
@@ -108,12 +134,17 @@ test("interview.cards: start, answer 2 rounds, edit the proposal; only Save writ
 		floor: Number(row?.floor_gbp),
 		locations: row?.target_locations,
 		stack: row?.stack,
+		topics: JSON.parse(row?.probe_topics ?? "null"),
 	}).toEqual({
 		brief: "Staff infra roles at AI labs and trading firms.",
 		level: "principal",
 		floor: 310_000,
 		locations: ["london"],
 		stack: ["Rust", "Kubernetes"],
+		topics: {
+			ticked: ["pay_band", "level", "location", "reports_to", "visa"],
+			own: ["whether the team works in Rust"],
+		},
 	});
 	expect(await interviewStates(sub)).toEqual(["saved"]);
 	expect(errors).toEqual([]);
@@ -151,7 +182,8 @@ test("interview.resume: reload mid-round resumes the same interview", async ({
 	await expectRound(page, 1);
 	await page.reload();
 	await expectRound(page, 1);
-	await expect(page.getByTestId("question-card")).toHaveCount(2);
+	// The model's two cards and the Probe Topics card.
+	await expect(page.getByTestId("question-card")).toHaveCount(3);
 	await page.getByRole("button", { name: "Answer" }).click();
 	await expectRound(page, 2);
 	await page.reload();

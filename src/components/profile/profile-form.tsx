@@ -1,18 +1,19 @@
 /**
  * The Profile form (`profile.fields`, `draft.probe-template`,
- * `autoprobe.time-zone`): level, current pay, the private Floor, target
- * locations, stack, time zone and the Probe Reply template. Used by onboarding and Settings. A template that stops
- * asking about a topic shows a warning while editing and still saves.
+ * `profile.probe-topics`, `autoprobe.time-zone`): level, current pay, the
+ * private Floor, target locations, stack, time zone, the Probe Topics and
+ * the Probe Reply template. Used by onboarding and Settings. A template
+ * without `{topics}` shows a warning while editing and still saves
+ * (`draft.topics-placeholder`); an own topic line the server refuses shows
+ * under that line.
  */
 import { type FormEvent, useId, useState } from "react";
 
 import { Button } from "#/components/ui/button";
 import { LEVELS } from "#/lib/levels";
 import { LOCATION_BUCKETS, locationName } from "#/lib/location";
-import {
-	DEFAULT_PROBE_TEMPLATE,
-	missingProbeTopics,
-} from "#/lib/probe-template";
+import { DEFAULT_PROBE_TEMPLATE, templateGaps } from "#/lib/probe-template";
+import type { ProbeTopics, RefusedTopicLine } from "#/lib/probe-topics";
 import type { Profile } from "#/server/profile/profile.functions";
 import { type ProfileInput, profileInput } from "#/server/profile/schemas";
 import {
@@ -24,6 +25,7 @@ import {
 	TimeZoneField,
 } from "./fields";
 import { FloorField } from "./floor-field";
+import { ProbeTopicsField } from "./probe-topics-field";
 
 export type ProfileFormValues = Omit<ProfileInput, "digestEnabled">;
 
@@ -39,6 +41,7 @@ export function ProfileForm({
 	submitLabel,
 	pending,
 	requireLevel,
+	refused,
 	onSubmit,
 }: {
 	initial: Profile;
@@ -46,6 +49,8 @@ export function ProfileForm({
 	pending: boolean;
 	/** Onboarding: a Profile is "filled in" once it has a level. */
 	requireLevel: boolean;
+	/** Own Probe Topic lines the last save refused. */
+	refused?: readonly RefusedTopicLine[];
 	onSubmit: (values: ProfileFormValues) => void;
 }) {
 	const id = useId();
@@ -57,9 +62,10 @@ export function ProfileForm({
 	const [locations, setLocations] = useState<string[]>(initial.targetLocations);
 	const [stack, setStack] = useState(initial.stack.join(", "));
 	const [template, setTemplate] = useState(initial.probeTemplate);
+	const [topics, setTopics] = useState<ProbeTopics>(initial.probeTopics);
 	const [timeZone, setTimeZone] = useState(initial.timeZone);
 	const [problem, setProblem] = useState<string | null>(null);
-	const missing = missingProbeTopics(template);
+	const missing = templateGaps(template);
 
 	function toggleLocation(slug: string, on: boolean) {
 		setLocations((list) =>
@@ -86,6 +92,7 @@ export function ProfileForm({
 				.filter(Boolean),
 			probeTemplate: template,
 			timeZone,
+			probeTopics: topics,
 		};
 		const parsed = formSchema.safeParse(values);
 		if (!parsed.success) {
@@ -97,6 +104,9 @@ export function ProfileForm({
 			);
 		}
 		setProblem(null);
+		// Blank own lines are dropped: the lines on screen are the lines
+		// sent, so a refused line's number matches what the User sees.
+		if (parsed.data.probeTopics) setTopics(parsed.data.probeTopics);
 		onSubmit(parsed.data);
 	}
 
@@ -190,14 +200,17 @@ export function ProfileForm({
 				/>
 			</div>
 
+			<ProbeTopicsField value={topics} onChange={setTopics} refused={refused} />
+
 			<Field
 				id={`${id}-template`}
 				label="Probe Reply template"
 				hint={
 					<>
 						Fills in <code>{"{recruiter_first_name}"}</code>,{" "}
-						<code>{"{role_title}"}</code>, <code>{"{company}"}</code> and{" "}
-						<code>{"{user_first_name}"}</code>.{" "}
+						<code>{"{role_title}"}</code>, <code>{"{company}"}</code>,{" "}
+						<code>{"{user_first_name}"}</code> and <code>{"{topics}"}</code>,
+						your Probe Topics.{" "}
 						{template !== DEFAULT_PROBE_TEMPLATE ? (
 							<button
 								type="button"

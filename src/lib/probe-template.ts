@@ -1,9 +1,23 @@
 /**
- * The default Probe Reply template (contracts/llm.md) and the four topics a
- * template must ask about (`draft.probe-template`). A template missing a
- * topic is saved with a warning, not refused. Client-safe.
+ * The default Probe Reply template (contracts/llm.md) and the template
+ * check (`draft.topics-placeholder`): a template without `{topics}` is saved
+ * with a warning, not refused. Client-safe.
  */
 export const DEFAULT_PROBE_TEMPLATE = `Hi {recruiter_first_name},
+
+Thank you for getting in touch about {role_title} at {company}. I am happy in my current role, but open to the right opportunity. To see whether this is a good match on both sides, could you share a few details?
+
+{topics}
+
+Kind regards,
+{user_first_name}`;
+
+/**
+ * The default before Probe Topics. Migration 0006 turns a saved template
+ * that is word for word this into DEFAULT_PROBE_TEMPLATE
+ * (`draft.template-upgrade`); its tests read it from here.
+ */
+export const PREVIOUS_DEFAULT_PROBE_TEMPLATE = `Hi {recruiter_first_name},
 
 Before I spend time on {role_title} at {company}, could you put the basics in writing?
 
@@ -15,7 +29,7 @@ Before I spend time on {role_title} at {company}, could you put the basics in wr
 Thanks,
 {user_first_name}`;
 
-/** The placeholders a template may use, with their neutral fallbacks. */
+/** The placeholders a template may use, with their neutral fallbacks. `{topics}` is the User's Probe Topics. */
 export const PROBE_PLACEHOLDERS = {
 	recruiter_first_name: "there",
 	company: "the company",
@@ -23,29 +37,23 @@ export const PROBE_PLACEHOLDERS = {
 	user_first_name: "",
 } as const;
 
-export interface ProbeTopic {
-	id: "band" | "level" | "location" | "team";
+/** The placeholder the Probe Topics bullets replace. */
+export const TOPICS_PLACEHOLDER = "{topics}";
+
+/** Something a saved template lacks: a warning on save, never a refusal. */
+export interface TemplateGap {
+	id: "topics";
 	label: string;
-	/** Matches a template that asks about the topic. */
-	pattern: RegExp;
 }
 
-export const PROBE_REQUIRED_TOPICS: readonly ProbeTopic[] = [
+export const TEMPLATE_GAPS: readonly TemplateGap[] = [
 	{
-		id: "band",
-		label: "the pay band",
-		pattern: /\b(band|pay|salary|compensation|comp|package)\b/i,
+		id: "topics",
+		label: `your Probe Topics: add ${TOPICS_PLACEHOLDER} where the list goes`,
 	},
-	{ id: "level", label: "the level", pattern: /\b(level|seniority)\b/i },
-	{
-		id: "location",
-		label: "location and remote policy",
-		pattern: /\b(location|remote|office|hybrid|on-?site)\b/i,
-	},
-	{ id: "team", label: "the team", pattern: /\bteam\b/i },
 ];
 
-/** The topics a template does not ask about; empty when it asks about all four. */
-export function missingProbeTopics(template: string): ProbeTopic[] {
-	return PROBE_REQUIRED_TOPICS.filter((topic) => !topic.pattern.test(template));
+/** What the template lacks; empty when it has `{topics}`. */
+export function templateGaps(template: string): TemplateGap[] {
+	return template.includes(TOPICS_PLACEHOLDER) ? [] : [...TEMPLATE_GAPS];
 }

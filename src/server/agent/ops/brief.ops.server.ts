@@ -20,6 +20,7 @@ import {
 	interviewIdInput,
 	interviewWriteResult,
 	saveInterviewInput,
+	saveInterviewResult,
 	startInterviewResult,
 } from "#/lib/interview";
 import {
@@ -138,10 +139,12 @@ export const saveInterviewOperation = defineOperation({
 	path: "/interview/{id}/save",
 	scope: "full",
 	summary: "Save the proposal, as edited: the Brief and the Profile changes.",
+	description:
+		"profile.probeTopics sets what the Probe Reply asks about. An own line that states a money amount or a number near the User's pay or Floor is refused with ok: false; nothing is saved and the interview stays proposed.",
 	webFunction: "saveInterview",
 	annotations: {},
 	input: saveInterviewInput,
-	output: interviewWriteResult,
+	output: saveInterviewResult,
 	run: (ctx, input) => saveInterview(ctx.db, ctx.caller.sub, input),
 });
 

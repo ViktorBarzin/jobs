@@ -5,6 +5,7 @@
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { probeTopicsInput } from "#/lib/probe-topics";
 import { isIanaTimeZone } from "#/lib/send-window";
 
 export const MAX_PAY_GBP = 10_000_000;
@@ -48,6 +49,8 @@ export const profileInput = z.object({
 		.trim()
 		.refine(isIanaTimeZone, "is not a time zone, e.g. Europe/London")
 		.optional(),
+	/** `profile.probe-topics`: what the Probe Reply asks about; omitted keeps the stored ones. */
+	probeTopics: probeTopicsInput.optional(),
 });
 
 export type ProfileInput = z.input<typeof profileInput>;

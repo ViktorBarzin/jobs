@@ -1,0 +1,374 @@
+{
+	"$comment": "The Follow-up order (draft.followup-order): extracts for the answers that walk a thread from the full-package ask to the flexibility ask to the decline, and Follow-up Replies keyed on the mail and the variant line. answer-asks-pay asks for the User's pay (draft.deflect-pay-ask). answer-package-rest gives only the bonus and equity, so the base stated before must be kept. answer-raised-base raises the base with no total above the total of a total-only answer, so the old total is dropped and the raised base is judged, not the old total. answer-capped-total states part ranges above its own total of 300,000; answer-base-past-cap then raises the base with no total, so the old total is dropped and, with the bonus unstated, the package is asked for.",
+	"entries": [
+		{
+			"purpose": "classify",
+			"mail": "answer-package-partial",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-no-room",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-asks-pay",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-package-rest",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-package-partial",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 120000,
+						"max": 140000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "The base stays at £120,000 to £140,000, the bonus is discretionary with no fixed target, and there is no equity"
+				},
+				"summary": "The recruiter restated the base; the bonus is discretionary and there is no equity."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-no-room",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "The recruiter says the band is fixed and the level cannot change."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-asks-pay",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": null,
+					"period": null,
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": null
+				},
+				"summary": "The recruiter asks for current and expected pay before sharing the band."
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-package-rest",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": null,
+						"max": null
+					},
+					"bonus": {
+						"min": 12000,
+						"max": 14000
+					},
+					"equity": {
+						"min": 40000,
+						"max": 40000
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "The bonus is 10% of base, so £12,000 to £14,000, and the RSUs are worth £40,000 a year"
+				},
+				"summary": "The recruiter gave the bonus and the equity for the role."
+			}
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-package-partial",
+			"contains": ["Variant: ask_flex"],
+			"answer": "Hi Tom,\n\nThank you for checking the rest of the package. As it stands, it is below what would make a move work for me. Is there room in the package, or could the role be considered at a more senior level?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-no-room",
+			"contains": ["Variant: decline"],
+			"answer": "Hi Tom,\n\nThank you for checking with Corvid. As the package is fixed, this role is not the right match for me at this point, so I will step back from it. Please do keep me in mind if anything changes.\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-asks-pay",
+			"contains": ["Variant: ask_band"],
+			"answer": "Hi Tom,\n\nThank you for your reply. I would rather not share figures at this stage. Could you share the band Corvid has budgeted for the level, with base, bonus and equity?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "agency-band-gbp",
+			"contains": ["Variant: ask_package"],
+			"answer": "Hi Priya,\n\nThank you for the details. Could you share the full package for the level in writing, with base, bonus and equity?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "total-only",
+			"contains": ["Variant: ask_flex"],
+			"answer": "Hi Zoe,\n\nThank you for sharing the package. As it stands, it is below what would make a move work for me. Is there room in it, or a more senior level?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-package-rest",
+			"contains": ["Variant: call"],
+			"answer": "Hi Tom,\n\nThank you for the details on the bonus and equity. Could we arrange a call to talk the role through? Two or three times that suit you would help me plan.\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-raised-base",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-raised-base",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 330000,
+						"max": 330000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "They can take the base to £330,000"
+				},
+				"summary": "The recruiter raised the base after the flexibility ask."
+			}
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-raised-base",
+			"contains": ["Variant: ask_package"],
+			"answer": "Hi Tom,\n\nThank you for going back to Corvid. Could you share the full package for the level in writing, with the bonus and equity, so I can see the whole picture?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-capped-total",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-capped-total",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 210000,
+						"max": 230000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": 60000,
+						"max": 90000
+					},
+					"total": {
+						"min": null,
+						"max": 300000
+					},
+					"text": "base £210,000 to £230,000, with equity of £60,000 to £90,000 a year. Total compensation is capped at £300,000"
+				},
+				"summary": "The recruiter gave the base and equity ranges and a lower cap on the total."
+			}
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-capped-total",
+			"contains": ["Variant: ask_flex"],
+			"answer": "Hi Tom,\n\nThank you for sharing the package. As it stands, it is below what would make a move work for me. Is there room in it, or could the role be considered at a more senior level?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "classify",
+			"mail": "answer-base-past-cap",
+			"answer": {
+				"is_recruiter": true,
+				"kind": "agency",
+				"confidence": 0.97
+			}
+		},
+		{
+			"purpose": "extract",
+			"mail": "answer-base-past-cap",
+			"answer": {
+				"recruiter_name": "Tom Hale",
+				"recruiter_kind": "agency",
+				"company": "Corvid Analytics",
+				"role_title": "Staff Backend Engineer",
+				"level": "staff",
+				"location": "London",
+				"remote_policy": "hybrid",
+				"stack": ["Python", "Postgres"],
+				"pay": {
+					"currency": "GBP",
+					"period": "year",
+					"base": {
+						"min": 280000,
+						"max": 280000
+					},
+					"bonus": {
+						"min": null,
+						"max": null
+					},
+					"equity": {
+						"min": null,
+						"max": null
+					},
+					"total": {
+						"min": null,
+						"max": null
+					},
+					"text": "They can take the base to £280,000 for you"
+				},
+				"summary": "The recruiter raised the base above the earlier cap after the flexibility ask."
+			}
+		},
+		{
+			"purpose": "follow_up",
+			"mail": "answer-base-past-cap",
+			"contains": ["Variant: ask_package"],
+			"answer": "Hi Tom,\n\nThank you for going back to Corvid. Could you share the full package for the level in writing, with the bonus and equity, so I can see the whole picture?\n\nKind regards,\nAlex"
+		}
+	]
+}

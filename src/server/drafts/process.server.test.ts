@@ -21,6 +21,7 @@ import { fixedFollowUp } from "./compose";
 import { writeFollowUp } from "./generate.server";
 import { BANNED_PHRASES, guardDraft } from "./guard";
 import { processThread, requeueUnprocessed } from "./process.server";
+import { FOLLOW_UP_SYSTEM } from "./prompts.server";
 import { sendDraft } from "./send.server";
 import {
 	corpusMessage,
@@ -28,6 +29,7 @@ import {
 	deliver,
 	NOW,
 	seedUser,
+	type UserOptions,
 	type World,
 } from "./testing.server";
 
@@ -74,7 +76,7 @@ const RECRUITER_MAILS = [
 ] as const;
 
 describe.skipIf(!testAdminUrl)("thread.process", () => {
-	test("triage.extract-fields, draft.probe-content, outcome.probe-within-10min: a recruiter mail gets its fields and a Probe Reply from the template with no LLM call beyond extract", async () => {
+	test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: a recruiter mail gets its fields and a Probe Reply from the template and Probe Topics with no LLM call beyond extract", async () => {
 		const { mailboxId } = await seedUser(world, "q1-user");
 		const { threadId, messageId } = await deliver(
 			world,
@@ -112,8 +114,35 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 		expect(draft?.bodyGenerated).toContain(
 			"Senior Platform Engineer at Helix Payments",
 		);
-		expect(draft?.bodyGenerated).toEndWith("Thanks,\nAlex");
+		expect(draft?.bodyGenerated).toContain(
+			"- the pay band for the level: base, bonus and equity\n- the level\n- location and the office or remote policy",
+		);
+		expect(draft?.bodyGenerated).toEndWith("Kind regards,\nAlex");
 		expect(draft?.bodyGenerated).not.toMatch(/\b(yes|no)\b/i);
+	});
+
+	test("draft.probe-topics, draft.topics-placeholder (US1 scenario 12): the User's own topics fill {topics}, the pay band always first", async () => {
+		const { mailboxId } = await seedUser(world, "topics-user", {
+			probeTopics: {
+				ticked: ["pay_band", "ai_tooling"],
+				own: ["whether the team works in Rust"],
+			},
+		});
+		const delivered = await deliver(
+			world,
+			"topics-user",
+			mailboxId,
+			"in-house-band-gbp",
+		);
+		await processThread(world.deps, delivered);
+		const [draft] = await draftsOf(delivered.threadId);
+		expect(
+			draft?.bodyGenerated.split("\n").filter((l) => l.startsWith("- ")),
+		).toEqual([
+			"- the pay band for the level: base, bonus and equity",
+			"- the AI tooling budget and which tools are allowed",
+			"- whether the team works in Rust",
+		]);
 	});
 
 	test("history.comp-points-only: stated pay goes to the CompSeam with the original currency", async () => {
@@ -252,108 +281,307 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 	});
 });
 
-describe.skipIf(!testAdminUrl)(
-	"draft.followup-by-floor (quickstart Q3)",
-	() => {
-		async function answeredThread(sub: string, answer: string) {
-			const { mailboxId } = await seedUser(world, sub, { floorGbp: 200_000 });
-			const probe = await deliver(world, sub, mailboxId, "agency-no-band");
-			await processThread(world.deps, probe);
-			const [draft] = await draftsOf(probe.threadId);
-			if (!draft) throw new Error("no probe");
-			const approved = await approveDraftFor(
-				world.db,
-				sub,
-				{ draftId: draft.id },
-				{ jobs: world.deps.send, holdSeconds: 0 },
+describe.skipIf(!testAdminUrl)("draft.followup-order (quickstart Q3)", () => {
+	/** Approves and sends the thread's waiting Draft, as the User would. */
+	async function sendWaiting(sub: string, threadId: string) {
+		const draft = (await draftsOf(threadId)).find((d) => d.state === "waiting");
+		if (!draft) throw new Error("no waiting Draft");
+		const approved = await approveDraftFor(
+			world.db,
+			sub,
+			{ draftId: draft.id },
+			{ jobs: world.deps.send, holdSeconds: 0 },
+		);
+		expect(approved.ok).toBe(true);
+		expect(await sendDraft(world.deps, draft.id)).toBe("sent");
+	}
+
+	/** The recruiter's next mail on the thread, processed; with its Follow-up request. */
+	async function answer(
+		sub: string,
+		mailboxId: string,
+		threadId: string,
+		mail: string,
+	) {
+		const reply = await deliver(world, sub, mailboxId, mail, { threadId });
+		const compBefore = world.compCalls.length;
+		const callsBefore = world.llm.calls().length;
+		const outcome = await processThread(world.deps, reply);
+		const request = world.llm
+			.calls()
+			.slice(callsBefore)
+			.find((c) => c.purpose === "follow_up");
+		return { outcome, request, comp: world.compCalls.slice(compBefore) };
+	}
+
+	async function answeredThread(
+		sub: string,
+		mail: string,
+		options: UserOptions = {},
+	) {
+		const { mailboxId } = await seedUser(world, sub, {
+			floorGbp: 200_000,
+			...options,
+		});
+		const probe = await deliver(world, sub, mailboxId, "agency-no-band");
+		await processThread(world.deps, probe);
+		await sendWaiting(sub, probe.threadId);
+		const answered = await answer(sub, mailboxId, probe.threadId, mail);
+		return { ...answered, threadId: probe.threadId, mailboxId };
+	}
+
+	test("draft.followup-order (2), draft.chase-topics, US1 scenario 10: a base band with no bonus, equity or total asks for the full package, chases the unanswered topics, and records a Comp Point in GBP", async () => {
+		const { outcome, threadId, comp, request } = await answeredThread(
+			"q3-under",
+			"answer-under-floor",
+			{
+				probeTopics: {
+					ticked: ["pay_band", "level", "ai_tooling"],
+					own: ["whether the team works in Rust"],
+				},
+			},
+		);
+		expect(outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "ask_package" },
+		});
+		expect(comp).toHaveLength(1);
+		expect(comp[0]?.pay).toMatchObject({
+			currency: "GBP",
+			base: { min: 120000, max: 140000 },
+		});
+		expect((await threadOf(threadId)).state).toBe("waiting");
+		const outsideEmail = request?.user.replace(/<email>[\s\S]*<\/email>/, "");
+		expect(outsideEmail).toContain(
+			"Topics to chase:\n- the level\n- the AI tooling budget and which tools are allowed\n- whether the team works in Rust",
+		);
+		expect(outsideEmail).not.toContain("pay band");
+		// The writer sees the first outreach too, so it can skip what it answered.
+		expect(outsideEmail).toContain(
+			"<earlier>\nHello Alex,\n\nTom from Flint Search here.",
+		);
+	});
+
+	test("draft.followup-order (3)-(4), draft.chase-topics, US1 scenarios 5 and 9: after the one package ask the Floor judges what is stated: a flexibility ask, then a decline, neither chasing", async () => {
+		const sub = "q3-ladder";
+		const first = await answeredThread(sub, "answer-under-floor");
+		expect(first.outcome).toMatchObject({ draft: { variant: "ask_package" } });
+		await sendWaiting(sub, first.threadId);
+
+		const second = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-package-partial",
+		);
+		expect(second.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "ask_flex" },
+		});
+		expect(second.request?.user).not.toContain("Topics to chase");
+		expect(second.request?.user).not.toContain("<earlier>");
+		await sendWaiting(sub, first.threadId);
+
+		// No number in this answer: the thread's stated base is still under the Floor.
+		const third = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-no-room",
+		);
+		expect(third.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "decline" },
+			compPointId: null,
+		});
+		expect(third.request?.user).not.toContain("Topics to chase");
+		const sent = (await draftsOf(first.threadId))
+			.filter((d) => d.state === "sent")
+			.map((d) => (d.kind === "probe" ? "probe" : d.variant));
+		expect(sent.sort()).toEqual(["ask_flex", "ask_package", "probe"]);
+	});
+
+	test("draft.followup-order (2), (5): an answer to the package ask that gives only the bonus and equity keeps the base stated before (140,000 + 14,000 + 40,000 = 194,000, above 150,000) and gives a call", async () => {
+		const sub = "q3-package-rest";
+		const first = await answeredThread(sub, "answer-under-floor", {
+			floorGbp: 150_000,
+		});
+		expect(first.outcome).toMatchObject({ draft: { variant: "ask_package" } });
+		await sendWaiting(sub, first.threadId);
+
+		const second = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-package-rest",
+		);
+		expect(second.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "call" },
+		});
+		expect((await threadOf(first.threadId)).statedPay).toMatchObject({
+			currency: "GBP",
+			base: { min: 120000, max: 140000 },
+			bonus: { min: 12000, max: 14000 },
+			equity: { min: 40000, max: 40000 },
+		});
+	});
+
+	test("draft.followup-order (3), (2), (5): after a total under the Floor (300,000 < 320,000) and the flexibility ask, an answer that raises only the base to 330,000 drops the old total, asks for the full package, and the next answer gives a call judged on the raised base", async () => {
+		const sub = "q3-raised-base";
+		const first = await answeredThread(sub, "answer-over-floor", {
+			floorGbp: 320_000,
+		});
+		expect(first.outcome).toMatchObject({ draft: { variant: "ask_flex" } });
+		await sendWaiting(sub, first.threadId);
+
+		const second = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-raised-base",
+		);
+		expect(second.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "ask_package" },
+		});
+		const merged = (await threadOf(first.threadId)).statedPay;
+		expect(merged?.base).toEqual({ min: 330000, max: 330000 });
+		expect(merged?.total ?? null).toBeNull();
+		await sendWaiting(sub, first.threadId);
+
+		const third = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-no-number",
+		);
+		expect(third.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "call" },
+		});
+	});
+
+	test("draft.followup-order (3), (2), (5): after the capped total (300,000 < 320,000) and the flexibility ask, an answer that raises the base past the cap (280,000 + 60,000 equity at least = 340,000) drops the cap, asks for the full package instead of declining, and the next answer gives a call", async () => {
+		const sub = "q3-capped-raised";
+		const first = await answeredThread(sub, "answer-capped-total", {
+			floorGbp: 320_000,
+		});
+		expect(first.outcome).toMatchObject({ draft: { variant: "ask_flex" } });
+		await sendWaiting(sub, first.threadId);
+
+		const second = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-base-past-cap",
+		);
+		expect(second.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "ask_package" },
+		});
+		const merged = (await threadOf(first.threadId)).statedPay;
+		expect(merged?.base).toEqual({ min: 280000, max: 280000 });
+		expect(merged?.equity).toEqual({ min: 60000, max: 90000 });
+		expect(merged?.total ?? null).toBeNull();
+		await sendWaiting(sub, first.threadId);
+
+		const third = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-no-number",
+		);
+		expect(third.outcome).toMatchObject({
+			draft: { kind: "follow_up", variant: "call" },
+		});
+	});
+
+	test("draft.followup-order (5), draft.chase-topics: a total at or above the Floor gives a call that chases once", async () => {
+		const { outcome, comp, request } = await answeredThread(
+			"q3-over",
+			"answer-over-floor",
+		);
+		expect(outcome).toMatchObject({ draft: { variant: "call" } });
+		expect(comp[0]?.pay.total).toEqual({ min: 250000, max: 300000 });
+		expect(request?.user).toContain(
+			"Topics to chase:\n- the level\n- location and the office or remote policy",
+		);
+		// The first outreach named the level and London: the writer sees it.
+		expect(request?.user).toContain("a Staff Backend Engineer in London");
+		expect(request?.user.indexOf("<earlier>")).toBeLessThan(
+			request?.user.indexOf("<email>") ?? -1,
+		);
+	});
+
+	test("draft.followup-order, market.fx-gbp, draft.chase-topics: a USD base asks for the package; after it, the next answer is judged on the stated base at the fixture rate (350,000 x 0.79 = 276,500, above 200,000) and the call does not chase again", async () => {
+		const sub = "q3-usd";
+		const first = await answeredThread(sub, "answer-usd");
+		expect(first.outcome).toMatchObject({ draft: { variant: "ask_package" } });
+		expect(first.comp[0]?.pay).toMatchObject({
+			currency: "USD",
+			base: { min: 300000, max: 350000 },
+		});
+		await sendWaiting(sub, first.threadId);
+		const next = await answer(
+			sub,
+			first.mailboxId,
+			first.threadId,
+			"answer-no-number",
+		);
+		expect(next.outcome).toMatchObject({ draft: { variant: "call" } });
+		expect(next.request?.user).not.toContain("Topics to chase");
+	});
+
+	test("draft.followup-order (1): no number asks for the band again and records no Comp Point", async () => {
+		const { outcome, comp } = await answeredThread(
+			"q3-none",
+			"answer-no-number",
+		);
+		expect(outcome).toMatchObject({
+			draft: { variant: "ask_band" },
+			compPointId: null,
+		});
+		expect(comp).toHaveLength(0);
+	});
+
+	test("draft.deflect-pay-ask (US1 scenario 11): the writer of every Follow-up gets the deflect rule and the recruiter's question, and the Draft gives no number", async () => {
+		const { outcome, request, threadId } = await answeredThread(
+			"q3-asks-pay",
+			"answer-asks-pay",
+			{ currentPayGbp: 150_000 },
+		);
+		expect(outcome).toMatchObject({ draft: { variant: "ask_band" } });
+		expect(request?.system).toBe(FOLLOW_UP_SYSTEM);
+		expect(FOLLOW_UP_SYSTEM).toContain(
+			"If the recruiter's message asks for the user's current or expected pay, politely give no number and ask for the band budgeted for the level.",
+		);
+		expect(request?.user).toContain("what you are earning at the moment");
+		const [draft] = (await draftsOf(threadId)).filter(
+			(d) => d.state === "waiting",
+		);
+		expect(draft?.bodyGenerated).toContain("budgeted for the level");
+		expect(draft?.bodyGenerated).not.toMatch(/\d/);
+	});
+
+	test("outcome.comp-point-rate: every answer that states pay produced a Comp Point with a base or total", () => {
+		const withPay = world.compCalls.filter((c) => c.userSub.startsWith("q3-"));
+		const answers = withPay.filter(
+			(c) => c.pay.base !== null || c.pay.total !== null,
+		);
+		// under, over, usd, the ladder's two answers that state a base, the
+		// first answer on the package-rest thread, and the total and the
+		// raised base on the raised-base thread, and both answers on the
+		// capped-raised thread.
+		expect(answers).toHaveLength(10);
+	});
+
+	test("draft.no-user-numbers: the Follow-up request carries the variant and never the Floor or current pay", () => {
+		const requests = world.llm.calls().filter((c) => c.purpose === "follow_up");
+		expect(requests.length).toBeGreaterThanOrEqual(8);
+		for (const request of requests) {
+			const outsideEmail = request.user.replace(/<email>[\s\S]*<\/email>/, "");
+			expect(outsideEmail).toMatch(
+				/^Variant: (ask_band|ask_package|ask_flex|decline|call)$/m,
 			);
-			expect(approved.ok).toBe(true);
-			expect(await sendDraft(world.deps, draft.id)).toBe("sent");
-			const reply = await deliver(world, sub, mailboxId, answer, {
-				threadId: probe.threadId,
-			});
-			const compBefore = world.compCalls.length;
-			const outcome = await processThread(world.deps, reply);
-			return {
-				outcome,
-				threadId: probe.threadId,
-				comp: world.compCalls.slice(compBefore),
-			};
+			expect(outsideEmail).not.toMatch(/150|200|floor/i);
+			expect(request.system).toBe(FOLLOW_UP_SYSTEM);
 		}
-
-		test("draft.followup-by-floor: a base band under the Floor gives a decline, and a Comp Point in GBP", async () => {
-			const { outcome, threadId, comp } = await answeredThread(
-				"q3-under",
-				"answer-under-floor",
-			);
-			expect(outcome).toMatchObject({
-				draft: { kind: "follow_up", variant: "decline" },
-			});
-			expect(comp).toHaveLength(1);
-			expect(comp[0]?.pay).toMatchObject({
-				currency: "GBP",
-				base: { min: 120000, max: 140000 },
-			});
-			expect((await threadOf(threadId)).state).toBe("waiting");
-		});
-
-		test("draft.followup-by-floor: a total at or above the Floor gives a call", async () => {
-			const { outcome, comp } = await answeredThread(
-				"q3-over",
-				"answer-over-floor",
-			);
-			expect(outcome).toMatchObject({ draft: { variant: "call" } });
-			expect(comp[0]?.pay.total).toEqual({ min: 250000, max: 300000 });
-		});
-
-		test("draft.followup-by-floor, market.fx-gbp: a USD band converts at the fixture rate (350,000 x 0.79 = 276,500, above 200,000) and keeps USD in the Comp Point", async () => {
-			const { outcome, comp } = await answeredThread("q3-usd", "answer-usd");
-			expect(outcome).toMatchObject({ draft: { variant: "call" } });
-			expect(comp[0]?.pay).toMatchObject({
-				currency: "USD",
-				base: { min: 300000, max: 350000 },
-			});
-		});
-
-		test("draft.followup-by-floor: no number asks for the band again and records no Comp Point", async () => {
-			const { outcome, comp } = await answeredThread(
-				"q3-none",
-				"answer-no-number",
-			);
-			expect(outcome).toMatchObject({
-				draft: { variant: "ask_band" },
-				compPointId: null,
-			});
-			expect(comp).toHaveLength(0);
-		});
-
-		test("outcome.comp-point-rate: every answer that states pay produced a Comp Point with a base or total", () => {
-			const withPay = world.compCalls.filter((c) =>
-				c.userSub.startsWith("q3-"),
-			);
-			const answers = withPay.filter(
-				(c) => c.pay.base !== null || c.pay.total !== null,
-			);
-			expect(answers).toHaveLength(3);
-		});
-
-		test("draft.no-user-numbers: the Follow-up request carries the variant and never the Floor", () => {
-			const requests = world.llm
-				.calls()
-				.filter((c) => c.purpose === "follow_up");
-			expect(requests.length).toBeGreaterThanOrEqual(4);
-			for (const request of requests) {
-				const outsideEmail = request.user.replace(
-					/<email>[\s\S]*<\/email>/,
-					"",
-				);
-				expect(outsideEmail).toMatch(/^Variant: (decline|call|ask_band)$/m);
-				expect(outsideEmail).not.toMatch(/200|floor/i);
-				expect(request.system).not.toMatch(/\d{3}/);
-			}
-		});
-	},
-);
+	});
+});
 
 describe.skipIf(!testAdminUrl)(
 	"no User numbers in any Draft (quickstart Q4)",
@@ -366,7 +594,7 @@ describe.skipIf(!testAdminUrl)(
 			userFirstName: "Alex",
 		});
 
-		test("draft.no-user-numbers, outcome.no-user-numbers-leaked, draft.style: 12 recruiter mails through the Probe Reply and all three Follow-up variants store no number about the User", async () => {
+		test("draft.no-user-numbers, outcome.no-user-numbers-leaked, draft.formal-style: 12 recruiter mails through the Probe Reply and all three Follow-up variants store no number about the User", async () => {
 			const { mailboxId } = await seedUser(world, "q4-user", profile);
 			const llm = world.llm.forBackend({
 				kind: "anthropic",

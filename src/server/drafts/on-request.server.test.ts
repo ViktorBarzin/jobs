@@ -149,19 +149,29 @@ describe.skipIf(!testAdminUrl)("thread.draft", () => {
 		expect(world.jobs.slice(jobsBefore)).toEqual([]);
 	});
 
-	test("draft.on-request, draft.followup-by-floor: after a sent Probe Reply, Draft reply writes the Follow-up the Floor picks from the thread's stated pay", async () => {
-		const under = await probedThread("floor-under", "agency-band-gbp", {
+	test("draft.on-request, draft.followup-order: after a sent Probe Reply, Draft reply writes the Follow-up the Follow-up order picks from the thread's stated pay", async () => {
+		const partial = await probedThread("floor-package", "agency-band-gbp", {
 			floorGbp: 200_000,
+		});
+		expect(
+			await draftOnRequest(world.deps, {
+				threadId: partial.threadId,
+				kind: "reply",
+			}),
+		).toMatchObject({ draft: { kind: "follow_up", variant: "ask_package" } });
+
+		const under = await probedThread("floor-under", "total-only", {
+			floorGbp: 400_000,
 		});
 		expect(
 			await draftOnRequest(world.deps, {
 				threadId: under.threadId,
 				kind: "reply",
 			}),
-		).toMatchObject({ draft: { kind: "follow_up", variant: "decline" } });
+		).toMatchObject({ draft: { kind: "follow_up", variant: "ask_flex" } });
 
-		const over = await probedThread("floor-over", "agency-band-gbp", {
-			floorGbp: 100_000,
+		const over = await probedThread("floor-over", "total-only", {
+			floorGbp: 200_000,
 		});
 		expect(
 			await draftOnRequest(world.deps, {
@@ -188,7 +198,7 @@ describe.skipIf(!testAdminUrl)("thread.draft", () => {
 		expect(open).toMatchObject({ state: "waiting", autoSendAt: null });
 	});
 
-	test("draft.on-request, draft.followup-by-floor: on a migrated thread the User replied in outside Jobs, Draft reply writes the Follow-up, not a Probe Reply", async () => {
+	test("draft.on-request, draft.followup-order: on a migrated thread the User replied in outside Jobs, Draft reply writes the Follow-up, not a Probe Reply", async () => {
 		const sub = "migrated-replied";
 		const { mailboxId } = await seedUser(world, sub, { floorGbp: 200_000 });
 		const delivered = await deliver(world, sub, mailboxId, "agency-band-gbp", {
@@ -207,7 +217,7 @@ describe.skipIf(!testAdminUrl)("thread.draft", () => {
 				threadId: delivered.threadId,
 				kind: "reply",
 			}),
-		).toMatchObject({ draft: { kind: "follow_up", variant: "decline" } });
+		).toMatchObject({ draft: { kind: "follow_up", variant: "ask_package" } });
 	});
 
 	test("draft.on-request: Decline writes a polite decline of kind decline", async () => {

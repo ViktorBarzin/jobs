@@ -10,7 +10,12 @@ import type { AuthUser } from "@viktorbarzin/auth";
 import { ApiError } from "@viktorbarzin/runtime";
 import { eq } from "drizzle-orm";
 
-import type { Answer, Round } from "#/lib/interview";
+import {
+	type Answer,
+	type Round,
+	saveInterviewInput,
+	TOPICS_QUESTION,
+} from "#/lib/interview";
 import type { Caller } from "../agent/caller.server";
 import type { OperationContext } from "../agent/operation.server";
 import {
@@ -43,7 +48,7 @@ import {
 	saveInterview,
 	startInterview,
 } from "./interview.server";
-import { MUST_PROPOSE } from "./prompts.server";
+import { MUST_PROPOSE, TOPICS_CARD_NOTE } from "./prompts.server";
 
 let database: TestDb;
 let client: Bun.SQL;
@@ -225,8 +230,13 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		const answers: Answer[] = [
 			{ questionId: "roles", choice: 0, text: null },
 			{ questionId: "pay", choice: null, text: "At least £320k total" },
+			{ questionId: "probe-topics", choice: 1, text: "and the stack" },
 		];
-		expect(first?.questions.map((q) => q.id)).toEqual(["roles", "pay"]);
+		expect(first?.questions.map((q) => q.id)).toEqual([
+			"roles",
+			"pay",
+			"probe-topics",
+		]);
 		expect(await answerRound(deps(), "rounder", { id, answers })).toEqual({
 			ok: true,
 		});
@@ -247,6 +257,9 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect(third).toContain('chose "Staff platform or infra"');
 		expect(third).toContain('wrote "At least £320k total"');
 		expect(third).toContain('chose "AI labs and trading firms"');
+		expect(third).toContain(
+			'chose "Level, location, the team and who it reports to"; wrote "and the stack"',
+		);
 		// The Floor goes in only when set; no mail ever does.
 		expect(third).toContain("Floor (yearly total, private): £280k");
 		for (const call of calls) expect(call.user).not.toContain("<email");
@@ -303,6 +316,106 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect(await getInterview(database.db, "saver")).toBeNull();
 		// A saved interview is closed; a new start makes a new one.
 		expect(await started(user)).not.toBe(id);
+	});
+
+	test("interview.topics-card: Jobs adds the Probe Topics card to the first round that asks, once; that round accepts only questions", async () => {
+		const user = await keyed("topics-card");
+		const id = await started(user);
+		// A model that proposes at once, or asks a fifth question, fails the round.
+		const eager = createFixtureLlm({
+			db: database.db,
+			stateDir: null,
+			entries: [
+				{
+					purpose: "interview",
+					contains: ["<round>1</round>"],
+					answer: { kind: "proposal", brief: "Too soon.", profile: {} },
+				},
+			],
+		});
+		await run(id, eager);
+		expect((await row(id)).error).toContain("bad_output");
+		expect(eager.calls()[0]?.user).toContain(TOPICS_CARD_NOTE);
+
+		await retryRound(deps(), "topics-card", { id });
+		await run(id);
+		const first = await getInterview(database.db, "topics-card");
+		expect(first?.questions.at(-1)).toEqual(TOPICS_QUESTION);
+		await answerRecommended("topics-card", id);
+		await run(id);
+		const second = await getInterview(database.db, "topics-card");
+		expect(second?.round).toBe(2);
+		expect(second?.questions.map((q) => q.id)).not.toContain(
+			TOPICS_QUESTION.id,
+		);
+		const calls = callsFor("topics-card");
+		expect(calls.at(-2)?.user).toContain(TOPICS_CARD_NOTE);
+		expect(calls.at(-1)?.user).not.toContain(TOPICS_CARD_NOTE);
+		// The model sees the User's current Probe Topics.
+		expect(calls.at(-1)?.user).toContain(
+			"Probe Topics: the pay band for the level: base, bonus and equity; the level; location and the office or remote policy",
+		);
+	});
+
+	test("interview.topics-card, profile.probe-topics: the proposal holds Probe Topics; Save writes them, and refuses an own line near the Floor being saved", async () => {
+		const user = await keyed("topics-save");
+		await client`update profiles set floor_gbp = 200000 where user_sub = 'topics-save'`;
+		const id = await started(user);
+		for (const _ of [1, 2]) {
+			await run(id);
+			await answerRecommended("topics-save", id);
+		}
+		await run(id);
+		const proposed = await getInterview(database.db, "topics-save");
+		expect(proposed?.proposal?.profile.probeTopics).toEqual({
+			ticked: ["pay_band", "level", "location", "reports_to", "team"],
+			own: ["whether the team works in Rust"],
+		});
+
+		// 290000 is far from the stored Floor but near the one being saved.
+		const refused = await saveInterview(database.db, "topics-save", {
+			id,
+			brief: "Staff roles.",
+			profile: saveInterviewInput.shape.profile.parse({
+				floorGbp: 300_000,
+				probeTopics: { ticked: ["team"], own: ["is 290000 the top?"] },
+			}),
+		});
+		expect(refused).toEqual({
+			ok: false,
+			refused: [{ index: 0, message: expect.stringContaining("Own line 1") }],
+		});
+		expect((await row(id)).state).toBe("proposed");
+		const [before] = await database.db
+			.select()
+			.from(profiles)
+			.where(eq(profiles.userSub, "topics-save"));
+		expect([before?.brief, before?.floorGbp]).toEqual([null, 200_000]);
+
+		expect(
+			await saveInterview(database.db, "topics-save", {
+				id,
+				brief: "Staff roles.",
+				profile: saveInterviewInput.shape.profile.parse({
+					floorGbp: 300_000,
+					probeTopics: {
+						ticked: ["team", "visa"],
+						own: [" whether the team works in Rust ", ""],
+					},
+				}),
+			}),
+		).toEqual({ ok: true });
+		const [after] = await database.db
+			.select()
+			.from(profiles)
+			.where(eq(profiles.userSub, "topics-save"));
+		expect([after?.floorGbp, after?.probeTopics]).toEqual([
+			300_000,
+			{
+				ticked: ["pay_band", "team", "visa"],
+				own: ["whether the team works in Rust"],
+			},
+		]);
 	});
 
 	test("interview.rounds: round 5 adds 'You must propose now' and accepts only a proposal", async () => {
@@ -460,6 +573,7 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 			answers: [
 				{ questionId: "roles", choice: 3, text: null },
 				{ questionId: "pay", choice: 0, text: null },
+				{ questionId: "probe-topics", choice: 0, text: null },
 			],
 		}).then(
 			() => null,

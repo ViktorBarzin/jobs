@@ -117,19 +117,26 @@ export function guardDraft(text: string, input: GuardInput): GuardResult {
 	};
 }
 
-/** Phrases a generated Draft must not use (contracts/llm.md, `draft.style`). */
+/**
+ * Phrases a generated Draft must not use (contracts/llm.md,
+ * `draft.formal-style`): gushing and filler. One plain thank-you, such as
+ * "Thank you for getting in touch", is allowed.
+ */
 export const BANNED_PHRASES = [
-	"I appreciate you reaching out",
-	"thank you for considering me",
-	"excited about",
+	"excited",
 	"I would love to",
+	"thank you for considering me",
 	"I look forward to hearing from you",
 ] as const;
 
-/** Generated Drafts stay short (`draft.style`); the prompt asks for under 90 words. */
-export const MAX_GENERATED_WORDS = 150;
+/** A Follow-up Reply or decline is at most this many words (`draft.formal-style`). */
+export const MAX_GENERATED_WORDS = 120;
 
-/** Why a generated Draft is not usable as made: style on top of the numbers guard. */
+/**
+ * Why a generated Draft is not usable as made: style on top of the numbers
+ * guard (`draft.formal-style`): no banned phrase or placeholder, at most
+ * MAX_GENERATED_WORDS, "Hi" to open, "Kind regards," to close, one thank-you.
+ */
 export function styleProblems(text: string): string[] {
 	const problems: string[] = [];
 	const lower = text.toLowerCase();
@@ -139,6 +146,11 @@ export function styleProblems(text: string): string[] {
 	if (placeholder) problems.push(placeholder[0]);
 	const words = text.split(/\s+/).filter(Boolean).length;
 	if (words > MAX_GENERATED_WORDS) problems.push(`${words} words`);
-	if (!text.trim()) problems.push("empty");
+	if (!text.trim()) return [...problems, "empty"];
+	if (!/^Hi\b/.test(text.trim())) problems.push('no "Hi" to open');
+	if (!/\nKind regards,(\n|$)/.test(text.trim()))
+		problems.push('no "Kind regards," to close');
+	const thanks = text.match(/\bthank/gi)?.length ?? 0;
+	if (thanks > 1) problems.push(`${thanks} thank-yous`);
 	return problems;
 }

@@ -1,5 +1,5 @@
 {
-	"$comment": "Setup Interview rounds (spec 002 contracts/interview.md). Interview requests carry no <email> block, so entries match on 'contains' over the whole user message: the round tag the prompt writes. Round 1 and 2 ask questions; round 3 or later proposes.",
+	"$comment": "Setup Interview rounds (spec 002 contracts/interview.md). Interview requests carry no <email> block, so entries match on 'contains' over the whole user message: the round tag the prompt writes. Round 1 and 2 ask questions (Jobs adds the Probe Topics card to round 1); round 3 or later proposes, with Probe Topics.",
 	"entries": [
 		{
 			"purpose": "interview",
@@ -64,7 +64,11 @@
 					"level": "staff",
 					"floorGbp": 300000,
 					"targetLocations": ["london", "remote_uk"],
-					"stack": ["TypeScript", "Kubernetes", "Postgres"]
+					"stack": ["TypeScript", "Kubernetes", "Postgres"],
+					"probeTopics": {
+						"ticked": ["pay_band", "level", "location", "reports_to", "team"],
+						"own": ["whether the team works in Rust"]
+					}
 				}
 			}
 		}

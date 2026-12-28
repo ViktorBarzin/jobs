@@ -37,6 +37,7 @@ import type { ApiKeyKind } from "#/lib/api-keys";
 import type { InterviewState, Proposal, Round } from "#/lib/interview";
 import type { StatedPay } from "#/lib/pay";
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
+import { DEFAULT_PROBE_TOPICS } from "#/lib/probe-topics";
 
 export * from "@viktorbarzin/auth/schema";
 
@@ -74,6 +75,12 @@ export const profiles = pgTable("profiles", {
 	probeTemplate: text("probe_template")
 		.default(DEFAULT_PROBE_TEMPLATE)
 		.notNull(),
+	/**
+	 * The Probe Topics (`profile.probe-topics`): `{ ticked, own }`. Typed
+	 * unknown, so every read goes through `parseStoredProbeTopics` and every
+	 * write through `validateProbeTopics`.
+	 */
+	probeTopics: jsonb("probe_topics").default(DEFAULT_PROBE_TOPICS).notNull(),
 	digestEnabled: boolean("digest_enabled").default(true).notNull(),
 	/** Set on the privacy page; a User without it is sent there first. */
 	privacyAcceptedAt: timestamp("privacy_accepted_at", tz),
@@ -337,7 +344,15 @@ export const threadMessages = pgTable(
 
 /** `decline`: the Not a fit reply (spec 002 `fit.decline-draft`); never Auto Probed. */
 export type DraftKind = "probe" | "follow_up" | "decline";
-export type FollowUpVariant = "decline" | "call" | "ask_band";
+/** The Follow-up order's variants (`draft.followup-order`); a decline Draft has `decline`. */
+export const FOLLOW_UP_VARIANTS = [
+	"ask_band",
+	"ask_package",
+	"ask_flex",
+	"decline",
+	"call",
+] as const;
+export type FollowUpVariant = (typeof FOLLOW_UP_VARIANTS)[number];
 export type DraftState = "waiting" | "sending" | "sent" | "ignored" | "failed";
 /** A Draft in one of these is open: at most one per thread (`drafts_one_open_per_thread`). */
 export const OPEN_DRAFT_STATES: readonly DraftState[] = [

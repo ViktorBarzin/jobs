@@ -24,7 +24,7 @@ One worker process (`entrypoints/worker.js`, research R11). Queues are made at s
 | Queue | Policy, key | Payload | What it does |
 |---|---|---|---|
 | `mailbox.poll` | `exclusive`, `mailboxId` | `{ mailboxId }` | Reads mail since the stored position (R1, R2): prefilter, batched classify; a recruiter message goes into its Recruiter Thread and sends `thread.process`; every message gets a `seen_messages` row. The first LLM error of class `auth`, `payment` or `rate_limit` stops the User's run and goes to `llm_keys.last_error*` (`llm.stop-on-auth-error`); undecided messages wait for the next poll. A login failure sets the mailbox to `error`. |
-| `thread.process` | `exclusive`, `threadId:messageId`, group `threadId` | `{ threadId, messageId }` | Extracts fields (contracts/llm.md), updates the thread, records Comp Points from stated pay (R9). Makes a Draft unless the message is older than `drafts_not_before` or 14 days, or a Draft is open: a Probe Reply while the thread has no reply from the User (no `out` message, which includes replies brought in by the legacy import), else a Follow-up Reply with its variant chosen in code (below). |
+| `thread.process` | `exclusive`, `threadId:messageId`, group `threadId` | `{ threadId, messageId }` | Extracts fields (contracts/llm.md), updates the thread, records Comp Points from stated pay (R9). Makes a Draft unless the message is older than `drafts_not_before` or 14 days, or a Draft is open: a Probe Reply while the thread has no reply from the User (no `out` message, which includes replies brought in by the legacy import), else a Follow-up Reply by the Follow-up order (below). The Probe Reply fills `{topics}` from `profiles.probe_topics`. |
 | `thread.draft` | `exclusive`, `threadId` | `{ threadId, kind: "reply" \| "decline" }` | The User asked for a Draft (`draft.on-request`). Stops if a Draft is open. `reply` picks the kind as `thread.process` does, from the thread's last recruiter message, with no age limit; `decline` writes the decline Follow-up. The Draft waits for Approval with no `auto_send_at`. The thread becomes `waiting`. Publishes `inboxKeys.all`. |
 | `history.scan` | `exclusive`, `mailboxId` | `{ mailboxId }` | Pages mail since `now - history_months`, newest first, saving `history_cursor` per page. Same steps as `mailbox.poll`. Threads whose last recruiter message is older than 14 days or `drafts_not_before` get state `history` and no Draft (`history.drafts-recent-only`); all get Comp Points (`history.comp-points-only`). |
 | `draft.send` | `exclusive`, `draftId`, `retryLimit: 0` | `{ draftId }` | Only if `state = 'sending'`. MIME with `Message-ID = outgoing_message_id`, `In-Reply-To`, `References`, `Subject: Re: <subject>`, `From` = mailbox address. Gmail: `users.messages.send` with `threadId`. IMAP: SMTP, then append to `\Sent` unless the host is Gmail's. Success: `sent`, an `out` row in `thread_messages`, thread `replied`. Refusal: `failed` with `send_error`. Publishes `inboxKeys.all`. |
@@ -39,13 +39,20 @@ One worker process (`entrypoints/worker.js`, research R11). Queues are made at s
 | `cdio.notification` | `standard` | `{ watch, url, title, diffAdded }` | Lines to Roles under source `changedetection` (R7). |
 | `fx.refresh` | `singleton` | `{}` | One Frankfurter GET per missing day since the newest stored date (normally 1). |
 
-## Follow-up variant, in code (`draft.followup-by-floor`)
+## Follow-up order, in code (`draft.followup-order`)
 
-1. Take the answer's Comp Point. No amount → `ask_band`.
-2. `top` = stated `total_max`, else `total_min`; with no total, the sum of the stated `max` (else `min`) of base, bonus and equity. Convert to GBP at today's rate.
-3. No Floor → `call`. `top < floor_gbp` → `decline`. Else `call`.
+`writeDraft` in `src/server/drafts/draft-rule.server.ts`, shared by `thread.process` and `thread.draft`. The pay is the thread's stated pay after the answer (`recruiter_threads.stated_pay`, merged part by part: a stated base, bonus, equity or total replaces only that part and the parts stated before are kept; a total stated before is dropped when the answer states parts but no total and the merged parts add up to at least that total, since the parts are the later offer, unless the parts stated with that total already reached it, since it then caps them and a restated part or one added under the cap keeps it, but a raise that puts the merged parts' least (each part's min, else its max) above it drops it, since the cap moved; pay in another currency replaces it all). "Sent before" is the `variant` of the thread's Drafts in state `sent`.
 
-The LLM gets only the variant name, never the Floor, current pay or `top`.
+1. `top` = the stated `total_max` (else `total_min`); with no total, the sum of the stated `max` (else `min`) of base, bonus and equity. A stated total wins over the parts next to it, since part ranges' maxes are often not paid together. Convert to GBP at today's rate.
+2. The first that applies:
+   1. No amount → `ask_band`.
+   2. No total, bonus or equity not stated, no `ask_package` sent before → `ask_package`.
+   3. `top < floor_gbp`, no `ask_flex` sent before → `ask_flex`.
+   4. `top < floor_gbp` → `decline`.
+   5. Else, also with no Floor or a `top` not convertible to GBP → `call`.
+3. `ask_package` and `call` chase the Probe Topics (`draft.chase-topics`) when no `ask_package` or `call` was sent before.
+
+The LLM gets only the variant name and, when it chases, the Probe Topic lines; never the Floor, current pay or `top`. Waiting Drafts written before this order are not rewritten.
 
 ## Worker settings
 

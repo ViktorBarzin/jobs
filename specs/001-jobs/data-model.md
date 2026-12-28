@@ -24,12 +24,13 @@ Conventions: `uuid` ids with `defaultRandom()` unless noted; `timestamptz` every
 | `floor_gbp` | numeric(14,2) null | Floor; private (`profile.floor-private`) |
 | `target_locations` | text[] not null default `{}` | buckets, e.g. `london`, `remote_uk` |
 | `stack` | text[] not null default `{}` | |
-| `probe_template` | text not null | default from recruiter-responder's `WARM_ENGAGE_SYSTEM` voice (contracts/llm.md) |
+| `probe_template` | text not null | default `DEFAULT_PROBE_TEMPLATE` (contracts/llm.md); migration 0006 moves a word-for-word copy of the previous default to it (`draft.template-upgrade`) |
+| `probe_topics` | jsonb not null default `{"ticked":["pay_band","level","location"],"own":[]}` | Probe Topics (`profile.probe-topics`): `ticked`, catalogue ids from `src/lib/probe-topics.ts` in catalogue order, always with `pay_band`; `own`, up to 5 lines of at most 200 characters. Read through `parseStoredProbeTopics`; `saveProfile` and `saveInterview` (spec 002) write it only through `topicsToStore`, which runs `validateProbeTopics` |
 | `digest_enabled` | boolean not null default true | `digest.opt-out` |
 | `privacy_accepted_at` | timestamptz null | set on the privacy page; Users without it are routed there first (`access.privacy-page`) |
 | `created_at`, `updated_at` | timestamptz | |
 
-Validation: pay fields 0 to 10,000,000; at most 10 target locations, 30 stack items.
+Validation: pay fields 0 to 10,000,000; at most 10 target locations, 30 stack items. Probe Topics: `probeTopicsInput`, then each own line must pass the numbers guard against the pay and Floor the write leaves stored (no money amount, no figure within 5% of either); a write that moves the Floor near a stored own line is refused too.
 
 ### `llm_keys` (LLM Key, at most one per User)
 
@@ -156,7 +157,7 @@ stateDiagram-v2
 | `thread_id` | uuid FK cascade | |
 | `user_sub` | varchar(255) | |
 | `kind` | varchar(12) | `probe` or `follow_up` |
-| `variant` | varchar(12) null | `follow_up` only: `decline`, `call`, `ask_band` (`draft.followup-by-floor`) |
+| `variant` | varchar(12) null | `follow_up`: `ask_band`, `ask_package`, `ask_flex`, `decline` or `call` (`draft.followup-order`); `decline` on a `decline` Draft. A `sent` row's variant is what the Follow-up order counts as asked before |
 | `reply_to_message_id` | uuid FK → thread_messages | recruiter message answered |
 | `body_generated` | text | as made |
 | `body_sent` | text null | as approved (`draft.approve-edit-ignore`) |
