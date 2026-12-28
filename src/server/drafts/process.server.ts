@@ -30,7 +30,17 @@
  * `auto_send_at` on the thread's open Draft, which then waits for Approval.
  */
 import { getLogger } from "@viktorbarzin/log";
-import { and, asc, desc, eq, isNotNull, lt, ne, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	inArray,
+	isNotNull,
+	lt,
+	ne,
+	sql,
+} from "drizzle-orm";
 import { locationBucket, UNSPECIFIED_LOCATION } from "#/lib/location";
 import { hasAmount, type StatedPay } from "#/lib/pay";
 import { briefKeys, inboxKeys } from "#/lib/query-keys";
@@ -45,7 +55,6 @@ import {
 	OPEN_DRAFT_STATES,
 	profiles,
 	recruiterThreads,
-	type ThreadState,
 	threadMessages,
 } from "../db/schema.server";
 import type { Tx } from "../db.server";
@@ -415,13 +424,18 @@ export async function processThread(
 		}
 
 		// Set only when this run decides it: `thread` was read before the LLM
-		// calls, and thread.draft may have opened a Draft since. "history" is
-		// computed on the row as it is at the update, after any such commit, so
-		// it never replaces the "waiting" that thread.draft set.
+		// calls, and thread.draft may have opened a Draft since. Before "history"
+		// the thread row is locked, which waits for a thread.draft that is
+		// committing (it updates this row), and open Drafts are read again.
+		const toHistory =
+			!made &&
+			history.length === 0 &&
+			tooOld &&
+			!(await openDraftNow(tx, thread.id));
 		const state = made
 			? ("waiting" as const)
-			: history.length === 0 && tooOld
-				? sql<ThreadState>`case when ${recruiterThreads.state} = 'waiting' then ${recruiterThreads.state} else 'history' end`
+			: toHistory
+				? ("history" as const)
 				: null;
 		await tx
 			.update(recruiterThreads)
@@ -549,4 +563,28 @@ export async function requeueUnprocessed(deps: WorkerDeps): Promise<number> {
 	for (const row of rows)
 		if (await deps.send.send("thread.process", row)) sent += 1;
 	return sent;
+}
+
+/**
+ * Whether the thread has an open Draft as of now, read after locking the
+ * thread row. thread.draft opens a Draft and updates this row in one
+ * transaction, so the lock waits for it and the next read sees its Draft.
+ */
+async function openDraftNow(tx: Tx, threadId: string): Promise<boolean> {
+	await tx
+		.select({ id: recruiterThreads.id })
+		.from(recruiterThreads)
+		.where(eq(recruiterThreads.id, threadId))
+		.for("update");
+	const [open] = await tx
+		.select({ id: drafts.id })
+		.from(drafts)
+		.where(
+			and(
+				eq(drafts.threadId, threadId),
+				inArray(drafts.state, OPEN_DRAFT_STATES),
+			),
+		)
+		.limit(1);
+	return open !== undefined;
 }
