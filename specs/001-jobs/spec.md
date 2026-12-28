@@ -235,7 +235,7 @@ A User deletes their account from Settings.
 - **jobs.shared-catalogue**: Roles MUST be one catalogue shared by all Users.
 - **jobs.dedupe**: A Role found by several Job Sources MUST appear once.
 - **jobs.rank-by-profile**: Roles MUST be filtered and ordered by the User's Profile.
-- **jobs.place-match**: Jobs MUST match each Role's location to a Place, whatever its spelling ("NYC", "New York City", "US-NY-New York"). A city target matches office or hybrid Roles in that city; a country target matches office or hybrid Roles in any of its cities; a remote target matches remote Roles open to that country or region. A Role with no Place ("Hybrid", "Distributed", none) MUST NOT match a target.
+- **jobs.place-match**: Jobs MUST match each Role's location to the Places it names, whatever their spelling ("NYC", "New York City", "US-NY-New York"). A city target matches office or hybrid Roles in that city; a country target matches office or hybrid Roles in any of its cities; a remote target matches remote Roles open to that country or region. A Role with no Place ("Hybrid", "Distributed", none) MUST NOT match a target.
 - **jobs.add-company**: Users MUST be able to add a company job board to the collection list.
 
 **Market**

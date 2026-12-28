@@ -17,7 +17,7 @@ A **User**'s level, current pay, target locations, stack and **Floor**. Jobs use
 _Avoid_: preferences, settings
 
 **Place**:
-A city, a country, or remote work from a country or region. A **User** targets Places, and each **Role** is matched to one.
+A city, a country, or remote work from a country or region. A **User** targets Places, and each **Role** is matched to the Places its location names.
 _Avoid_: location bucket, region, area
 
 **Floor**:
