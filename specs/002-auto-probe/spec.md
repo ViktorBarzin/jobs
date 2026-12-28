@@ -117,7 +117,8 @@ Jobs sorts new Recruiter Threads by the User's Brief and, if switched on, sends 
 
 - **autoprobe.default-off**: Auto Probe MUST be off for every User and MAY be on only while a Brief exists; clearing the Brief switches it off.
 - **autoprobe.probe-only**: Only a Probe Reply MAY send without Approval; Follow-up Replies and declines MUST wait for it.
-- **autoprobe.eligible**: A Probe Reply MUST be scheduled only when the thread is Fit or Maybe, it passes all three Draft checks, and its recruiter message came as live mail after Auto Probe was switched on and at most 14 days ago. History Scan and migrated threads never qualify.
+- **autoprobe.model-text**: The Auto Probe switch MUST say that it sends model-written Probe Replies. A Probe that fell back to the filled template MUST wait for Approval. The release that makes Probe Replies model-written MUST switch Auto Probe off for every User.
+- **autoprobe.eligible**: A Probe Reply MUST be scheduled only when the thread is Fit or Maybe, it is the model's text and passes all three Draft checks and the Probe refusals (spec 001, `draft.probe-refusals`), and its recruiter message came as live mail after Auto Probe was switched on and at most 14 days ago. History Scan and migrated threads never qualify.
 - **autoprobe.send-window**: It MUST send 1 hour after sorting, Monday to Friday 08:00 to 19:00 in the User's time zone; a time outside moves to the start of the next window.
 - **autoprobe.time-zone**: The Profile MUST hold a time zone, default Europe/London.
 - **autoprobe.cancel**: The Inbox MUST show "Sends at HH:MM" with Cancel, which turns it into a waiting Draft. Send, edit and ignore work as for any Draft.

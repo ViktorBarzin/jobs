@@ -16,6 +16,10 @@ _Avoid_: owner, operator
 A **User**'s level, current pay, target locations, stack and **Floor**. Jobs uses it to rank **Roles** and to choose a **Follow-up Reply**.
 _Avoid_: preferences, settings
 
+**Place**:
+A city, a country, or remote work from a country or region. A **User** targets Places, and each **Role** is matched to one.
+_Avoid_: location bucket, region, area
+
 **Floor**:
 The lowest total yearly pay a **User** will move for. It stays private: no **Draft** states it or any other number about the **User**.
 _Avoid_: minimum, threshold, target comp
@@ -59,7 +63,7 @@ A **User**'s decision to send a **Draft**, as written or edited.
 _Avoid_: confirmation, sign-off
 
 **Probe Reply**:
-The first **Draft** in a **Recruiter Thread**. It asks about its **User**'s **Probe Topics** and says neither yes nor no.
+The first **Draft** in a **Recruiter Thread**, written by the model from the recruiter's mail. It asks about the **Probe Topics** the mail leaves open and says neither yes nor no.
 _Avoid_: warm engage, first reply, inquiry
 
 **Probe Topic**:

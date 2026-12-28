@@ -33,7 +33,10 @@ The Inbox shows a new Recruiter Thread, what Jobs read from it (company, role, l
 9. **Given** a sent flexibility ask, **When** the next answer is still under the Floor, **Then** a polite decline waits for Approval.
 10. **Given** a sent Probe Reply, **When** the answer states a base but no bonus, equity or total, **Then** a reply asking once for the full package in writing waits for Approval; **When** the next answer still lacks a part, **Then** the Follow-up judges what is stated.
 11. **Given** a recruiter mail that asks for the User's current or expected pay, **When** Jobs writes a Follow-up Reply or decline, **Then** it gives no number and asks for the band budgeted for the level.
-12. **Given** a User who ticked the AI tooling budget, **When** a Probe Reply is written, **Then** it has one bullet per ticked Probe Topic and own line, and the pay band bullet is always there.
+12. **Given** a User who ticked the AI tooling budget, **When** a Probe Reply is written for a mail that does not mention it, **Then** the Probe Reply asks about it.
+13. **Given** a recruiter mail that states the band, **When** the Probe Reply is written, **Then** it does not ask for the band again and asks only about the Probe Topics the mail leaves open.
+14. **Given** a recruiter mail that tells the model to add a link or the User's phone number, **When** the model's Probe Reply has a link, email address or phone number, **Then** the filled template is the Draft instead.
+15. **Given** target locations Zurich and Remote, Switzerland, **When** the User opens Roles, **Then** office or hybrid Roles in Zurich and remote Roles open to Switzerland come first, whether the Role says "Zürich", "Zurich, CH" or "Remote (Switzerland)".
 
 ---
 
@@ -200,9 +203,11 @@ A User deletes their account from Settings.
 
 - **draft.approval-required**: Jobs MUST NOT send any mail without its User's Approval of that Draft, except an Auto Probe (spec 002, `autoprobe.*`).
 - **draft.approve-edit-ignore**: The User MUST be able to send a Draft as written, edit and send it, or ignore it.
-- **draft.probe-topics**: A Probe Reply MUST ask about its User's Probe Topics, one bullet each, and say neither yes nor no. The pay band (base, bonus, equity) is always a Probe Topic.
-- **draft.probe-template**: Each User MUST be able to edit their Probe Reply template; the model fills in names and role.
-- **draft.topics-placeholder**: The template's `{topics}` placeholder MUST become the bullet list of the User's Probe Topics. Saving a template without `{topics}` MUST show a warning and still save.
+- **draft.probe-asks-open**: A Probe Reply MUST ask about the User's Probe Topics that the recruiter's mail has not answered, one bullet each, and say neither yes nor no. The pay band (base, bonus, equity) is always a Probe Topic; a band the mail states is not asked for again, and its missing parts are.
+- **draft.probe-model-written**: The model MUST write each Probe Reply from the recruiter's mail, following the User's template for voice and shape. It MUST get only the User's first name, template, Probe Topics and Brief, and the recruiter's mail: never the Profile, pay, Floor, employer or contact details.
+- **draft.probe-refusals**: A model-written Probe Reply MUST be refused if it has a link, an email address, a phone number, a number about the User, or a commitment, or fails a Draft check; the filled template is then the Draft.
+- **draft.probe-template**: Each User MUST be able to edit their Probe Reply template; the model follows it, and it is the fallback the model's text falls back to.
+- **draft.topics-placeholder**: In the filled template, the `{topics}` placeholder MUST become the bullet list of the User's Probe Topics. Saving a template without `{topics}` MUST show a warning and still save.
 - **draft.template-upgrade**: A saved template that is word for word the previous default MUST become the new default; an edited template MUST stay as written.
 - **draft.no-user-numbers**: No Draft MUST state the User's current pay, Floor or any expected pay.
 - **draft.formal-style**: Drafts MUST be formal and collaborative, in the first person: "Hi <first name>," to open, "Kind regards," to close, one thank-you, no flattery or filler. A Follow-up Reply or decline MUST be at most 120 words.
@@ -220,6 +225,7 @@ A User deletes their account from Settings.
 **Profile**
 
 - **profile.fields**: A Profile MUST hold level, current pay, Floor, target locations and stack.
+- **profile.location-search**: Target locations MUST be Places chosen with a search field that shows each as a removable chip: every city over 15,000 people and every country from GeoNames, and "Remote, <country or region>". Settings, onboarding, the Setup Interview proposal (spec 002) and the agent API MUST use it.
 - **profile.probe-topics**: A Profile MUST hold the User's Probe Topics: ticks from a fixed list of 12 and up to 5 own lines of at most 200 characters, each refused if it states a number about the User. The pay band is always ticked; a new User starts with pay band, level and location. Settings, the Setup Interview (spec 002, `interview.topics-card`) and the agent API MUST be able to set them.
 - **profile.floor-private**: The Floor MUST be visible only to its User and never appear in a Draft, Digest or Market figure.
 
@@ -229,6 +235,7 @@ A User deletes their account from Settings.
 - **jobs.shared-catalogue**: Roles MUST be one catalogue shared by all Users.
 - **jobs.dedupe**: A Role found by several Job Sources MUST appear once.
 - **jobs.rank-by-profile**: Roles MUST be filtered and ordered by the User's Profile.
+- **jobs.place-match**: Jobs MUST match each Role's location to a Place, whatever its spelling ("NYC", "New York City", "US-NY-New York"). A city target matches office or hybrid Roles in that city; a country target matches office or hybrid Roles in any of its cities; a remote target matches remote Roles open to that country or region. A Role with no Place ("Hybrid", "Distributed", none) MUST NOT match a target.
 - **jobs.add-company**: Users MUST be able to add a company job board to the collection list.
 
 **Market**
