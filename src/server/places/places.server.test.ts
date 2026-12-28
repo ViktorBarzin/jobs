@@ -116,6 +116,7 @@ describe.skipIf(!testAdminUrl)("jobs.place-match: golden cases", () => {
 		["Remote - AT", ["remote:AT"]],
 		["Remote, BE", ["remote:BE"]],
 		["Remote, NO", ["remote:NO"]],
+		["Remote (Rest of World)", ["remote:any"]],
 	])("jobs.place-match: %p is remote work from %p", (location, ids) => {
 		expect(match(location, "remote")).toEqual(ids);
 	});
@@ -174,6 +175,10 @@ describe.skipIf(!testAdminUrl)("jobs.place-match: golden cases", () => {
 		["United States", null, ["country:US"]],
 		["Georgia, USA, Remote", "remote", ["remote:US"]],
 		["Ontario, CAN", null, ["country:CA"]],
+		// A city named like a common word needs its country or state.
+		["Sale, Manchester", null, ["city:2643123", "country:GB"]],
+		// "OR" in capitals is Oregon; only a lower-case " or " cuts.
+		["Salem, OR or Remote", null, ["city:5750162", "country:US", "remote:US"]],
 		[
 			"Maryland; Virginia; Washington, D.C.",
 			null,
@@ -207,7 +212,7 @@ describe.skipIf(!testAdminUrl)("jobs.place-match: golden cases", () => {
 });
 
 describe.skipIf(!testAdminUrl)("profile.location-search: search", () => {
-	test("profile.location-search: prefix and accents aside; countries and regions before cities, then by population", async () => {
+	test("profile.location-search: prefix and accents aside; an equal name first, then by population", async () => {
 		const zur = await searchPlaces(database.db, "zur");
 		expect(zur[0]).toEqual({
 			id: ZURICH,
@@ -232,6 +237,28 @@ describe.skipIf(!testAdminUrl)("profile.location-search: search", () => {
 		expect(
 			(await searchPlaces(database.db, "Remote, United Kingdom"))[0]?.id,
 		).toBe("remote:GB");
+	});
+
+	test("profile.location-search: an equal name or country code, then a Place's own name, rank before alias matches; remote twins take only the slots left unless the query says remote", async () => {
+		const ids = async (query: string) =>
+			(await searchPlaces(database.db, query)).map((p) => p.id);
+		expect((await ids("ber"))[0]).toBe("city:2950159");
+		expect((await ids("united")).slice(0, 3)).toEqual([
+			"country:US",
+			"country:GB",
+			"country:AE",
+		]);
+		expect((await ids("ch"))[0]).toBe("country:CH");
+		expect(await ids("s")).toContain("country:ES");
+		const united = await ids("united");
+		const firstRemote = united.findIndex((id) => id.startsWith("remote:"));
+		expect(
+			united.slice(firstRemote).every((id) => id.startsWith("remote:")),
+		).toBe(true);
+		expect((await ids("remote sw")).slice(0, 2)).toEqual([
+			"remote:SE",
+			"remote:CH",
+		]);
 	});
 
 	test("profile.location-search: at most 8 results; an empty or symbol-only query finds none", async () => {
@@ -277,12 +304,15 @@ describe.skipIf(!testAdminUrl)("profile.location-search: search", () => {
 			"Switzerland",
 			"Xyzzyville",
 			"london",
+			"Europe",
 		]);
 		expect(places.map((p) => p.id)).toEqual([
 			LONDON,
 			"remote:GB",
 			ZURICH,
 			"country:CH",
+			// A region is remote work, as the matcher reads "Europe".
+			"remote:EU",
 		]);
 	});
 });

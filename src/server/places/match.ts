@@ -6,7 +6,7 @@
  * them), and golden cases live in places.server.test.ts.
  *
  * A location is cut into clauses at `;`, `|`, `•`, `/` (outside brackets),
- * new lines and " or ". In each clause, the longest run of words that is a
+ * new lines and a lower-case " or ". In each clause, the longest run of words that is a
  * known name becomes a mention: a city, a country, a state or province
  * (context only), a region word or a work-mode word. A city takes the
  * candidate the clause's other mentions agree with ("Paris, TX" is in
@@ -173,6 +173,14 @@ export const COMMON_WORD_CITIES = new Set([
 	"hybrid",
 	"global",
 	"distributed",
+	"rest",
+	"of",
+	"best",
+	"march",
+	"sale",
+	"police",
+	"bar",
+	"hub",
 ]);
 const CA_PROVINCES: Record<string, string> = {
 	ab: "01",
@@ -219,6 +227,8 @@ const ALWAYS_REMOTE_REGIONS: Record<string, string[]> = {
 	global: ["remote:any"],
 	globally: ["remote:any"],
 	international: ["remote:any"],
+	"rest of world": ["remote:any"],
+	"rest of the world": ["remote:any"],
 	"north america": ["remote:US", "remote:CA", "remote:MX"],
 	"middle east": [
 		"remote:AE",
@@ -358,7 +368,10 @@ type Anchor =
 	| { kind: "country"; country: string }
 	| { kind: "admin1"; admin1: Admin1 };
 
-/** Clauses at `;`, `|`, bullets, new lines, " or ", and `/` outside brackets. */
+/**
+ * Clauses at `;`, `|`, bullets, new lines, a lower-case " or ", and `/`
+ * outside brackets. "OR" in capitals is Oregon ("Salem, OR or Remote").
+ */
 function clauses(location: string): string[] {
 	const out: string[] = [];
 	let depth = 0;
@@ -373,7 +386,7 @@ function clauses(location: string): string[] {
 	}
 	out.push(current);
 	return out
-		.flatMap((c) => c.split(/\s+or\s+/i))
+		.flatMap((c) => c.split(/\s+or\s+/))
 		.map((c) => c.trim())
 		.filter(Boolean);
 }

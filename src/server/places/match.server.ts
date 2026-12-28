@@ -80,8 +80,9 @@ export async function matchUnmatchedRoles(db: Db): Promise<number> {
 			),
 			sql`, `,
 		);
+		// A Role ingest matched since the select keeps that match.
 		await db.execute(
-			sql`update ${roles} set place_ids = v.ids from (values ${values}) as v(id, ids) where ${roles.id} = v.id`,
+			sql`update ${roles} set place_ids = v.ids from (values ${values}) as v(id, ids) where ${roles.id} = v.id and ${roles.placeIds} is null`,
 		);
 		total += batch.length;
 		if (batch.length < MATCH_BATCH) break;

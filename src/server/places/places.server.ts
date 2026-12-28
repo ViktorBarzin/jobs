@@ -5,7 +5,7 @@
  * migration 0010 (scripts/places/generate.ts).
  */
 import { ApiError } from "@viktorbarzin/runtime";
-import { and, desc, eq, inArray, like, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, like, ne, or, sql } from "drizzle-orm";
 
 import {
 	MAX_PLACE_QUERY,
@@ -22,8 +22,21 @@ export function placeIdsLiteral(ids: readonly string[]): string {
 }
 
 /**
- * Places whose name starts with `query`, accents and case aside: countries
- * and regions before cities of the same size, most populous first.
+ * `placeKey` of a Place's own name, in SQL; it gives placeKey's answer for
+ * every name migration 0010 loads. A mark outside U+0300 to U+036F would
+ * stay, and that Place would rank as an alias match.
+ */
+const nameKey = sql`trim(regexp_replace(regexp_replace(replace(translate(replace(replace(replace(replace(lower(regexp_replace(normalize(${places.name}, NFKD), ${"[\u0300-\u036f]"}, '', 'g')), 'ß', 'ss'), 'æ', 'ae'), 'œ', 'oe'), 'þ', 'th'), 'øđðłı', 'oddli'), '&', ' and '), ${"[.'’`ʻ]"}, '', 'g'), '[^a-z0-9]+', ' ', 'g'))`;
+
+/**
+ * Places with a name that starts with `query`, accents and case aside
+ * (`profile.location-search`), in this order: a name or country code equal
+ * to the query ("nyc", "ch"); a Place whose own name starts with it before
+ * one that only another name matches ("united" gives the United Arab
+ * Emirates before Mexico, the "United Mexican States"); then the most
+ * populous, a country before a city of the same size. Without the word
+ * "remote" in the query, a remote Place comes after every other, so the
+ * "Remote, <country>" twins take only the slots left over.
  */
 export async function searchPlaces(
 	db: Db | Tx,
@@ -33,17 +46,23 @@ export async function searchPlaces(
 	const key = placeKey(query.slice(0, MAX_PLACE_QUERY));
 	if (!key) return [];
 	// The key holds only a-z, 0-9 and spaces, so it needs no LIKE escape.
+	const prefix = `${key}%`;
 	const matched = db
 		.selectDistinct({ id: placeNames.placeId })
 		.from(placeNames)
-		.where(like(placeNames.key, `${key}%`));
+		.where(like(placeNames.key, prefix));
+	const wantsRemote = key.split(" ").includes("remote");
+	const exact = sql`(exists (select 1 from ${placeNames} where ${placeNames.placeId} = ${places.id} and ${placeNames.key} = ${key}) or (${places.kind} <> 'city' and ${places.countryCode} is not null and lower(${places.countryCode}) = ${key}))`;
 	return db
 		.select({ id: places.id, kind: places.kind, label: places.label })
 		.from(places)
 		.where(inArray(places.id, matched))
 		.orderBy(
-			sql`(${places.kind} = 'city')`,
+			...(wantsRemote ? [] : [sql`(${places.kind} = 'remote')`]),
+			desc(exact),
+			desc(sql`(${nameKey} like ${prefix})`),
 			desc(places.population),
+			sql`(${places.kind} = 'city')`,
 			sql`(${places.kind} = 'remote')`,
 			places.id,
 		)
@@ -103,8 +122,10 @@ export async function expandTargets(
 /**
  * A Place for each name the Setup Interview's model proposes ("London",
  * "Remote, United Kingdom", "Zurich, CH"): the most populous Place with
- * that exact name, else with the name before the first comma. Remote
- * Places only for a name that says remote. Names with none are left out.
+ * that exact name, else with the name before the first comma. A remote
+ * country only for a name that says remote; a region is remote work, as the
+ * matcher reads it ("Europe" is Remote, EU; "EMEA" is Remote, EMEA). Names
+ * with none are left out.
  */
 export async function resolvePlaceNames(
 	db: Db | Tx,
@@ -122,7 +143,9 @@ export async function resolvePlaceNames(
 				.where(
 					and(
 						eq(placeNames.key, key),
-						key.startsWith("remote") ? undefined : ne(places.kind, "remote"),
+						key.startsWith("remote")
+							? undefined
+							: or(ne(places.kind, "remote"), isNull(places.countryCode)),
 					),
 				)
 				.orderBy(desc(places.population), places.id)

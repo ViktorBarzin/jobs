@@ -38,3 +38,32 @@ test("profile.location-search: Enter adds a match for what is typed, never the p
 	await field.press("Enter");
 	await expect(page.getByTestId("place-chip")).toHaveText([/^Paris, France/]);
 });
+
+test("profile.location-search: removing a chip by click leaves the search box unfocused, so a phone keeps its keyboard down; Backspace in the empty box removes the last chip", async ({
+	browser,
+}) => {
+	await onboardUser("chip-remove@example.com", { llm: "none" });
+	const page = await signedInPage(
+		browser,
+		"chip-remove@example.com",
+		"/settings/profile",
+	);
+	const field = page.getByLabel("Target locations", { exact: true });
+	const chips = page.getByTestId("place-chip");
+	await field.fill("zur");
+	await page.getByRole("option", { name: /^Zürich, Switzerland/ }).click();
+	await field.fill("paris");
+	await page.getByRole("option", { name: /^Paris, France/ }).click();
+	await expect(chips).toHaveCount(2);
+
+	await page
+		.getByRole("button", { name: "Remove Zürich, Switzerland" })
+		.click();
+	await expect(chips).toHaveText([/^Paris, France/]);
+	await expect(field).not.toBeFocused();
+
+	await field.focus();
+	await field.press("Backspace");
+	await expect(chips).toHaveCount(0);
+	await expect(field).toBeFocused();
+});

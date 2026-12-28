@@ -29,7 +29,7 @@ Query key: `briefKeys.all = ["brief"]`.
 
 After the Probe Reply is made, in the same transaction:
 
-1. Eligible (`autoprobe.eligible`): `fit in (fit, maybe)`; profile `auto_probe_enabled`; message `at >= auto_probe_enabled_at` and within 14 days; thread `origin = live`; the Draft's `source` is `model`, so it passed the Probe refusals (spec 001 contracts/llm.md, "Probe Reply"; a filled template never qualifies, `autoprobe.model-text`); `draftChecks` all ok. The probe's `asks` check is "asks what the mail left open": a question or a bullet, and no commitment.
+1. Eligible (`autoprobe.eligible`): `fit in (fit, maybe)`; profile `auto_probe_enabled`; message `at >= auto_probe_enabled_at` and within 14 days; thread `origin = live`; the Draft's `source` is `model`, so it passed the Probe refusals (spec 001 contracts/llm.md, "Probe Reply"; a filled template never qualifies, `autoprobe.model-text`); `draftChecks` all ok. The probe's `asks` check is "asks what the mail left open": a question or a bullet, and no accepting or agreeing. The Probe refusals the `model` Draft passed refuse every commitment: consent to be submitted, a slot or time, moving forward.
 2. `sendAt = autoProbeSendAt(now, timeZone)` from `src/lib/send-window.ts`.
 3. Cap count for `sendAt`'s local day below `auto_probe_daily_cap`.
 4. Set `auto_send_at = sendAt`; send `draft.auto-probe`.

@@ -7,9 +7,9 @@
  * The migrations load about 4 MB of Places (migration 0010), seconds on a
  * busy machine, so they run once into a template database named by a hash
  * of the migrations folder, and each test database is a copy of it
- * (`create database ... template`), which takes a fraction of that. A new
- * template drops the older `jobs_tpl_*` ones on the same server, except one
- * that another run (another checkout) is copying from at that moment.
+ * (`create database ... template`), which takes a fraction of that. Older
+ * `jobs_tpl_*` templates stay: another run on the same server (another
+ * checkout) may be copying from one, and `devpg stop` removes them all.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -52,18 +52,6 @@ function migrationsHash(): string {
 }
 
 const names = z.array(z.object({ datname: z.string() }));
-const pgError = z.object({ errno: z.string() });
-/** "database is being accessed by other users". */
-const OBJECT_IN_USE = "55006";
-
-async function dropUnlessInUse(admin: Bun.SQL, name: string): Promise<void> {
-	try {
-		await admin.unsafe(`drop database if exists ${name}`);
-	} catch (err) {
-		const parsed = pgError.safeParse(err);
-		if (!parsed.success || parsed.data.errno !== OBJECT_IN_USE) throw err;
-	}
-}
 
 async function createTemplate(adminUrl: string): Promise<string> {
 	const name = `${TEMPLATE_PREFIX}${migrationsHash()}`;
@@ -90,11 +78,6 @@ async function createTemplate(adminUrl: string): Promise<string> {
 				await migrator.close();
 			}
 			await admin.unsafe(`alter database ${building} rename to ${name}`);
-			const stale = names.parse(
-				await admin`select datname from pg_database
-					where datname like ${`${TEMPLATE_PREFIX}%`} and datname <> ${name}`,
-			);
-			for (const old of stale) await dropUnlessInUse(admin, old.datname);
 			return name;
 		} finally {
 			await admin`select pg_advisory_unlock(${TEMPLATE_LOCK})`;

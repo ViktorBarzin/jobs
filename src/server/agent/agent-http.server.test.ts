@@ -707,6 +707,67 @@ describe.skipIf(!ready)("writes", () => {
 		).toEqual(stored);
 	});
 
+	test("api.full, profile.location-search: save_profile refuses the old targetLocations field with a 400 that names targetPlaces, and saves nothing", async () => {
+		const key = await makeKey(alice.user.uid, { kind: "full" });
+		const profile = (await ok(
+			await call("GET", "/api/v1/profile", key),
+		)) as Record<string, unknown>;
+		const res = await call("PUT", "/api/v1/profile", key, {
+			...profile,
+			targetPlaces: undefined,
+			stack: ["Cobol"],
+			targetLocations: ["London"],
+		});
+		expect(res.status).toBe(400);
+		const body = (await res.json()) as {
+			error: { code: string; details: { path: string[]; message: string }[] };
+		};
+		expect(body.error.code).toBe("validation_error");
+		expect(body.error.details).toEqual([
+			{
+				path: ["targetLocations"],
+				message: expect.stringContaining("targetPlaces"),
+			},
+		]);
+		expect(
+			(
+				(await ok(await call("GET", "/api/v1/profile", key))) as {
+					stack: unknown;
+				}
+			).stack,
+		).toEqual(profile.stack);
+	});
+
+	test("api.full, profile.location-search: a Profile read with get_profile saves back unchanged through save_profile", async () => {
+		const key = await makeKey(alice.user.uid, { kind: "full" });
+		const before = (await ok(
+			await call("GET", "/api/v1/profile", key),
+		)) as Record<string, unknown>;
+		await ok(
+			await call("PUT", "/api/v1/profile", key, {
+				...before,
+				targetPlaces: ["city:2643743", "remote:any"],
+			}),
+		);
+		const read = (await ok(
+			await call("GET", "/api/v1/profile", key),
+		)) as Record<string, unknown>;
+		expect(read.targetPlaces).toEqual([
+			expect.objectContaining({ id: "city:2643743" }),
+			expect.objectContaining({ id: "remote:any" }),
+		]);
+		expect(
+			await ok(await call("PUT", "/api/v1/profile", key, read)),
+		).toMatchObject({ ok: true });
+		expect(
+			(
+				(await ok(await call("GET", "/api/v1/profile", key))) as {
+					targetPlaces: unknown;
+				}
+			).targetPlaces,
+		).toEqual(read.targetPlaces);
+	});
+
 	test("access.single-admin: an Admin operation with a member's Full key is 403 forbidden", async () => {
 		const key = await makeKey(alice.user.uid, { kind: "full" });
 		expect(

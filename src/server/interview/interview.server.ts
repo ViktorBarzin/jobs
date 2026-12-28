@@ -308,24 +308,23 @@ export async function retryRound(
 
 /**
  * The proposal as stored: the model's location names become Places
- * (`profile.location-search`); a name with no Place is left out.
+ * (`profile.location-search`); a name with no Place is left out. When none
+ * has a Place the proposal has no target Places, so the proposal editor
+ * shows and Save keeps the stored ones instead of clearing them.
  */
 async function proposalProfile(
 	db: Db,
 	proposed: ProposedProfile,
 ): Promise<ProposalProfile> {
 	const { targetLocations, ...rest } = proposed;
-	return {
-		...rest,
-		...(targetLocations === undefined
-			? {}
-			: {
-					targetPlaces: (await resolvePlaceNames(db, targetLocations)).slice(
-						0,
-						MAX_TARGET_PLACES,
-					),
-				}),
-	};
+	const targetPlaces =
+		targetLocations === undefined
+			? []
+			: (await resolvePlaceNames(db, targetLocations)).slice(
+					0,
+					MAX_TARGET_PLACES,
+				);
+	return { ...rest, ...(targetPlaces.length > 0 ? { targetPlaces } : {}) };
 }
 
 /** The Profile columns a proposal sets; an absent field stays as it is. */

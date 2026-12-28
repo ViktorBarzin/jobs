@@ -301,25 +301,145 @@ export function draftChecks(
 	];
 }
 
+/** What a model-written Probe Reply is made from: `ProbePromptInput` holds these. */
+export interface ProbeSources {
+	userFirstName: string | null;
+	template: string;
+	/** The Probe Topics, as `probeTopicLines` gives them. */
+	topics: readonly string[];
+	brief: string | null;
+	mail: { fromName: string; subject: string; bodyText: string };
+}
+
+/** Lower case, no accents, straight apostrophes, no thousands separators: "Zürich" is "zurich", "150,000" is "150000". */
+function normalised(text: string): string {
+	return text
+		.normalize("NFKD")
+		.replace(/\p{M}/gu, "")
+		.replace(/[‘’]/g, "'")
+		.replace(/(\d)[,.](?=\d{3}\b)/g, "$1")
+		.toLowerCase();
+}
+
+const WORD = /[\p{L}\p{N}]+(?:'\p{L}+)*/gu;
+
+function wordsOf(text: string): string[] {
+	return normalised(text).match(WORD) ?? [];
+}
+
+/** The values of the figures in a text: "150k" and "150000" are both 150000, "3" is 3. */
+function figuresOf(text: string): Set<number> {
+	const figures = new Set<number>();
+	for (const m of normalised(text).matchAll(
+		/(\d+(?:\.\d+)?)(?:\s?(k|m)\b)?/g,
+	)) {
+		const scale = m[2] === "k" ? 1_000 : m[2] === "m" ? 1_000_000 : 1;
+		figures.add(Number(m[1]) * scale);
+	}
+	return figures;
+}
+
+const RUN = 4;
+
+function runsOf(words: readonly string[]): Set<string> {
+	const runs = new Set<string>();
+	for (let i = 0; i + RUN <= words.length; i++)
+		runs.add(words.slice(i, i + RUN).join(" "));
+	return runs;
+}
+
+/**
+ * The Brief's capitalised words that do not start a sentence or a line,
+ * normalised: names such as an employer or a city. "I" and "I'm" are not.
+ */
+function briefNames(brief: string): Set<string> {
+	const names = new Set<string>();
+	for (const m of brief.matchAll(/[\p{L}\p{N}]+(?:['’]\p{L}+)*/gu)) {
+		if (!/^\p{Lu}/u.test(m[0])) continue;
+		const before = brief.slice(0, m.index);
+		const previous = before.replace(/[\s"'“”‘’([*•-]+$/u, "");
+		const startsSentence =
+			previous === "" ||
+			/[.!?]$/.test(previous) ||
+			before.slice(previous.length).includes("\n");
+		const word = normalised(m[0]);
+		if (startsSentence || word === "i" || word.startsWith("i'")) continue;
+		names.add(word);
+	}
+	return names;
+}
+
+/**
+ * Whether a Probe Reply copies from the Brief what the recruiter's mail, the
+ * template, the Probe Topics and the User's first name do not hold
+ * (`draft.probe-refusals`): a figure, a name the Brief capitalises mid-
+ * sentence (an employer, a city), or a run of four words. The Brief is free
+ * text, so it may hold the employer, notice period, visa status or pay; a
+ * text that repeats them is not sent unattended.
+ */
+function copiesBrief(text: string, sources: ProbeSources): boolean {
+	if (!sources.brief) return false;
+	const { mail } = sources;
+	const allowedTexts = [
+		mail.fromName,
+		mail.subject,
+		mail.bodyText,
+		sources.template,
+		sources.userFirstName ?? "",
+		...sources.topics,
+	];
+	const allowedWords = new Set(allowedTexts.flatMap(wordsOf));
+	const allowedFigures = new Set(
+		allowedTexts.flatMap((t) => [...figuresOf(t)]),
+	);
+	const allowedRuns = new Set(
+		allowedTexts.flatMap((t) => [...runsOf(wordsOf(t))]),
+	);
+	const replyWords = wordsOf(text);
+	const briefFigures = figuresOf(sources.brief);
+	if (
+		[...figuresOf(text)].some(
+			(f) => briefFigures.has(f) && !allowedFigures.has(f),
+		)
+	)
+		return true;
+	const names = briefNames(sources.brief);
+	if (replyWords.some((w) => names.has(w) && !allowedWords.has(w))) return true;
+	const briefRuns = runsOf(wordsOf(sources.brief));
+	return [...runsOf(replyWords)].some(
+		(r) => briefRuns.has(r) && !allowedRuns.has(r),
+	);
+}
+
+/**
+ * The reason a commitment is refused for. It names the forms, so the one
+ * regeneration knows what to leave out, and holds no number.
+ */
+const COMMITS_REASON =
+	"it commits to something: it accepts or agrees, agrees to be submitted or put forward, names a day or a time, or says the user is free or available";
+
 /**
  * Why a model-written Probe Reply is refused (`draft.probe-refusals`), empty
  * when it may be the Draft: a link, an email address or a phone number; a
  * number about the User or the word "floor" (the numbers guard); a
- * commitment (COMMITS_PROBE) or no question or bullet; a style problem
- * (`draft.formal-style`, at most MAX_PROBE_WORDS). The reasons go back to
- * the model on the one regeneration, so they name the rule and never quote
- * the number (`draft.no-user-numbers`).
+ * commitment (COMMITS_PROBE) or no question or bullet; text copied from the
+ * Brief (`copiesBrief`); a style problem (`draft.formal-style`, at most
+ * MAX_PROBE_WORDS). The reasons go back to the model on the one
+ * regeneration, so they name the rule and never quote the number or the
+ * copied text (`draft.no-user-numbers`).
  */
-export function probeRefusals(text: string, guard: GuardInput): string[] {
+export function probeRefusals(
+	text: string,
+	guard: GuardInput,
+	sources: ProbeSources,
+): string[] {
 	const result = guardDraft(text, guard);
 	const reasons = new Set(contactProblems(text).map((p) => `it has ${p}`));
-	for (const check of draftChecks(text, "probe", null, result)) {
-		if (check.ok || check.id === "asks") continue;
-		if (!result.ok) reasons.add("it stated a number");
-		else if (result.floorWord) reasons.add('it says "floor"');
-	}
-	if (COMMITS_PROBE.test(text)) reasons.add("it commits to something");
+	if (!result.ok) reasons.add("it stated a number");
+	else if (result.floorWord) reasons.add('it says "floor"');
+	if (COMMITS_PROBE.test(text)) reasons.add(COMMITS_REASON);
 	else if (!ASKS_OPEN.test(text)) reasons.add("it asks nothing");
+	if (copiesBrief(text, sources)) reasons.add("it repeats the Brief");
 	return [...reasons, ...styleProblems(text, MAX_PROBE_WORDS)];
 }
 

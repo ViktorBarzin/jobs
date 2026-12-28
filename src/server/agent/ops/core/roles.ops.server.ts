@@ -38,7 +38,7 @@ export const searchPlacesOperation = defineOperation({
 	summary:
 		"Places whose name starts with q: cities over 15,000 people, countries, and remote work from a country or region; at most 8.",
 	description:
-		'Accents and case do not matter ("zur" finds Zürich); countries and regions come before cities, then the most populous. Use the ids in save_profile targetPlaces and list_roles locations. Places from GeoNames (CC BY 4.0).',
+		'Accents and case do not matter ("zur" finds Zürich); a name or country code equal to the query comes first ("ch" finds Switzerland), then Places whose own name starts with it, then the most populous; "Remote, <country>" Places come after the rest unless the query says remote. Use the ids in save_profile targetPlaces and list_roles locations. Places from GeoNames (CC BY 4.0).',
 	webFunction: "searchPlaces",
 	annotations: {},
 	input: z.object({ q: z.string().max(MAX_PLACE_QUERY) }),

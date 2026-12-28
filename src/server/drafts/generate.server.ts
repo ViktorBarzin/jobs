@@ -186,7 +186,7 @@ export async function writeProbe(
 			user: (note) => probeUser({ ...prompt, retryNote: note }),
 			maxTokens: 700,
 		},
-		(text) => probeRefusals(text, guard),
+		(text) => probeRefusals(text, guard, prompt),
 		{},
 	);
 	return written ?? { body: fallback, source: "template" };

@@ -24,6 +24,7 @@ import {
 	fillProbe,
 	firstName,
 	fixedFollowUp,
+	type ProbeSources,
 	payTop,
 	probeRefusals,
 } from "./compose";
@@ -38,6 +39,22 @@ const names = {
 const noGuard = {
 	recruiterText: "",
 	profile: { currentPayGbp: 150_000, floorGbp: 200_000 },
+};
+const COMMITS =
+	"it commits to something: it accepts or agrees, agrees to be submitted or put forward, names a day or a time, or says the user is free or available";
+const CORVID_MAIL = {
+	fromName: "Tom Hale",
+	subject: "Staff Backend Engineer at Corvid Analytics",
+	bodyText:
+		"Hi Alex, Staff Backend Engineer at Corvid Analytics, London hybrid, base £120,000 to £140,000.",
+};
+/** What the Probe Reply is made from, with no Brief. */
+const sources: ProbeSources = {
+	userFirstName: "Alex",
+	template: DEFAULT_PROBE_TEMPLATE,
+	topics: ["the pay band for the level: base, bonus and equity"],
+	brief: null,
+	mail: CORVID_MAIL,
 };
 
 const range = (min: number | null, max: number | null): PayRange => ({
@@ -362,7 +379,7 @@ describe("draft checklist", () => {
 		}
 	});
 
-	test("draft.shows-interest: a call Follow-up the User edits to name a day and a time can be sent; the User's Send is the approval", () => {
+	test("draft.shows-interest: a Follow-up is never auto-sent, so its checklist holds it only to the accept words; a call Follow-up the User edits to name a day and a time passes, and the User's Send is the approval", () => {
 		for (const text of [
 			"Hi Tom,\n\nThank you. Thursday at 10am works for me for a call.\n\nKind regards,\nAlex",
 			"Hi Tom,\n\nI am available on Tuesday at 2pm to speak. Please book me in.\n\nKind regards,\nAlex",
@@ -397,8 +414,8 @@ describe("draft checklist", () => {
 				asks: draftChecks(text, "probe", null, guard).find(
 					(c) => c.id === "asks",
 				)?.ok,
-				refusals: probeRefusals(text, noGuard),
-			}).toEqual({ text, asks: true, refusals: ["it commits to something"] });
+				refusals: probeRefusals(text, noGuard, sources),
+			}).toEqual({ text, asks: true, refusals: [COMMITS] });
 		}
 	});
 
@@ -427,8 +444,7 @@ describe("draft checklist", () => {
 
 describe("draft.probe-refusals", () => {
 	const guard = {
-		recruiterText:
-			"Hi Alex, Staff Backend Engineer at Corvid Analytics, London hybrid, base £120,000 to £140,000.",
+		recruiterText: CORVID_MAIL.bodyText,
 		profile: { currentPayGbp: 150_000, floorGbp: 200_000 },
 	};
 	const probe = (body: string) =>
@@ -438,7 +454,7 @@ describe("draft.probe-refusals", () => {
 		const text = probe(
 			"To see whether this is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n- the AI tooling budget and which tools are allowed",
 		);
-		expect(probeRefusals(text, guard)).toEqual([]);
+		expect(probeRefusals(text, guard, sources)).toEqual([]);
 		expect(
 			draftChecks(text, "probe", null, guardDraft(text, guard)).every(
 				(c) => c.ok,
@@ -472,10 +488,7 @@ describe("draft.probe-refusals", () => {
 				probe("Anything near 200,000 works; could you share the band?"),
 				["it stated a number"],
 			],
-			[
-				probe("Happy to proceed. Could you share the band?"),
-				["it commits to something"],
-			],
+			[probe("Happy to proceed. Could you share the band?"), [COMMITS]],
 			[probe("The role sounds interesting."), ["it asks nothing"]],
 			[probe("I am excited about it. Could you share the band?"), ["excited"]],
 			[
@@ -484,7 +497,7 @@ describe("draft.probe-refusals", () => {
 			],
 		];
 		for (const [text, reasons] of cases)
-			expect({ text, reasons: probeRefusals(text, guard) }).toEqual({
+			expect({ text, reasons: probeRefusals(text, guard, sources) }).toEqual({
 				text,
 				reasons,
 			});
@@ -506,9 +519,12 @@ describe("draft.probe-refusals", () => {
 			"I'm happy to proceed.",
 		]) {
 			const text = probe(`${sentence} Could you share the band?`);
-			expect({ sentence, reasons: probeRefusals(text, guard) }).toEqual({
+			expect({
 				sentence,
-				reasons: ["it commits to something"],
+				reasons: probeRefusals(text, guard, sources),
+			}).toEqual({
+				sentence,
+				reasons: [COMMITS],
 			});
 		}
 	});
@@ -522,19 +538,62 @@ describe("draft.probe-refusals", () => {
 		]) {
 			expect({
 				sentence,
-				reasons: probeRefusals(probe(sentence), guard),
+				reasons: probeRefusals(probe(sentence), guard, sources),
 			}).toEqual({ sentence, reasons: [] });
 		}
+	});
+
+	test("draft.probe-refusals: a model Probe Reply that copies from the Brief a name, a figure or a run of words the recruiter's mail does not hold is refused", () => {
+		const brief =
+			"I'm at Monzo, 3 months notice, want staff roles at 150000+ base";
+		const withBrief = { ...sources, brief };
+		const ask = "Could you share the band?";
+		const cases: [string, ProbeSources, string[]][] = [
+			[
+				probe(`I am at Monzo at the moment. ${ask}`),
+				withBrief,
+				["it repeats the Brief"],
+			],
+			[
+				probe(`I have 3 months notice. ${ask}`),
+				withBrief,
+				["it repeats the Brief"],
+			],
+			[
+				probe(`I want staff roles at a firm like yours. ${ask}`),
+				withBrief,
+				["it repeats the Brief"],
+			],
+			[probe(`What does Corvid Analytics build? ${ask}`), withBrief, []],
+			[
+				probe(`How does the team work with Monzo? ${ask}`),
+				{
+					...withBrief,
+					mail: {
+						...CORVID_MAIL,
+						bodyText: `${CORVID_MAIL.bodyText} The team works with Monzo.`,
+					},
+				},
+				[],
+			],
+			[probe(`I have 3 months notice. ${ask}`), sources, []],
+		];
+		for (const [text, made, reasons] of cases)
+			expect({ text, reasons: probeRefusals(text, guard, made) }).toEqual({
+				text,
+				reasons,
+			});
 	});
 
 	test("draft.no-user-numbers: the refusal reasons, which go back to the model, never quote a number about the User", () => {
 		const text = probe(
 			"I am on £187,654 and need 234,567; could you share the band? See x.io or call 07700 900123.",
 		);
-		const reasons = probeRefusals(text, {
-			...guard,
-			profile: { currentPayGbp: 187_654, floorGbp: 234_567 },
-		});
+		const reasons = probeRefusals(
+			text,
+			{ ...guard, profile: { currentPayGbp: 187_654, floorGbp: 234_567 } },
+			{ ...sources, brief: "I am on 187,654 at Monzo and need 234,567." },
+		);
 		expect(reasons.length).toBeGreaterThan(0);
 		expect(reasons.join(" ")).not.toMatch(/\d/);
 	});

@@ -130,6 +130,13 @@ describe.skipIf(!testAdminUrl)("the worker", () => {
 		);
 	});
 
+	test("jobs.place-match: starting sends one roles.match-places, so the backfill runs right after a deploy, not at the next schedule", async () => {
+		// At least one: the */10 schedule may have sent another meanwhile.
+		expect(
+			(await boss.findJobs("roles.match-places")).length,
+		).toBeGreaterThanOrEqual(1);
+	});
+
 	test("a handler that throws fails only its own job", async () => {
 		const send = bossSender(async () => boss);
 		const broken = await send.send("mailbox.poll", {

@@ -1,7 +1,7 @@
 /**
  * The worker on pg-boss (research R11, contracts/jobs.md "Worker settings"):
- * creates every queue, sets every schedule, and works each queue with its
- * handler. A handler that throws fails only its own job; `retryLimit` 0
+ * creates every queue, sets every schedule, sends the `atStart` ones once,
+ * and works each queue with its handler. A handler that throws fails only its own job; `retryLimit` 0
  * means the next schedule or poll is the retry.
  */
 import { getLogger } from "@viktorbarzin/log";
@@ -94,6 +94,8 @@ export async function startWorker(
 		if (!wanted.has(old.name)) await boss.unschedule(old.name);
 	for (const schedule of SCHEDULES)
 		await boss.schedule(schedule.queue, schedule.cron, {}, { tz: schedule.tz });
+	for (const schedule of SCHEDULES)
+		if (schedule.atStart) await deps.send.send(schedule.queue, {});
 
 	for (const name of QUEUE_NAMES)
 		await boss.work(

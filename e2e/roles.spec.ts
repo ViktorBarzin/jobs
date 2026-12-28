@@ -178,6 +178,9 @@ test("jobs.place-match (US1 scenario 15): on a phone, choosing Zurich and Remote
 	await page.getByLabel("Search").fill("Quokka");
 	await page.getByLabel("Location").selectOption("places");
 	const field = page.getByTestId("roles-places");
+	await expect(field).toContainText(
+		"Until you choose a place, your Profile's places apply.",
+	);
 	await field.getByLabel("Places", { exact: true }).fill("zur");
 	const zurich = field.getByRole("option", { name: /^Zürich, Switzerland/ });
 	// profile.location-search: rows a thumb can hit.
@@ -190,6 +193,7 @@ test("jobs.place-match (US1 scenario 15): on a phone, choosing Zurich and Remote
 		"Zürich, Switzerland×",
 		"Remote, Switzerland×",
 	]);
+	await expect(field).not.toContainText("Until you choose a place");
 	const remove = field.getByRole("button", {
 		name: "Remove Zürich, Switzerland",
 	});

@@ -323,6 +323,34 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect(await started(user)).not.toBe(id);
 	});
 
+	test("profile.location-search: a proposal whose place names name no Place has no target Places, so the proposal editor shows and saves the stored ones", async () => {
+		const user = await keyed("nowhere");
+		const id = await started(user);
+		for (const _ of [1, 2]) {
+			await run(id);
+			await answerRecommended("nowhere", id);
+		}
+		const proposer = createFixtureLlm({
+			db: database.db,
+			stateDir: null,
+			entries: [
+				{
+					purpose: "interview",
+					contains: ["<round>3</round>"],
+					answer: {
+						kind: "proposal",
+						brief: "Staff roles anywhere fun.",
+						profile: { targetLocations: ["Xyzzyville", "Qwrtzburg"] },
+					},
+				},
+			],
+		});
+		await run(id, proposer);
+		const proposed = await getInterview(database.db, "nowhere");
+		expect(proposed?.state).toBe("proposed");
+		expect(proposed?.proposal?.profile).not.toHaveProperty("targetPlaces");
+	});
+
 	test("interview.topics-card: Jobs adds the Probe Topics card to the first round that asks, once; that round accepts only questions", async () => {
 		const user = await keyed("topics-card");
 		const id = await started(user);

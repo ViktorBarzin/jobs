@@ -72,6 +72,20 @@ export const getProfileOperation = defineOperation({
 	},
 });
 
+/**
+ * The Profile input, refusing the old `targetLocations` field with a 400
+ * that names `targetPlaces`, so a client written against it learns the
+ * new field instead of having its locations dropped as an unknown key.
+ */
+const saveProfileInput = profileInput.extend({
+	targetLocations: z
+		.never({
+			error:
+				"is no longer accepted: send targetPlaces, Place ids from search_places",
+		})
+		.optional(),
+});
+
 export const saveProfileOperation = defineOperation({
 	name: "save_profile",
 	method: "PUT",
@@ -80,10 +94,10 @@ export const saveProfileOperation = defineOperation({
 	summary:
 		'Save the whole Profile; missingTopics is ["topics"] when the Probe Reply template has no {topics} placeholder.',
 	description:
-		"probeTopics sets what the Probe Reply asks about; omitted keeps the stored ones. An own line that states a money amount or a number near the User's pay or Floor is refused with ok: false, and nothing is saved.",
+		"targetPlaces takes Place ids from search_places, or the Places get_profile returns (at most 10); omitted keeps the stored ones. probeTopics sets what the Probe Reply asks about; omitted keeps the stored ones. An own line that states a money amount or a number near the User's pay or Floor is refused with ok: false, and nothing is saved.",
 	webFunction: "saveProfile",
 	annotations: {},
-	input: profileInput,
+	input: saveProfileInput,
 	output: answerOf<SavedProfile>()(savedProfileAnswer),
 	run: (ctx, input) => saveProfile(ctx.db, ctx.caller.sub, input),
 });

@@ -1,6 +1,6 @@
 # Contract: pg-boss jobs and schedules
 
-One worker process (`entrypoints/worker.js`, research R11). Queues are made at start with `createQueue`, schedules with `boss.schedule(name, cron, data, { tz })`. Each handler validates its payload with zod; an invalid payload fails without retry. `retryLimit` is 0 unless stated: the next schedule retries, so no external call repeats inside one run.
+One worker process (`entrypoints/worker.js`, research R11). Queues are made at start with `createQueue`, schedules with `boss.schedule(name, cron, data, { tz })`; a schedule marked to run at start (`atStart`) is also sent once then. Each handler validates its payload with zod; an invalid payload fails without retry. `retryLimit` is 0 unless stated: the next schedule retries, so no external call repeats inside one run.
 
 ## Schedules
 
@@ -16,7 +16,7 @@ One worker process (`entrypoints/worker.js`, research R11). Queues are made at s
 | `collect.levels_fyi` | `30 5 * * 0` | UTC | itself | jobs.sources, market.pooled-buckets |
 | `collect.uk_surveys` | `0 6 1 * *` | UTC | itself | jobs.sources, market.pooled-buckets |
 | `maintenance.sweep` | `15 3 * * *` | UTC | itself: delete expired `oauth_states`, prune `llm_usage` over 90 days | none |
-| `roles.match-places` | `*/10 * * * *` | UTC | itself | jobs.place-match |
+| `roles.match-places` | `*/10 * * * *`, and once at worker start | UTC | itself | jobs.place-match |
 
 `job_sources.enabled = false` ends a `collect.*` run at once with status `skipped`.
 

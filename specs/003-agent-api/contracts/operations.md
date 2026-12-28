@@ -8,7 +8,7 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 |---|---|---|---|---|
 | `get_me` | GET /me | read | `loadMe` | `getMe` |
 | `get_profile` | GET /profile | read | `getOrCreateProfile`; answers the Probe Topics too, and the target Places as `{ id, kind, label }` | `getProfile` |
-| `save_profile` | PUT /profile | full | `saveProfile`; `targetPlaces` sets the target locations by Place id (`profile.location-search`), `probeTopics` the Probe Topics, each omitted keeps them; a refused own line answers `{ ok: false, refused }`; an id that is not a Place is a 400 `unknown_place` | `saveProfile` |
+| `save_profile` | PUT /profile | full | `saveProfile`; `targetPlaces` sets the target locations by Place id or by the Place objects `get_profile` returns (`profile.location-search`), `probeTopics` the Probe Topics, each omitted keeps them; a refused own line answers `{ ok: false, refused }`; an id that is not a Place is a 400 `unknown_place`; the old `targetLocations` field is a 400 `validation_error` that names `targetPlaces` | `saveProfile` |
 | `set_digest` | PUT /digest | full | `setDigest` | `setDigest` |
 | `get_brief` | GET /brief | read | spec 002 `getBrief` | `getBrief` |
 | `save_brief` | PUT /brief | full | spec 002 `saveBrief` | `saveBrief` |

@@ -129,6 +129,12 @@ export function RoleFilters({
 							label="Places"
 							value={value.places}
 							onChange={(places) => set("places", places)}
+							// Until a chip is chosen, the filter sends no locations.
+							hint={
+								value.places.length === 0
+									? "Until you choose a place, your Profile's places apply."
+									: undefined
+							}
 							testId="roles-places"
 						/>
 					</div>

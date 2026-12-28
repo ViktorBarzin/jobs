@@ -26,10 +26,16 @@ export const profileInput = z.object({
 	floorGbp: money,
 	/**
 	 * `profile.location-search`: Place ids from the Place search; omitted
-	 * keeps the stored ones.
+	 * keeps the stored ones. A Place as the Profile returns it, `{id, ...}`,
+	 * is taken by its id, so a Profile read back saves unchanged.
 	 */
 	targetPlaces: z
-		.array(placeId)
+		.array(
+			z.union([
+				placeId,
+				z.object({ id: placeId }).transform((place) => place.id),
+			]),
+		)
 		.max(MAX_TARGET_PLACES, "at most 10 target locations")
 		.transform((list) => [...new Set(list)])
 		.optional(),

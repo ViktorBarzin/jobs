@@ -87,9 +87,13 @@ export function PlaceField({
 		inputRef.current?.focus();
 	}
 
+	/**
+	 * Leaves the focus where it is: Backspace removes from the box, which
+	 * keeps it; a chip's button is a tap that should not raise a phone's
+	 * keyboard.
+	 */
 	function remove(placeId: string) {
 		onChange(value.filter((p) => p.id !== placeId));
-		inputRef.current?.focus();
 	}
 
 	function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
