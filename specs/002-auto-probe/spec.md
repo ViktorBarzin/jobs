@@ -102,6 +102,7 @@ Jobs sorts new Recruiter Threads by the User's Brief and, if switched on, sends 
 - **interview.cards**: Each round MUST show question cards: a question, 2 to 4 options with exactly one marked Recommended, and a free-text answer.
 - **interview.rounds**: Each round MUST follow from all earlier answers; round 5 at the latest MUST end with a proposal.
 - **interview.proposal**: The proposal MUST show a Brief and Profile changes (level, Floor, target locations, stack), both editable.
+- **interview.topics-card**: One round MUST ask which Probe Topics to tick, and the proposal MUST show them, editable.
 - **interview.save**: Only Save MUST write them.
 - **interview.resume**: A User MUST have at most one open interview; returning resumes it.
 

@@ -59,8 +59,12 @@ A **User**'s decision to send a **Draft**, as written or edited.
 _Avoid_: confirmation, sign-off
 
 **Probe Reply**:
-The first **Draft** in a **Recruiter Thread**. It asks for the pay band, level, location, remote policy and team, and says neither yes nor no.
+The first **Draft** in a **Recruiter Thread**. It asks about its **User**'s **Probe Topics** and says neither yes nor no.
 _Avoid_: warm engage, first reply, inquiry
+
+**Probe Topic**:
+One thing a **User** wants every **Probe Reply** to ask the recruiter about, such as the pay band or the AI tooling budget. The pay band is always one.
+_Avoid_: interest, question, perk
 
 **Fit**:
 How well a **Recruiter Thread** matches its **User**'s **Brief**: Fit, Maybe or Not a fit.
@@ -71,7 +75,7 @@ A **Probe Reply** that Jobs sends without an **Approval**, for a thread whose **
 _Avoid_: auto reply, autoresponder
 
 **Follow-up Reply**:
-The **Draft** that follows the recruiter's answer to a **Probe Reply**. It declines politely when the band is under the **Floor** and asks for a call when it is above.
+The **Draft** that follows the recruiter's answer to a **Probe Reply**. It asks for any missing pay, asks once for room when the band is under the **Floor**, declines politely when it stays under, and asks for a call when it is at or above.
 _Avoid_: second reply, decline
 
 **Company Research**:

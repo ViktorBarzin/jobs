@@ -26,10 +26,14 @@ The Inbox shows a new Recruiter Thread, what Jobs read from it (company, role, l
 2. **Given** a waiting Probe Reply, **When** sent as written, **Then** it leaves from the User's address in the same mail thread and shows as sent.
 3. **When** the User edits and sends it, **Then** the recruiter gets the edited text.
 4. **When** the User ignores it, **Then** nothing is sent and the thread leaves the waiting list.
-5. **Given** a sent Probe Reply, **When** the answer has a band under the Floor, **Then** a Comp Point is recorded and a polite decline waits for Approval.
+5. **Given** a sent Probe Reply, **When** the answer states a full package under the Floor, **Then** a Comp Point is recorded and a reply that asks whether there is room in the package or a more senior level, with no number, waits for Approval.
 6. **When** the band is at or above the Floor, **Then** a Comp Point is recorded and a reply asking for a call waits for Approval.
 7. **Given** any generated Draft, **Then** it states no number about the User: no current pay, Floor or expected pay.
 8. **Given** a recruiter mail with links, lists or emphasis, **When** the User opens its thread, **Then** the message shows them formatted as an email client would, and a link opens in a new tab.
+9. **Given** a sent flexibility ask, **When** the next answer is still under the Floor, **Then** a polite decline waits for Approval.
+10. **Given** a sent Probe Reply, **When** the answer states a base but no bonus, equity or total, **Then** a reply asking once for the full package in writing waits for Approval; **When** the next answer still lacks a part, **Then** the Follow-up judges what is stated.
+11. **Given** a recruiter mail that asks for the User's current or expected pay, **When** Jobs writes a Follow-up Reply or decline, **Then** it gives no number and asks for the band budgeted for the level.
+12. **Given** a User who ticked the AI tooling budget, **When** a Probe Reply is written, **Then** it has one bullet per ticked Probe Topic and own line, and the pay band bullet is always there.
 
 ---
 
@@ -189,18 +193,23 @@ A User deletes their account from Settings.
 **Inbox**
 
 - **inbox.thread-actions**: A Recruiter Thread MUST show its actions in one row under the company name and Fit, above the recruiter's mail: Draft reply and Decline while the thread has no open Draft, and Company Research. The Draft and the Company Research report MUST show right under that row.
-- **draft.on-request**: On Draft reply, Jobs MUST write the Draft that new mail on the thread would get, at any age of the thread: a Probe Reply if nothing was sent, a decline if the thread is Not a fit and nothing was sent, else a Follow-up Reply by the Floor (`draft.followup-by-floor`). On Decline, Jobs MUST write a polite decline. Both wait for Approval and are never an Auto Probe; neither is offered while a Draft is open.
+- **draft.on-request**: On Draft reply, Jobs MUST write the Draft that new mail on the thread would get, at any age of the thread: a Probe Reply if nothing was sent, a decline if the thread is Not a fit and nothing was sent, else a Follow-up Reply by the Follow-up order (`draft.followup-order`). On Decline, Jobs MUST write a polite decline. Both wait for Approval and are never an Auto Probe; neither is offered while a Draft is open.
 - **inbox.message-markdown**: The Inbox MUST show each Recruiter Thread message as Markdown: bare URLs and Markdown links are clickable and open in a new tab, lists and emphasis are formatted, and line breaks are kept. Raw HTML in a message shows as text and is never rendered, `javascript:` links are dropped, and remote images are never loaded; an image shows as a link.
 
 **Drafts**
 
 - **draft.approval-required**: Jobs MUST NOT send any mail without its User's Approval of that Draft, except an Auto Probe (spec 002, `autoprobe.*`).
 - **draft.approve-edit-ignore**: The User MUST be able to send a Draft as written, edit and send it, or ignore it.
-- **draft.probe-content**: A Probe Reply MUST ask for the band (base, bonus, equity), level, location, remote policy and team, and say neither yes nor no.
+- **draft.probe-topics**: A Probe Reply MUST ask about its User's Probe Topics, one bullet each, and say neither yes nor no. The pay band (base, bonus, equity) is always a Probe Topic.
 - **draft.probe-template**: Each User MUST be able to edit their Probe Reply template; the model fills in names and role.
+- **draft.topics-placeholder**: The template's `{topics}` placeholder MUST become the bullet list of the User's Probe Topics. Saving a template without `{topics}` MUST show a warning and still save.
+- **draft.template-upgrade**: A saved template that is word for word the previous default MUST become the new default; an edited template MUST stay as written.
 - **draft.no-user-numbers**: No Draft MUST state the User's current pay, Floor or any expected pay.
-- **draft.style**: Drafts MUST be plain, short, first person, with no flattery or filler.
-- **draft.followup-by-floor**: On a recruiter answer to a Probe Reply, Jobs MUST record a Comp Point from any numbers and draft a Follow-up Reply: a polite decline if the stated total is under the Floor, a call request if at or above, a short re-ask for the band if no number was given.
+- **draft.formal-style**: Drafts MUST be formal and collaborative, in the first person: "Hi <first name>," to open, "Kind regards," to close, one thank-you, no flattery or filler. A Follow-up Reply or decline MUST be at most 120 words.
+- **draft.shows-interest**: A Draft MAY say the role sounds interesting; it MUST NOT accept, agree or commit to anything.
+- **draft.followup-order**: On a recruiter answer to a Probe Reply, Jobs MUST record a Comp Point from any numbers and draft the first Follow-up Reply that applies: (1) no pay stated: ask for the band; (2) a bonus or equity part missing, no total stated, and the full package not asked for before on the thread: ask for the full package in writing; (3) under the Floor and no flexibility ask sent before on the thread: say the package is below what would make a move work and ask whether there is room in it or a more senior level, with no number; (4) under the Floor again: a polite decline that keeps the door open; (5) at or over the Floor: ask for two or three times for a call.
+- **draft.deflect-pay-ask**: When the recruiter asks for the User's current or expected pay, a Follow-up Reply or decline MUST politely give no number and ask for the band budgeted for the level.
+- **draft.chase-topics**: A full-package ask or a call request MUST also ask once more about the ticked Probe Topics the recruiter has not answered, at most once per thread. A flexibility ask and a decline MUST NOT.
 - **draft.send-in-thread**: An approved Draft MUST go from the Connected Mailbox it came in on, as a reply in the same mail thread, at most once.
 
 **Company Research**
@@ -211,6 +220,7 @@ A User deletes their account from Settings.
 **Profile**
 
 - **profile.fields**: A Profile MUST hold level, current pay, Floor, target locations and stack.
+- **profile.probe-topics**: A Profile MUST hold the User's Probe Topics: ticks from a fixed list of 12 and up to 5 own lines of at most 200 characters, each refused if it states a number about the User. The pay band is always ticked; a new User starts with pay band, level and location. Settings, the Setup Interview (spec 002, `interview.topics-card`) and the agent API MUST be able to set them.
 - **profile.floor-private**: The Floor MUST be visible only to its User and never appear in a Draft, Digest or Market figure.
 
 **Roles**
