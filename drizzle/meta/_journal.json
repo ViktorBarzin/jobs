@@ -50,6 +50,41 @@
       "when": 1798462435778,
       "tag": "0006_probe_template_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798470580664,
+      "tag": "0007_draft_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798470582124,
+      "tag": "0008_auto_probe_off_for_model_probes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798472671493,
+      "tag": "0009_places",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798472673634,
+      "tag": "0010_places_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798472675590,
+      "tag": "0011_profile_target_places",
+      "breakpoints": true
     }
   ]
 }

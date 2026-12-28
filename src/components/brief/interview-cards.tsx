@@ -10,7 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
-
+import { PlaceField } from "#/components/places/place-field";
 import {
 	controlClass,
 	Field,
@@ -28,7 +28,7 @@ import type {
 	Question,
 } from "#/lib/interview";
 import { LEVELS } from "#/lib/levels";
-import { LOCATION_BUCKETS, locationName } from "#/lib/location";
+import type { PlaceView } from "#/lib/places";
 import { type ProbeTopics, probeTopicsInput } from "#/lib/probe-topics";
 import {
 	briefKeys,
@@ -336,11 +336,6 @@ function QuestionCards({ view }: { view: InterviewView }) {
 	);
 }
 
-function locationOptions(chosen: string[]): string[] {
-	const named = LOCATION_BUCKETS.map((b) => b.slug as string);
-	return [...named, ...chosen.filter((s) => !named.includes(s))];
-}
-
 function ProposalEditor({
 	view,
 	profile,
@@ -359,8 +354,8 @@ function ProposalEditor({
 	const [floor, setFloor] = useState(
 		formatPounds(proposed.floorGbp ?? profile.floorGbp),
 	);
-	const [locations, setLocations] = useState<string[]>(
-		proposed.targetLocations ?? profile.targetLocations,
+	const [places, setPlaces] = useState<PlaceView[]>(
+		proposed.targetPlaces ?? profile.targetPlaces,
 	);
 	const [stack, setStack] = useState(
 		(proposed.stack ?? profile.stack).join(", "),
@@ -408,7 +403,7 @@ function ProposalEditor({
 			probeTopics: probeTopics.data,
 			...(chosen ? { level: chosen } : {}),
 			...(floorGbp === null ? {} : { floorGbp }),
-			targetLocations: locations.slice(0, 10),
+			targetPlaces: places.map((p) => p.id),
 			stack: stack
 				.split(",")
 				.map((s) => s.trim())
@@ -460,38 +455,12 @@ function ProposalEditor({
 				</Field>
 				<FloorField value={floor} onChange={setFloor} stored={floorStored} />
 			</div>
-			<fieldset className="flex flex-col gap-2">
-				<legend className="mb-1.5 text-[13px] font-semibold text-mut">
-					Target locations
-				</legend>
-				<div className="flex flex-wrap gap-2">
-					{locationOptions(locations).map((slug) => {
-						const on = locations.includes(slug);
-						return (
-							<label
-								key={slug}
-								className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
-									on ? "border-a bg-wash text-a" : "border-line bg-paper"
-								}`}
-							>
-								<input
-									type="checkbox"
-									className="accent-a"
-									checked={on}
-									onChange={(e) =>
-										setLocations((list) =>
-											e.target.checked
-												? [...list, slug]
-												: list.filter((item) => item !== slug),
-										)
-									}
-								/>
-								{locationName(slug)}
-							</label>
-						);
-					})}
-				</div>
-			</fieldset>
+			<PlaceField
+				label="Target locations"
+				value={places}
+				onChange={setPlaces}
+				testId="proposal-places"
+			/>
 			<Field id={`${id}-stack`} label="Proposed stack" hint="Comma separated.">
 				<input
 					id={`${id}-stack`}

@@ -2,7 +2,9 @@
  * The Draft rule both Draft jobs share (contracts/jobs.md): `thread.process`
  * for new recruiter mail and `thread.draft` for a Draft the User asked for
  * (`draft.on-request`). `writeDraft` picks the Draft's kind and writes its
- * text; `recentStop` and `stopRun` are the LLM stop rule
+ * text, and records how it was made (`drafts.source`): the model's text, the
+ * filled Probe Reply template, or a Follow-up's fixed text. `recentStop` and
+ * `stopRun` are the LLM stop rule
  * (`llm.stop-on-auth-error`): a stop-class error is written to
  * `llm_keys.last_error*` and ends the User's run for STOPPED_RUN_MS.
  */
@@ -20,6 +22,7 @@ import {
 } from "#/lib/probe-topics";
 import {
 	type Draft,
+	type DraftSource,
 	drafts,
 	type Fit,
 	type FollowUpVariant,
@@ -39,8 +42,9 @@ import {
 	payTop,
 	type ReplyNames,
 } from "./compose";
-import { writeFollowUp } from "./generate.server";
+import { writeFollowUp, writeProbe } from "./generate.server";
 import { type GuardInput, guardDraft } from "./guard";
+import type { RecruiterMail } from "./prompts.server";
 
 const log = getLogger("jobs.drafts");
 
@@ -48,11 +52,12 @@ const log = getLogger("jobs.drafts");
 export const STOPPED_RUN_MS = 5 * 60 * 1000;
 const STOP_CLASSES = ["auth", "payment", "rate_limit"];
 
-/** The kind, variant and text of a Draft about to be stored. */
+/** The kind, variant and text of a Draft about to be stored, and how the text was made. */
 export interface DraftText {
 	kind: Draft["kind"];
 	variant: FollowUpVariant | null;
 	body: string;
+	source: DraftSource;
 }
 
 export interface DraftRuleInput {
@@ -70,7 +75,7 @@ export interface DraftRuleInput {
 	names: ReplyNames;
 	guard: GuardInput;
 	/** The recruiter message the Draft answers. */
-	lastMessage: string;
+	lastMessage: RecruiterMail;
 	/**
 	 * The recruiter's messages on the thread before `lastMessage`, oldest
 	 * first (`earlierRecruiterMessages`): a chasing Follow-up skips the
@@ -89,6 +94,7 @@ export interface DraftRuleInput {
 export interface DraftProfile {
 	probeTemplate: string;
 	probeTopics: unknown;
+	brief: string | null;
 	floorGbp: number | null;
 }
 
@@ -124,10 +130,33 @@ function chaseLines(topics: ProbeTopics): string[] {
 	return probeTopicLines(topics).filter((line) => line !== PAY_BAND_LABEL);
 }
 
+/** A model's text is `model`, first answer or regenerated. */
+function sourceOf(written: {
+	source: "model" | "regenerated" | "template" | "fixed";
+}): DraftSource {
+	return written.source === "regenerated" ? "model" : written.source;
+}
+
+/**
+ * The filled template: the User's own, or the default when the User's own
+ * fails the numbers guard (`draft.topics-placeholder`, `draft.probe-refusals`).
+ */
+function filledProbe(
+	template: string,
+	names: ReplyNames,
+	topics: ProbeTopics,
+	guard: GuardInput,
+): string {
+	const own = fillProbe(template, names, topics);
+	return guardDraft(own, guard).ok ? own : defaultProbe(names, topics);
+}
+
 /**
  * The Draft for a thread. On `reply`: a decline for a Not a fit thread
- * nothing was sent in (`fit.decline-draft`), a Probe Reply from the User's
- * template and Probe Topics for any other thread nothing was sent in, else
+ * nothing was sent in (`fit.decline-draft`), a Probe Reply the model writes
+ * from the recruiter's mail, the User's template, Probe Topics and Brief,
+ * else the filled template (`draft.probe-model-written`,
+ * `draft.probe-refusals`), for any other thread nothing was sent in, else
  * the Follow-up Reply the Follow-up order picks in code
  * (`draft.followup-order`), chasing unanswered Probe Topics when it may
  * (`draft.chase-topics`). On `decline`: the decline. An LlmError that stops
@@ -145,25 +174,40 @@ export async function writeDraft(
 	) {
 		const written = await writeFollowUp(
 			llm,
-			{ variant: "decline", names, lastMessage: input.lastMessage },
+			{ variant: "decline", names, lastMessage: input.lastMessage.bodyText },
 			guard,
 		);
 		log.info("decline written", { source: written.source });
-		return { kind: "decline", variant: "decline", body: written.body };
+		return {
+			kind: "decline",
+			variant: "decline",
+			body: written.body,
+			source: sourceOf(written),
+		};
 	}
 	const topics = profile
 		? parseStoredProbeTopics(profile.probeTopics)
 		: DEFAULT_PROBE_TOPICS;
 	if (!input.sentBefore) {
-		const own = fillProbe(
-			profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE,
-			names,
-			topics,
+		const template = profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE;
+		const written = await writeProbe(
+			llm,
+			{
+				userFirstName: names.userFirstName,
+				template,
+				topics: probeTopicLines(topics),
+				brief: profile?.brief ?? null,
+				mail: input.lastMessage,
+			},
+			filledProbe(template, names, topics, guard),
+			guard,
 		);
+		log.info("probe written", { source: written.source });
 		return {
 			kind: "probe",
 			variant: null,
-			body: guardDraft(own, guard).ok ? own : defaultProbe(names, topics),
+			body: written.body,
+			source: sourceOf(written),
 		};
 	}
 	const { pay } = input;
@@ -185,14 +229,19 @@ export async function writeDraft(
 		{
 			variant,
 			names,
-			lastMessage: input.lastMessage,
+			lastMessage: input.lastMessage.bodyText,
 			chaseTopics: chase ? chaseLines(topics) : undefined,
 			earlierMessages: chase ? input.earlierMessages : undefined,
 		},
 		guard,
 	);
 	log.info("follow-up written", { variant, chase, source: written.source });
-	return { kind: "follow_up", variant, body: written.body };
+	return {
+		kind: "follow_up",
+		variant,
+		body: written.body,
+		source: sourceOf(written),
+	};
 }
 
 /** The bodies of the thread's recruiter messages before `answered`, oldest first. */

@@ -5,11 +5,11 @@
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { MAX_TARGET_PLACES, placeId } from "#/lib/places";
 import { probeTopicsInput } from "#/lib/probe-topics";
 import { isIanaTimeZone } from "#/lib/send-window";
 
 export const MAX_PAY_GBP = 10_000_000;
-export const MAX_TARGET_LOCATIONS = 10;
 export const MAX_STACK_ITEMS = 30;
 export const MAX_PROBE_TEMPLATE = 4_000;
 
@@ -24,15 +24,15 @@ export const profileInput = z.object({
 	level: z.enum(LEVEL_SLUGS).nullable(),
 	currentPayGbp: money,
 	floorGbp: money,
-	targetLocations: z
-		.array(
-			z
-				.string()
-				.trim()
-				.regex(/^[a-z0-9_-]{1,64}$/, "is not a location bucket"),
-		)
-		.max(MAX_TARGET_LOCATIONS, "at most 10 target locations")
-		.transform((list) => [...new Set(list)]),
+	/**
+	 * `profile.location-search`: Place ids from the Place search; omitted
+	 * keeps the stored ones.
+	 */
+	targetPlaces: z
+		.array(placeId)
+		.max(MAX_TARGET_PLACES, "at most 10 target locations")
+		.transform((list) => [...new Set(list)])
+		.optional(),
 	stack: z
 		.array(z.string().trim().min(1).max(60))
 		.max(MAX_STACK_ITEMS, "at most 30 stack items")

@@ -22,8 +22,9 @@
  * thread's first recruiter message is extracted with the Brief, and its Fit
  * and reason are stored in the transaction that first stores the extract
  * (`fit.set-once`). A Not a fit thread gets a `decline` Draft in place of the
- * Probe Reply (`fit.decline-draft`). An eligible Probe Reply
- * (`autoprobe.eligible`) gets `auto_send_at` and a `draft.auto-probe` job
+ * Probe Reply (`fit.decline-draft`). An eligible Probe Reply, the model's
+ * text and never the filled template (`autoprobe.eligible`,
+ * `autoprobe.model-text`), gets `auto_send_at` and a `draft.auto-probe` job
  * through the same transaction, under the cap (`autoprobe.daily-cap`); the
  * Profile row is locked first, so scheduling, the send and the switch-off
  * see one another's writes. Follow-up Replies and declines are never
@@ -58,18 +59,14 @@ import {
 	recruiterThreads,
 	threadMessages,
 } from "../db/schema.server";
-import type { Tx } from "../db.server";
+import type { Db, Tx } from "../db.server";
 import { isLlmError } from "../externals/llm-error";
 import { autoProbeCountOnLocalDay } from "../inbox/auto-probe-state.server";
 import { clearLlmError } from "../llm-status.server";
+import { placesByIds } from "../places/places.server";
 import { publishToUser } from "../publish.server";
 import type { WorkerDeps } from "../seams";
-import {
-	draftChecks,
-	firstName,
-	namesSafeToAutoSend,
-	type ReplyNames,
-} from "./compose";
+import { draftChecks, firstName, type ReplyNames } from "./compose";
 import {
 	type DraftText,
 	earlierRecruiterMessages,
@@ -266,7 +263,7 @@ export async function processThread(
 	const brief = profile?.brief ?? null;
 	const fitInput =
 		firstSort && brief !== null
-			? { brief, profile: fitProfileOf(profile ?? null) }
+			? { brief, profile: await fitProfileOf(db, profile ?? null) }
 			: undefined;
 
 	let extracted: Extracted | null = null;
@@ -326,7 +323,7 @@ export async function processThread(
 				fit: threadFit,
 				names,
 				guard,
-				lastMessage: message.bodyText,
+				lastMessage: message,
 				earlierMessages: earlierRecruiterMessages(messages, message),
 				threadId: thread.id,
 				// The thread's pay after this message: a reply that states no
@@ -411,8 +408,7 @@ export async function processThread(
 				draft.kind === "probe"
 					? await autoProbeSlot(tx, {
 							sub,
-							body: draft.body,
-							names,
+							draft,
 							guard,
 							// Only on the first sort: a Probe Reply after an ignored one is never sent unasked.
 							fit: fit?.fit ?? null,
@@ -431,6 +427,7 @@ export async function processThread(
 					variant: draft.variant,
 					replyToMessageId: message.id,
 					bodyGenerated: draft.body,
+					source: draft.source,
 					state: "waiting",
 					autoSendAt,
 				})
@@ -508,33 +505,36 @@ export async function processThread(
 	});
 }
 
-function fitProfileOf(
+/** The Profile facts the Fit reads, with the target Places by label. */
+async function fitProfileOf(
+	db: Db,
 	profile: {
 		level: string | null;
-		targetLocations: string[];
+		targetPlaces: string[];
 		stack: string[];
 	} | null,
-): FitProfile {
+): Promise<FitProfile> {
+	const places = await placesByIds(db, profile?.targetPlaces ?? []);
 	return {
 		level: profile?.level ?? null,
-		targetLocations: profile?.targetLocations ?? [],
+		targetLocations: places.map((p) => p.label),
 		stack: profile?.stack ?? [],
 	};
 }
 
 /**
  * When a new Probe Reply sends as an Auto Probe, or null when it waits for
- * Approval: eligible (`autoprobe.eligible`), the filled-in names look like
- * names (`namesSafeToAutoSend`), all three Draft checks pass,
- * and the cap of `sendAt`'s local day has room (`autoprobe.daily-cap`).
- * Inside the transaction that holds the Profile row.
+ * Approval: eligible (`autoprobe.eligible`), the model's text, which passed
+ * the Probe refusals (`autoprobe.model-text`; the filled template never
+ * sends unasked), all three Draft checks pass, and the cap of `sendAt`'s
+ * local day has room (`autoprobe.daily-cap`). Inside the transaction that
+ * holds the Profile row.
  */
 async function autoProbeSlot(
 	tx: Tx,
 	input: {
 		sub: string;
-		body: string;
-		names: ReplyNames;
+		draft: DraftText;
 		guard: GuardInput;
 		fit: Fit | null;
 		origin: string;
@@ -545,12 +545,13 @@ async function autoProbeSlot(
 ): Promise<Date | null> {
 	const { profile } = input;
 	if (!profile || !autoProbeEligible(input)) return null;
-	if (!namesSafeToAutoSend(input.names)) return null;
+	if (input.draft.source !== "model") return null;
+	const { body } = input.draft;
 	const checks = draftChecks(
-		input.body,
+		body,
 		"probe",
 		null,
-		guardDraft(input.body, input.guard),
+		guardDraft(body, input.guard),
 	);
 	if (!checks.every((c) => c.ok)) return null;
 	const sendAt = autoProbeSendAt(input.now, profile.timeZone);

@@ -7,12 +7,12 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 | Tool | REST | Scope | Calls | Web server function |
 |---|---|---|---|---|
 | `get_me` | GET /me | read | `loadMe` | `getMe` |
-| `get_profile` | GET /profile | read | `getOrCreateProfile`; answers the Probe Topics too | `getProfile` |
-| `save_profile` | PUT /profile | full | `saveProfile`; `probeTopics` sets the Probe Topics, omitted keeps them; a refused own line answers `{ ok: false, refused }` | `saveProfile` |
+| `get_profile` | GET /profile | read | `getOrCreateProfile`; answers the Probe Topics too, and the target Places as `{ id, kind, label }` | `getProfile` |
+| `save_profile` | PUT /profile | full | `saveProfile`; `targetPlaces` sets the target locations by Place id (`profile.location-search`), `probeTopics` the Probe Topics, each omitted keeps them; a refused own line answers `{ ok: false, refused }`; an id that is not a Place is a 400 `unknown_place` | `saveProfile` |
 | `set_digest` | PUT /digest | full | `setDigest` | `setDigest` |
 | `get_brief` | GET /brief | read | spec 002 `getBrief` | `getBrief` |
 | `save_brief` | PUT /brief | full | spec 002 `saveBrief` | `saveBrief` |
-| `set_auto_probe` | PUT /auto-probe | full | spec 002 `setAutoProbe` | `setAutoProbe` |
+| `set_auto_probe` | PUT /auto-probe | full | spec 002 `setAutoProbe`; its summary says Auto Probe sends model-written Probe Replies (`autoprobe.model-text`) | `setAutoProbe` |
 | `get_interview` | GET /interview | read | spec 002 | `getInterview` |
 | `start_interview` | POST /interview | full | spec 002 | `startInterview` |
 | `answer_interview` | POST /interview/{id}/answers | full | spec 002 | `answerRound` |
@@ -37,7 +37,8 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 | `request_draft` | POST /threads/{id}/draft | full | `requestDraftFor`; body `{ kind: "reply" \| "decline" }` | `requestDraft` |
 | `get_research` | GET /threads/{id}/research | read | `researchForThread` | `getResearch` |
 | `request_research` | POST /threads/{id}/research | full | `requestResearchFor` | `requestResearch` |
-| `list_roles` | GET /roles | read | `listRolesFor` | `listJobs` |
+| `search_places` | GET /places | read | `searchPlaces`: at most 8 Places whose name starts with `q`, accents and case aside, countries and regions first, then by population (`profile.location-search`) | `searchPlaces` |
+| `list_roles` | GET /roles | read | `listRolesFor`; `locations` are Place ids (`jobs.place-match`), omitted is the Profile's target Places, empty is every location | `listJobs` |
 | `list_source_notices` | GET /roles/notices | read | `sourceNotices` | `listSourceNotices` |
 | `add_company` | POST /companies | full | `addCompanyBoard` | `addCompany` |
 | `get_market` | GET /market | read | `loadMarket` | `getMarket` |

@@ -5,16 +5,7 @@
  * Profiles as they stood, then the rest.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import {
-	copyFileSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { rmSync } from "node:fs";
 import { runMigrations } from "@viktorbarzin/pg";
 import { createTestDatabase } from "@viktorbarzin/pg/testing";
 import { z } from "zod";
@@ -25,6 +16,7 @@ import {
 	PREVIOUS_DEFAULT_PROBE_TEMPLATE,
 } from "#/lib/probe-template";
 import { DEFAULT_PROBE_TOPICS, probeTopicsInput } from "#/lib/probe-topics";
+import { DRIZZLE, migrationsBefore } from "../fakes/migrations-before.server";
 import {
 	createTestDb,
 	type TestDb,
@@ -86,10 +78,6 @@ describe.skipIf(!testAdminUrl)("profile.probe-topics: storage", () => {
 	});
 });
 
-const DRIZZLE = resolve(import.meta.dir, "../../../drizzle");
-const journal = z.looseObject({
-	entries: z.array(z.looseObject({ tag: z.string() })),
-});
 const upgradedRows = z.array(
 	z.object({
 		user_sub: z.string(),
@@ -97,28 +85,6 @@ const upgradedRows = z.array(
 		probe_topics: z.unknown(),
 	}),
 );
-
-/** A migrations folder holding only the migrations before `firstTag`. */
-function migrationsBefore(firstTag: string): string {
-	const full = journal.parse(
-		JSON.parse(readFileSync(join(DRIZZLE, "meta/_journal.json"), "utf8")),
-	);
-	const cut = full.entries.findIndex((e) => e.tag === firstTag);
-	if (cut < 0) throw new Error(`no migration ${firstTag}`);
-	const dir = mkdtempSync(join(tmpdir(), "jobs-migrations-"));
-	mkdirSync(join(dir, "meta"));
-	const entries = full.entries.slice(0, cut);
-	for (const entry of entries)
-		copyFileSync(
-			join(DRIZZLE, `${entry.tag}.sql`),
-			join(dir, `${entry.tag}.sql`),
-		);
-	writeFileSync(
-		join(dir, "meta/_journal.json"),
-		JSON.stringify({ ...full, entries }),
-	);
-	return dir;
-}
 
 describe.skipIf(!testAdminUrl)("draft.template-upgrade", () => {
 	test("draft.template-upgrade: a template that is word for word the previous default becomes the new default; an edited one stays; every User gets the default Probe Topics", async () => {

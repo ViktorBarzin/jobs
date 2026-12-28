@@ -57,7 +57,7 @@ test("brief.edit: a saved Brief shows after a reload, editable, with its count",
 	expect(errors).toEqual([]);
 });
 
-test("autoprobe.default-off: the Auto Probe switch is off and disabled until a Brief exists", async ({
+test("autoprobe.default-off, autoprobe.model-text: the Auto Probe switch says it sends model-written Probe Replies, and is off and disabled until a Brief exists", async ({
 	browser,
 }) => {
 	const sub = await onboardUser("brief-switch@example.com", { llm: "own" });
@@ -71,10 +71,16 @@ test("autoprobe.default-off: the Auto Probe switch is off and disabled until a B
 	await expect(toggle).toHaveAttribute("aria-checked", "false");
 	await expect(toggle).toBeDisabled();
 	await expect(page.getByTestId("auto-probe")).toContainText("Needs a Brief.");
+	await expect(toggle).toHaveAccessibleDescription(
+		/^Sends model-written Probe Replies\./,
+	);
 
 	await page.getByLabel("Brief", { exact: true }).fill("Staff roles only.");
 	await page.getByRole("button", { name: "Save Brief" }).click();
 	await expect(toggle).toBeEnabled();
+	await expect(toggle).toHaveAccessibleDescription(
+		"Sends model-written Probe Replies to Fit and Maybe threads after 1 hour. One that falls back to your template waits for you. Cancel from the Inbox.",
+	);
 	await toggle.click();
 	await expect(toggle).toHaveAttribute("aria-checked", "true");
 	await expect

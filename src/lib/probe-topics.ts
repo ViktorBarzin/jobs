@@ -1,5 +1,5 @@
 /**
- * Probe Topics (`profile.probe-topics`, `draft.probe-topics`): what a
+ * Probe Topics (`profile.probe-topics`, `draft.probe-asks-open`): what a
  * User's Probe Reply asks about. Ticks from a fixed catalogue of 12, in
  * catalogue order, plus up to 5 own lines. The pay band is always ticked.
  * Client-safe: Settings, the Setup Interview and the agent API share it.

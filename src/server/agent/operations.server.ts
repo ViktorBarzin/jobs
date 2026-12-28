@@ -48,6 +48,7 @@ export const CONTRACT_OPERATIONS = [
 	"request_draft",
 	"get_research",
 	"request_research",
+	"search_places",
 	"list_roles",
 	"list_source_notices",
 	"add_company",

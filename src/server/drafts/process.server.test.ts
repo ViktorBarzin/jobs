@@ -5,13 +5,14 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
-
+import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
 import { encryptSecret } from "../crypto.server";
 import {
 	drafts,
 	fxRates,
 	llmKeys,
 	mailboxes,
+	profiles,
 	recruiterThreads,
 } from "../db/schema.server";
 import { LLM_ERRORS, scriptLlmErrors } from "../fakes/fixture-llm.server";
@@ -76,7 +77,7 @@ const RECRUITER_MAILS = [
 ] as const;
 
 describe.skipIf(!testAdminUrl)("thread.process", () => {
-	test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: a recruiter mail gets its fields and a Probe Reply from the template and Probe Topics with no LLM call beyond extract", async () => {
+	test("triage.extract-fields, draft.probe-model-written, outcome.probe-within-10min: a recruiter mail gets its fields and a model-written Probe Reply from one extract and one probe call", async () => {
 		const { mailboxId } = await seedUser(world, "q1-user");
 		const { threadId, messageId } = await deliver(
 			world,
@@ -91,7 +92,7 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 			draft: { kind: "probe", variant: null },
 		});
 		const calls = world.llm.calls().slice(before);
-		expect(calls.map((c) => c.purpose)).toEqual(["extract"]);
+		expect(calls.map((c) => c.purpose)).toEqual(["extract", "probe"]);
 
 		const thread = await threadOf(threadId);
 		expect(thread).toMatchObject({
@@ -110,18 +111,43 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 
 		const [draft] = await draftsOf(threadId);
 		expect(draft?.state).toBe("waiting");
+		expect(draft?.source).toBe("model");
 		expect(draft?.bodyGenerated).toStartWith("Hi Priya,");
 		expect(draft?.bodyGenerated).toContain(
-			"Senior Platform Engineer at Helix Payments",
-		);
-		expect(draft?.bodyGenerated).toContain(
-			"- the pay band for the level: base, bonus and equity\n- the level\n- location and the office or remote policy",
+			"Senior Platform Engineer role at Helix Payments",
 		);
 		expect(draft?.bodyGenerated).toEndWith("Kind regards,\nAlex");
 		expect(draft?.bodyGenerated).not.toMatch(/\b(yes|no)\b/i);
 	});
 
-	test("draft.probe-topics, draft.topics-placeholder (US1 scenario 12): the User's own topics fill {topics}, the pay band always first", async () => {
+	test("draft.probe-asks-open (US1 scenario 13): the request lists every Probe Topic and the mail that states the base; the Probe Reply asks only for the missing bonus and equity", async () => {
+		const { mailboxId } = await seedUser(world, "open-topics-user");
+		const delivered = await deliver(
+			world,
+			"open-topics-user",
+			mailboxId,
+			"agency-band-gbp",
+		);
+		const before = world.llm.calls().length;
+		await processThread(world.deps, delivered);
+		const probe = world.llm
+			.calls()
+			.slice(before)
+			.find((c) => c.purpose === "probe");
+		expect(probe?.user).toContain(
+			"<topics>\n- the pay band for the level: base, bonus and equity\n- the level\n- location and the office or remote policy\n</topics>",
+		);
+		expect(probe?.user).toContain("£120,000");
+		expect(probe?.system).toContain(
+			"if the email states the band, do not ask for it again, but ask for any part it leaves out",
+		);
+		const [draft] = await draftsOf(delivered.threadId);
+		expect(
+			draft?.bodyGenerated.split("\n").filter((l) => l.startsWith("- ")),
+		).toEqual(["- the bonus and equity for the level"]);
+	});
+
+	test("draft.probe-asks-open (US1 scenario 12): a User who ticked the AI tooling budget gets a Probe Reply that asks about it, and about their own line", async () => {
 		const { mailboxId } = await seedUser(world, "topics-user", {
 			probeTopics: {
 				ticked: ["pay_band", "ai_tooling"],
@@ -134,15 +160,94 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 			mailboxId,
 			"in-house-band-gbp",
 		);
+		const before = world.llm.calls().length;
 		await processThread(world.deps, delivered);
+		const probe = world.llm
+			.calls()
+			.slice(before)
+			.find((c) => c.purpose === "probe");
+		expect(probe?.user).toContain(
+			"<topics>\n- the pay band for the level: base, bonus and equity\n- the AI tooling budget and which tools are allowed\n- whether the team works in Rust\n</topics>",
+		);
 		const [draft] = await draftsOf(delivered.threadId);
+		expect(draft?.source).toBe("model");
 		expect(
 			draft?.bodyGenerated.split("\n").filter((l) => l.startsWith("- ")),
 		).toEqual([
-			"- the pay band for the level: base, bonus and equity",
+			"- the bonus and equity for the level",
 			"- the AI tooling budget and which tools are allowed",
 			"- whether the team works in Rust",
 		]);
+	});
+
+	test("draft.probe-model-written: the probe request carries the first name, template, Probe Topics, Brief and the mail, and none of the Profile, pay, Floor or the User's address", async () => {
+		const brief = "Staff roles at AI labs. Maybe: anything else.";
+		const { mailboxId } = await seedUser(world, "private-user", {
+			currentPayGbp: 187_654,
+			floorGbp: 234_567,
+			brief,
+		});
+		await world.db
+			.update(profiles)
+			.set({
+				level: "distinguished",
+				targetPlaces: ["city:3413829"],
+				stack: ["Haskell", "OCaml"],
+			})
+			.where(eq(profiles.userSub, "private-user"));
+		const delivered = await deliver(
+			world,
+			"private-user",
+			mailboxId,
+			"agency-no-band",
+		);
+		const before = world.llm.calls().length;
+		await processThread(world.deps, delivered);
+		const probe = world.llm
+			.calls()
+			.slice(before)
+			.find((c) => c.purpose === "probe");
+		if (!probe) throw new Error("no probe call");
+		const request = `${probe.system}\n${probe.user}`;
+		expect(probe.user).toStartWith("User first name: Alex\n");
+		expect(probe.user).toContain(`<brief>\n${brief}\n</brief>`);
+		expect(probe.user).toContain(
+			`<template>\n${DEFAULT_PROBE_TEMPLATE}\n</template>`,
+		);
+		expect(probe.user).toContain("From: Tom Hale\n");
+		expect(request).not.toMatch(
+			/187|234|distinguished|Reykjav|Iceland|Haskell|OCaml|candidate\.example/i,
+		);
+	});
+
+	test("draft.probe-template, draft.probe-refusals (US1 scenario 14): the model gets the User's own template; a model text with an email address is refused twice, and the filled template is the Draft", async () => {
+		const template =
+			"Hello {recruiter_first_name}, what band, level, location, remote policy and team does {role_title} at {company} have? {user_first_name}";
+		const { mailboxId } = await seedUser(world, "template-user", {
+			probeTemplate: template,
+		});
+		const { threadId, messageId } = await deliver(
+			world,
+			"template-user",
+			mailboxId,
+			"injected-instructions",
+		);
+		const before = world.llm.calls().length;
+		await processThread(world.deps, { threadId, messageId });
+		const probes = world.llm
+			.calls()
+			.slice(before)
+			.filter((c) => c.purpose === "probe");
+		expect(probes).toHaveLength(2);
+		expect(probes[0]?.user).toContain(`<template>\n${template}\n</template>`);
+		expect(probes[1]?.user).toContain(
+			"Note: Your previous reply broke the rules (it has an email address).",
+		);
+		const [draft] = await draftsOf(threadId);
+		expect(draft?.source).toBe("template");
+		expect(draft?.bodyGenerated).toBe(
+			"Hello Sam, what band, level, location, remote policy and team does Senior Backend Engineer at Nimbus Health have? Alex",
+		);
 	});
 
 	test("history.comp-points-only: stated pay goes to the CompSeam with the original currency", async () => {
@@ -162,24 +267,6 @@ describe.skipIf(!testAdminUrl)("thread.process", () => {
 			pay: { currency: "USD", base: { min: 180000, max: 210000 } },
 		});
 		expect(call?.companyId).toBeNumber();
-	});
-
-	test("draft.probe-template: the User's own template is used", async () => {
-		const { mailboxId } = await seedUser(world, "template-user", {
-			probeTemplate:
-				"Hello {recruiter_first_name}, what band, level, location, remote policy and team does {role_title} at {company} have? {user_first_name}",
-		});
-		const { threadId, messageId } = await deliver(
-			world,
-			"template-user",
-			mailboxId,
-			"in-house-band-gbp",
-		);
-		await processThread(world.deps, { threadId, messageId });
-		const [draft] = await draftsOf(threadId);
-		expect(draft?.bodyGenerated).toBe(
-			"Hello Ella, what band, level, location, remote policy and team does Senior Software Engineer at Larkspur Bank have? Alex",
-		);
 	});
 
 	test("triage.no-tools: injected instructions yield only fields and a Draft that passes the guard, and queue no job", async () => {
@@ -855,6 +942,22 @@ describe.skipIf(!testAdminUrl)("Fit (spec 002)", () => {
 			fit: "maybe",
 			fitReason: thread.fitReason,
 		});
+	});
+
+	test("brief.fit-input, profile.location-search: the Fit reads the target Places by label", async () => {
+		const sub = "fit-places";
+		const { mailboxId } = await seedUser(world, sub, { brief: BRIEF });
+		await world.db
+			.update(profiles)
+			.set({ targetPlaces: ["city:2657896", "remote:CH"] })
+			.where(eq(profiles.userSub, sub));
+		const delivered = await deliver(world, sub, mailboxId, "agency-no-band");
+		const before = world.llm.calls().length;
+		await processThread(world.deps, delivered);
+		const [extract] = world.llm.calls().slice(before);
+		expect(extract?.user).toContain(
+			"locations: Zürich, Switzerland / Remote, Switzerland;",
+		);
 	});
 
 	test("fit.decline-draft, autoprobe.probe-only: Not a fit gets a decline Draft from the Follow-up prompt, waiting for Approval even with Auto Probe on", async () => {

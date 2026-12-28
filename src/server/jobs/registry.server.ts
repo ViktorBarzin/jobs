@@ -10,6 +10,7 @@ import { createAutoProbeHandlers } from "../drafts/auto-probe.server";
 import { createDraftsHandlers } from "../drafts/handlers.server";
 import { createInterviewHandlers } from "../interview/handlers.server";
 import { createMailHandlers } from "../mail/handlers.server";
+import { createPlacesHandlers } from "../places/handlers.server";
 import { createResearchHandlers } from "../research/handlers.server";
 import type { CompSeam, MarketSeam, RolesSeam } from "../seams";
 import { createSourcesHandlers } from "../sources/handlers.server";
@@ -26,6 +27,7 @@ export function createHandlers(): Handlers<QueueName> {
 		...createDigestHandlers(),
 		...createSourcesHandlers(),
 		...createMaintenanceHandlers(),
+		...createPlacesHandlers(),
 		...createAutoProbeHandlers(),
 		...createInterviewHandlers(),
 		...createApiKeyHandlers(),

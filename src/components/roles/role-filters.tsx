@@ -1,19 +1,22 @@
 /**
  * The Roles filters: inline above the list on a desk; on a phone a
  * "Filters" button opens them as a sheet from the bottom, closed by
- * "Show Roles" (Tide mock).
+ * "Show Roles" (Tide mock). Location is the Profile's target Places,
+ * anywhere, or Places chosen with the Place search (`jobs.place-match`).
  */
 import { useId } from "react";
 
+import { PlaceField } from "#/components/places/place-field";
 import { LEVELS, type LevelSlug } from "#/lib/levels";
-import { LOCATION_BUCKETS } from "#/lib/location";
+import type { PlaceView } from "#/lib/places";
 
-/** `profile`: the Profile's target locations plus remote Roles; `any`: everywhere. */
-export type LocationChoice = "profile" | "any" | (string & {});
+/** `profile`: the Profile's target Places; `any`: everywhere; `places`: those in `places`. */
+export type LocationChoice = "profile" | "any" | "places";
 
 export interface RoleFilterState {
 	q: string;
 	location: LocationChoice;
+	places: PlaceView[];
 	level: LevelSlug | "any";
 	remoteOnly: boolean;
 	withPayOnly: boolean;
@@ -22,6 +25,7 @@ export interface RoleFilterState {
 export const DEFAULT_FILTERS: RoleFilterState = {
 	q: "",
 	location: "profile",
+	places: [],
 	level: "any",
 	remoteOnly: false,
 	withPayOnly: false,
@@ -37,9 +41,11 @@ export function filterInput(state: RoleFilterState): {
 } {
 	return {
 		...(state.q.trim() ? { q: state.q.trim() } : {}),
-		...(state.location === "profile"
-			? {}
-			: { locations: state.location === "any" ? [] : [state.location] }),
+		...(state.location === "any"
+			? { locations: [] }
+			: state.location === "places" && state.places.length > 0
+				? { locations: state.places.map((p) => p.id) }
+				: {}),
 		...(state.level === "any" ? {} : { levels: [state.level] }),
 		...(state.remoteOnly ? { remoteOnly: true } : {}),
 		...(state.withPayOnly ? { withPayOnly: true } : {}),
@@ -79,7 +85,7 @@ export function RoleFilters({
 			<search
 				aria-label="Filter Roles"
 				data-testid="roles-filters"
-				className={`${open ? "fixed inset-x-0 bottom-0 z-40 grid gap-4 rounded-t-card bg-paper p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_#0f467322]" : "hidden"} desk:static desk:z-auto desk:mb-5 desk:flex desk:flex-wrap desk:items-center desk:gap-3.5 desk:rounded-none desk:bg-transparent desk:p-0 desk:shadow-none`}
+				className={`${open ? "fixed inset-x-0 bottom-0 z-40 grid max-h-[90dvh] gap-4 overflow-y-auto rounded-t-card bg-paper p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_#0f467322]" : "hidden"} desk:static desk:z-auto desk:max-h-none desk:overflow-visible desk:mb-5 desk:flex desk:flex-wrap desk:items-center desk:gap-3.5 desk:rounded-none desk:bg-transparent desk:p-0 desk:shadow-none`}
 			>
 				<label
 					className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start"
@@ -103,18 +109,30 @@ export function RoleFilters({
 					<select
 						id={`${id}-loc`}
 						value={value.location}
-						onChange={(e) => set("location", e.target.value)}
+						onChange={(e) => {
+							const next = e.target.value;
+							set(
+								"location",
+								next === "any" || next === "places" ? next : "profile",
+							);
+						}}
 						className={SELECT}
 					>
 						<option value="profile">My Profile's locations</option>
 						<option value="any">Any location</option>
-						{LOCATION_BUCKETS.map((b) => (
-							<option key={b.slug} value={b.slug}>
-								{b.displayName}
-							</option>
-						))}
+						<option value="places">Choose places</option>
 					</select>
 				</label>
+				{value.location === "places" ? (
+					<div className="desk:w-full desk:max-w-xl">
+						<PlaceField
+							label="Places"
+							value={value.places}
+							onChange={(places) => set("places", places)}
+							testId="roles-places"
+						/>
+					</div>
+				) : null}
 				<label
 					className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start"
 					htmlFor={`${id}-level`}

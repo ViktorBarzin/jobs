@@ -8,7 +8,8 @@
  * A User is keyed by `user_sub`, the OIDC `sub`. Every table holding a
  * User's data carries it, directly or through a parent with ON DELETE
  * CASCADE. Shared tables (companies, roles, job_sources, job_source_runs,
- * comp_points, market_buckets, levels, fx_rates) hold no `user_sub`.
+ * comp_points, market_buckets, levels, fx_rates, places, place_names) hold
+ * no `user_sub`.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -36,6 +37,7 @@ import {
 import type { ApiKeyKind } from "#/lib/api-keys";
 import type { InterviewState, Proposal, Round } from "#/lib/interview";
 import type { StatedPay } from "#/lib/pay";
+import type { PlaceKind } from "#/lib/places";
 import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
 import { DEFAULT_PROBE_TOPICS } from "#/lib/probe-topics";
 
@@ -66,8 +68,17 @@ export const profiles = pgTable("profiles", {
 	currentPayGbp: money("current_pay_gbp"),
 	/** The Floor; private (`profile.floor-private`). */
 	floorGbp: money("floor_gbp"),
-	/** Location buckets, e.g. `london`, `remote_uk`. */
+	/**
+	 * Legacy location buckets, e.g. `london`, `remote_uk`. Read only by the
+	 * previous release; `target_places` replaced it (migration 0011). Drop
+	 * in a later release.
+	 */
 	targetLocations: text("target_locations")
+		.array()
+		.default(sql`'{}'::text[]`)
+		.notNull(),
+	/** Place ids (`profile.location-search`), e.g. `city:2643743`, `remote:GB`; at most 10. */
+	targetPlaces: text("target_places")
 		.array()
 		.default(sql`'{}'::text[]`)
 		.notNull(),
@@ -125,7 +136,7 @@ export const llmUsage = pgTable(
 	{
 		id: bigserial("id", { mode: "number" }).primaryKey(),
 		userSub: userSub(),
-		/** classify, extract, follow_up, research, key_check */
+		/** classify, extract, follow_up, probe, research, key_check, interview */
 		purpose: varchar("purpose", { length: 16 }).notNull(),
 		/** house, openai_compatible, anthropic */
 		backend: varchar("backend", { length: 24 }).notNull(),
@@ -362,6 +373,15 @@ export const OPEN_DRAFT_STATES: readonly DraftState[] = [
 ];
 /** Who moved a Draft to `sending`. */
 export type SentBy = "approval" | "auto_probe";
+/**
+ * How a Draft's text was made: `model`, the model's text that passed every
+ * check; `template`, a Probe Reply from the filled template after the
+ * model's was refused or failed (`draft.probe-refusals`); `fixed`, a
+ * Follow-up Reply or decline from its variant's fixed text. Only a `model`
+ * Probe Reply may be an Auto Probe (spec 002 `autoprobe.model-text`).
+ */
+export const DRAFT_SOURCES = ["model", "template", "fixed"] as const;
+export type DraftSource = (typeof DRAFT_SOURCES)[number];
 
 /**
  * Draft. Two writers move a row to `sending`: the Approval
@@ -398,6 +418,8 @@ export const drafts = pgTable(
 		autoSendAt: timestamp("auto_send_at", tz),
 		/** Set on the move to `sending`. */
 		sentBy: varchar("sent_by", { length: 12 }).$type<SentBy>(),
+		/** How the text was made; null on Drafts made before it was recorded. */
+		source: varchar("source", { length: 8 }).$type<DraftSource>(),
 		createdAt: createdAt(),
 	},
 	(t) => [
@@ -625,6 +647,12 @@ export const roles = pgTable(
 		/** Legacy `primary_location`. */
 		locationBucket: varchar("location_bucket", { length: 32 }),
 		remotePolicy: varchar("remote_policy", { length: 8 }).$type<RemotePolicy>(),
+		/**
+		 * The Places `location` names (`jobs.place-match`): a city with its
+		 * country for office or hybrid work, `remote:*` for remote work. Null
+		 * until `roles.match-places` matches it; empty when it names none.
+		 */
+		placeIds: text("place_ids").array(),
 		/** From the level mapper. */
 		level: varchar("level", { length: 32 }).notNull(),
 		postedAt: timestamp("posted_at", tz),
@@ -645,6 +673,51 @@ export const roles = pgTable(
 		index("roles_first_seen_idx").on(t.firstSeenAt.desc()),
 		index("roles_location_level_idx").on(t.locationBucket, t.level),
 		index("roles_company_idx").on(t.companyId),
+		index("roles_place_ids_idx").using("gin", t.placeIds),
+		index("roles_unmatched_places_idx")
+			.on(t.id)
+			.where(sql`${t.placeIds} is null`),
+	],
+);
+
+/**
+ * Place (`profile.location-search`): every city over 15,000 people and
+ * every country from GeoNames (CC BY 4.0), and remote work from a country
+ * or region. Loaded by migration (scripts/places/generate.ts); shared, no
+ * `user_sub`.
+ */
+export const places = pgTable("places", {
+	/** `city:<GeoNames id>`, `country:<CC>`, `remote:<CC>` or `remote:<EU|EMEA|APAC|any>`. */
+	id: varchar("id", { length: 24 }).primaryKey(),
+	kind: varchar("kind", { length: 8 }).$type<PlaceKind>().notNull(),
+	/** The GeoNames name, e.g. "Zürich". */
+	name: text("name").notNull(),
+	/** What the UI shows: "Zürich, Switzerland", "Remote, Switzerland". */
+	label: text("label").notNull(),
+	/** Null only for the remote regions. */
+	countryCode: char("country_code", { length: 2 }),
+	/** Cities: GeoNames admin1 code and name, e.g. `CA`, "California". */
+	admin1: varchar("admin1", { length: 20 }),
+	admin1Name: text("admin1_name"),
+	/** Countries: GeoNames continent, e.g. `EU`. */
+	continent: char("continent", { length: 2 }),
+	/** Remote Places: the remote regions that hold it, e.g. `{remote:EU,remote:EMEA,remote:any}`. */
+	regions: text("regions").array().default(sql`'{}'::text[]`).notNull(),
+	population: bigint("population", { mode: "number" }).default(0).notNull(),
+});
+
+/** The names a Place is searched and matched by, as `placeKey` keys. */
+export const placeNames = pgTable(
+	"place_names",
+	{
+		key: text("key").notNull(),
+		placeId: varchar("place_id", { length: 24 })
+			.notNull()
+			.references(() => places.id, { onDelete: "cascade" }),
+	},
+	(t) => [
+		primaryKey({ columns: [t.key, t.placeId] }),
+		index("place_names_key_prefix_idx").on(t.key.op("text_pattern_ops")),
 	],
 );
 

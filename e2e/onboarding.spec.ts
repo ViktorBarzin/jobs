@@ -13,7 +13,7 @@ interface ProfileRow {
 	level: string | null;
 	current_pay_gbp: string | null;
 	floor_gbp: string | null;
-	target_locations: string[];
+	target_places: string[];
 	stack: string[];
 	probe_template: string;
 	/** jsonb as text: the app's driver stores some values as JSON strings. */
@@ -66,7 +66,12 @@ test("access.open-signup: a new person goes from sign-in to privacy, Profile and
 	await page.getByLabel("Current pay").fill("182k");
 	await expect(page.getByTestId("floor-field")).toContainText("private");
 	await page.getByLabel("Floor").fill("215000");
-	await page.getByLabel("London").check();
+	// profile.location-search: a search field with chips.
+	await page.getByLabel("Target locations", { exact: true }).fill("Lond");
+	await page.getByRole("option", { name: /^London, United Kingdom/ }).click();
+	await expect(page.getByTestId("place-chip")).toHaveText([
+		"London, United Kingdom×",
+	]);
 	await page.getByLabel("Stack").fill("TypeScript, Postgres");
 	await page.getByRole("button", { name: "Save and open the Inbox" }).click();
 
@@ -82,7 +87,7 @@ test("access.open-signup: a new person goes from sign-in to privacy, Profile and
 	expect(row?.level).toBe("staff");
 	expect(Number(row?.current_pay_gbp)).toBe(182_000);
 	expect(Number(row?.floor_gbp)).toBe(215_000);
-	expect(row?.target_locations).toEqual(["london"]);
+	expect(row?.target_places).toEqual(["city:2643743"]);
 	expect(row?.stack).toEqual(["TypeScript", "Postgres"]);
 	expect(row?.privacy_accepted_at).not.toBeNull();
 	// draft.probe-template: the default template came with the new Profile.

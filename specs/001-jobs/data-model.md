@@ -22,7 +22,8 @@ Conventions: `uuid` ids with `defaultRandom()` unless noted; `timestamptz` every
 | `level` | varchar(32) null | one of the 7 `levels.slug` |
 | `current_pay_gbp` | numeric(14,2) null | total yearly pay; private |
 | `floor_gbp` | numeric(14,2) null | Floor; private (`profile.floor-private`) |
-| `target_locations` | text[] not null default `{}` | buckets, e.g. `london`, `remote_uk` |
+| `target_locations` | text[] not null default `{}` | legacy buckets, e.g. `london`, `remote_uk`; read only by the release before Places; migration 0011 copied them into `target_places`; dropped in a later release |
+| `target_places` | text[] not null default `{}` | Place ids (`profile.location-search`), e.g. `city:2643743`, `remote:GB`; at most 10; every id must be a `places.id` when saved |
 | `stack` | text[] not null default `{}` | |
 | `probe_template` | text not null | default `DEFAULT_PROBE_TEMPLATE` (contracts/llm.md); migration 0006 moves a word-for-word copy of the previous default to it (`draft.template-upgrade`) |
 | `probe_topics` | jsonb not null default `{"ticked":["pay_band","level","location"],"own":[]}` | Probe Topics (`profile.probe-topics`): `ticked`, catalogue ids from `src/lib/probe-topics.ts` in catalogue order, always with `pay_band`; `own`, up to 5 lines of at most 200 characters. Read through `parseStoredProbeTopics`; `saveProfile` and `saveInterview` (spec 002) write it only through `topicsToStore`, which runs `validateProbeTopics` |
@@ -30,7 +31,7 @@ Conventions: `uuid` ids with `defaultRandom()` unless noted; `timestamptz` every
 | `privacy_accepted_at` | timestamptz null | set on the privacy page; Users without it are routed there first (`access.privacy-page`) |
 | `created_at`, `updated_at` | timestamptz | |
 
-Validation: pay fields 0 to 10,000,000; at most 10 target locations, 30 stack items. Probe Topics: `probeTopicsInput`, then each own line must pass the numbers guard against the pay and Floor the write leaves stored (no money amount, no figure within 5% of either); a write that moves the Floor near a stored own line is refused too.
+Validation: pay fields 0 to 10,000,000; at most 10 target Places (ids matching `PLACE_ID` in `src/lib/places.ts`, each one in `places`, else a 400 `unknown_place`), 30 stack items. Probe Topics: `probeTopicsInput`, then each own line must pass the numbers guard against the pay and Floor the write leaves stored (no money amount, no figure within 5% of either); a write that moves the Floor near a stored own line is refused too.
 
 ### `llm_keys` (LLM Key, at most one per User)
 
@@ -156,7 +157,7 @@ stateDiagram-v2
 | `id` | uuid PK | |
 | `thread_id` | uuid FK cascade | |
 | `user_sub` | varchar(255) | |
-| `kind` | varchar(12) | `probe` or `follow_up` |
+| `kind` | varchar(12) | `probe`, `follow_up` or `decline` |
 | `variant` | varchar(12) null | `follow_up`: `ask_band`, `ask_package`, `ask_flex`, `decline` or `call` (`draft.followup-order`); `decline` on a `decline` Draft. A `sent` row's variant is what the Follow-up order counts as asked before |
 | `reply_to_message_id` | uuid FK → thread_messages | recruiter message answered |
 | `body_generated` | text | as made |
@@ -165,6 +166,7 @@ stateDiagram-v2
 | `outgoing_message_id` | varchar(512) null | stored before the send |
 | `send_error` | text null | |
 | `approved_at`, `sending_at`, `sent_at` | timestamptz null | |
+| `source` | varchar(8) null | how `body_generated` was made: `model` (the model's text, passed every check), `template` (a Probe Reply from the filled template after the model's was refused or failed, `draft.probe-refusals`) or `fixed` (a Follow-up Reply or decline from its variant's fixed text); null on Drafts made before migration `0007_draft_source`. Only a `model` Probe Reply may be an Auto Probe (spec 002 `autoprobe.model-text`) |
 | `created_at` | timestamptz | |
 
 Partial unique index `drafts_one_open_per_thread` on `(thread_id)` where `state in ('waiting','sending','failed')`. Index `(user_sub, state)`.
@@ -216,8 +218,9 @@ stateDiagram-v2
 | `job_source_id` | int FK | |
 | `external_id` | varchar(200) | |
 | `title`, `location` | text | |
-| `location_bucket` | varchar(32) null | legacy `primary_location` |
+| `location_bucket` | varchar(32) null | legacy `primary_location`; still written, read by nothing since Places |
 | `remote_policy` | varchar(8) null | |
+| `place_ids` | text[] null | the Places `location` names (`jobs.place-match`, below); null until matched, empty when it names none |
 | `level` | varchar(32) | from the level mapper |
 | `posted_at` | timestamptz null | |
 | `apply_url` | text | original link |
@@ -227,9 +230,29 @@ stateDiagram-v2
 | `dedup_key` | char(16) | legacy-compatible (R7) |
 | `first_seen_at`, `last_seen_at` | timestamptz | |
 
-Unique `(job_source_id, external_id)`. Indexes `(dedup_key)`, `(first_seen_at desc)`, `(location_bucket, level)`, `(company_id)`. `jobs.dedupe`: `DISTINCT ON (dedup_key)`, preferring the row with pay, then earliest `first_seen_at`. Roles from Recruiter Threads are not inserted; the thread is the record.
+Unique `(job_source_id, external_id)`. Indexes `(dedup_key)`, `(first_seen_at desc)`, `(location_bucket, level)`, `(company_id)`, GIN `(place_ids)`, and `(id)` where `place_ids` is null. `jobs.dedupe`: `DISTINCT ON (dedup_key)`, preferring the row with pay, then earliest `first_seen_at`. Roles from Recruiter Threads are not inserted; the thread is the record.
 
-**Ranking** (`jobs.rank-by-profile`): if the Profile has `target_locations`, filter to them plus `remote_policy = 'remote'`; order by `abs(rank - profile rank)` from `levels`, then stack overlap, then `first_seen_at desc`.
+**Place matching** (`jobs.place-match`, `src/server/places/match.ts`): the location is cut into clauses at `;`, `|`, `•`, `/` outside brackets, new lines and " or ". In each clause the longest run of words that is a Place name (`place_names`), a state or province (context only), a region word or a work-mode word becomes a mention. A city takes the candidate the clause's other mentions agree with ("Paris, TX"), else the most populous; mentions that only confirm it ("CA", "United States") are used up. An office or hybrid clause gives `city:<id>` plus its `country:<CC>`, or `country:<CC>` alone; a remote clause (a remote word, a region word, or `remote_policy = 'remote'` when no clause has a mode word) gives `remote:<CC>` for each country, city or state named and the remote regions named ("anywhere" only when nothing else is named: "Remote - Anywhere in the US" is `remote:US`), and with a remote word but nothing named the countries of the other clauses, else `remote:any` unless the clause holds a word-like code it cannot place. A word-like code (IN, IT, AT, BE, NO) names a Place only when it confirms another name, or alone with a remote word ("Remote, IN" is `remote:IN`). "Hybrid", "Distributed" and empty name nothing. Roles are matched at ingest (`upsertRoles`) and by `roles.match-places` where `place_ids` is null (contracts/jobs.md).
+
+**Ranking** (`jobs.rank-by-profile`): if the Profile has `target_places`, filter to Roles whose `place_ids` overlap the targets plus, for each remote target, its `places.regions` (`remote:CH` also takes `remote:EMEA` and `remote:any`); a Role with no Place, or not matched yet, is left out. Order by `abs(rank - profile rank)` from `levels`, then stack overlap, then `first_seen_at desc`. An explicit `locations` filter uses the same rule.
+
+### `places` (Place) and `place_names`
+
+Shared, loaded by migration 0010, which `scripts/places/generate.ts` writes from the GeoNames dump (CC BY 4.0): every city of cities15000 except feature codes PPLX, PPLH, PPLQ and PPLW, with the five New York boroughs folded into New York City (31,844 cities); the 252 countries of countryInfo; a remote Place for each country; and the remote regions EU, EMEA, APAC and anywhere. To refresh, rerun the script into a new migration.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | varchar(24) PK | `city:<GeoNames id>`, `country:<CC>`, `remote:<CC>`, `remote:EU`, `remote:EMEA`, `remote:APAC`, `remote:any` |
+| `kind` | varchar(8) | `city`, `country`, `remote` |
+| `name` | text | GeoNames name, e.g. "Zürich" |
+| `label` | text | what the UI, the agent API and the Fit prompt show: "Zürich, Switzerland", "Switzerland", "Remote, Switzerland"; a city whose name repeats in its country adds the admin1 name ("Portland, Oregon, United States") |
+| `country_code` | char(2) null | null only for the remote regions |
+| `admin1`, `admin1_name` | varchar(20), text null | cities: GeoNames admin1 code and name |
+| `continent` | char(2) null | countries and remote countries |
+| `regions` | text[] not null | remote Places: the regions that hold it, e.g. `{remote:EU,remote:EMEA,remote:any}`; EU is the 27 members, EMEA is continents EU and AF plus the Middle East and Caucasus, APAC is AS and OC otherwise |
+| `population` | bigint | regions rank above every country in search |
+
+`place_names`: `key` text, `place_id` FK (cascade); PK `(key, place_id)`, index `key text_pattern_ops` for prefix search. Keys are `placeKey` (no accents, lower case, `&` as "and", dots and apostrophes dropped, other runs of non-letters one space). A city has its name, ASCII name, and GeoNames alternate names of 4 letters or more in English, abbreviations and its country's languages that are Latin script, not historic and not colloquial, plus aliases such as NYC, SF and Bangalore; a key that is another country's name is dropped. A country has its name, ISO alpha-3 code and English names; its remote Place has those and "remote <name>".
 
 ### `levels`
 

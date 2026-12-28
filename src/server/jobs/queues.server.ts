@@ -40,6 +40,7 @@ const PAYLOADS = {
 	}),
 	"fx.refresh": empty,
 	"maintenance.sweep": empty,
+	"roles.match-places": empty,
 	"draft.auto-probe": z.object({ draftId: z.uuid() }),
 	"interview.round": z.object({ interviewId: z.uuid() }),
 	"apikey.notice": z.object({ apiKeyId: z.uuid() }),
@@ -143,6 +144,8 @@ export const QUEUES: { [Q in QueueName]: QueueDef<Q> } = {
 	},
 	"fx.refresh": singleton(10 * MINUTE),
 	"maintenance.sweep": singleton(10 * MINUTE),
+	/** About 26,000 Roles after migration 0009, 1,000 an UPDATE: under a minute. */
+	"roles.match-places": singleton(30 * MINUTE),
 	/**
 	 * Sent by `thread.process` with `startAfter: auto_send_at`, up to about
 	 * 62 hours out (Fri 18:30 to Mon 08:00). pg-boss keeps a `created` job

@@ -6,7 +6,7 @@ interface ProfileRow {
 	brief: string | null;
 	level: string | null;
 	floor_gbp: string | null;
-	target_locations: string[];
+	target_places: string[];
 	stack: string[];
 	/** jsonb as text: the app's driver stores some values as JSON strings. */
 	probe_topics: string;
@@ -15,7 +15,7 @@ interface ProfileRow {
 async function profileRow(sub: string): Promise<ProfileRow | undefined> {
 	const [row] = await call<ProfileRow[]>("/sql", {
 		query:
-			"select brief, level, floor_gbp, target_locations, stack, probe_topics #>> '{}' as probe_topics from profiles where user_sub = $1",
+			"select brief, level, floor_gbp, target_places, stack, probe_topics #>> '{}' as probe_topics from profiles where user_sub = $1",
 		params: [sub],
 	});
 	return row;
@@ -104,7 +104,17 @@ test("interview.cards: start, answer 2 rounds, edit the proposal; only Save writ
 	await proposal.getByRole("button", { name: "Show my Floor" }).click();
 	await expect(proposal.getByLabel("Floor")).toHaveValue("300000");
 	await proposal.getByLabel("Floor").fill("310k");
-	await proposal.getByLabel("Remote, UK").uncheck();
+	// profile.location-search: the model's names came back as Places.
+	const places = proposal.getByTestId("place-chip");
+	await expect(places).toHaveText([
+		"London, United Kingdom×",
+		"Remote, United Kingdom×",
+	]);
+	await proposal
+		.getByRole("button", { name: "Remove Remote, United Kingdom" })
+		.click();
+	await proposal.getByLabel("Target locations", { exact: true }).fill("zur");
+	await proposal.getByRole("option", { name: /^Zürich, Switzerland/ }).click();
 	await page.getByLabel("Proposed stack").fill("Rust, Kubernetes");
 	// interview.topics-card: the proposed Probe Topics, editable.
 	const topics = proposal.getByTestId("probe-topics");
@@ -132,14 +142,14 @@ test("interview.cards: start, answer 2 rounds, edit the proposal; only Save writ
 		brief: row?.brief,
 		level: row?.level,
 		floor: Number(row?.floor_gbp),
-		locations: row?.target_locations,
+		locations: row?.target_places,
 		stack: row?.stack,
 		topics: JSON.parse(row?.probe_topics ?? "null"),
 	}).toEqual({
 		brief: "Staff infra roles at AI labs and trading firms.",
 		level: "principal",
 		floor: 310_000,
-		locations: ["london"],
+		locations: ["city:2643743", "city:2657896"],
 		stack: ["Rust", "Kubernetes"],
 		topics: {
 			ticked: ["pay_band", "level", "location", "reports_to", "visa"],

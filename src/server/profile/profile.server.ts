@@ -9,6 +9,7 @@ import type { AuthUser } from "@viktorbarzin/auth";
 import { eq, sql } from "drizzle-orm";
 
 import { isLevelSlug, type LevelSlug } from "#/lib/levels";
+import type { PlaceView } from "#/lib/places";
 import {
 	DEFAULT_PROBE_TEMPLATE,
 	type TemplateGap,
@@ -23,6 +24,7 @@ import { briefKeys, jobsKeys, meKeys, profileKeys } from "#/lib/query-keys";
 import { memberChecks, profiles } from "../db/schema.server";
 import type { Db } from "../db.server";
 import { subOf } from "../me.server";
+import { checkPlaceIds, placesByIds } from "../places/places.server";
 import { publishToUser } from "../publish.server";
 import { topicsToStore } from "./probe-topics.server";
 import type { ProfileValues } from "./schemas";
@@ -31,7 +33,8 @@ export interface Profile {
 	level: LevelSlug | null;
 	currentPayGbp: number | null;
 	floorGbp: number | null;
-	targetLocations: string[];
+	/** `profile.location-search`: the target Places, in the order chosen. */
+	targetPlaces: PlaceView[];
 	stack: string[];
 	probeTemplate: string;
 	digestEnabled: boolean;
@@ -99,7 +102,7 @@ export async function getOrCreateProfile(
 		level: row.level && isLevelSlug(row.level) ? row.level : null,
 		currentPayGbp: row.currentPayGbp,
 		floorGbp: row.floorGbp,
-		targetLocations: row.targetLocations,
+		targetPlaces: await placesByIds(db, row.targetPlaces),
 		stack: row.stack,
 		probeTemplate: row.probeTemplate,
 		digestEnabled: row.digestEnabled,
@@ -117,11 +120,14 @@ export async function saveProfile(
 		// An omitted time zone or Probe Topics keep the stored ones (the
 		// defaults on insert); the topics are checked against the pay and
 		// Floor this save stores.
-		const { timeZone, probeTopics, ...rest } = values;
+		const { timeZone, probeTopics, targetPlaces, ...rest } = values;
 		const topics = await topicsToStore(tx, sub, probeTopics, rest);
 		if (!topics.ok) return topics;
 		const fields = {
 			...rest,
+			...(targetPlaces === undefined
+				? {}
+				: { targetPlaces: await checkPlaceIds(tx, targetPlaces) }),
 			...(timeZone === undefined ? {} : { timeZone }),
 			...(probeTopics === undefined ? {} : { probeTopics: topics.topics }),
 			updatedAt: new Date(),

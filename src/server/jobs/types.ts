@@ -43,6 +43,8 @@ export type SourcesQueue =
 	| "fx.refresh";
 /** src/server/jobs (foundation) */
 export type MaintenanceQueue = "maintenance.sweep";
+/** src/server/places */
+export type PlacesQueue = "roles.match-places";
 /** src/server/drafts/auto-probe.server.ts (spec 002) */
 export type AutoProbeQueue = "draft.auto-probe";
 /** src/server/interview (spec 002) */

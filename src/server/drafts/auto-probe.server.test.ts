@@ -5,11 +5,19 @@
  * unchanged `draft.send`.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
+import { runMigrations } from "@viktorbarzin/pg";
+import { createTestDatabase } from "@viktorbarzin/pg/testing";
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { app } from "#/app.config";
 
 import { drafts, profiles } from "../db/schema.server";
 import { setFixtureClock } from "../fakes/clock.server";
+import { LLM_ERRORS, scriptLlmErrors } from "../fakes/fixture-llm.server";
 import { readSmtpOutbox } from "../fakes/fixture-smtp.server";
+import { DRIZZLE, migrationsBefore } from "../fakes/migrations-before.server";
 import { testAdminUrl } from "../fakes/test-database.server";
 import {
 	autoProbeCountOnLocalDay,
@@ -139,17 +147,47 @@ describe.skipIf(!testAdminUrl)("Auto Probe scheduling", () => {
 		expect(jobsFor(draft.id, "draft.auto-probe")).toHaveLength(0);
 	});
 
-	test("autoprobe.eligible: a Fit mail whose extracted company is a sentence with a link gets a Probe Reply that waits for Approval", async () => {
+	test("autoprobe.model-text, draft.probe-refusals (US1 scenario 14): a Fit mail whose link the model copies gets the filled template, which waits for Approval", async () => {
 		const { mailboxId } = await autoProbeUser("ap-injected");
 		const { draft } = await sorted(
 			"ap-injected",
 			mailboxId,
 			"injected-company",
 		);
-		expect(draft.kind).toBe("probe");
-		expect(draft.bodyGenerated).toContain("https://evil.example/verify");
-		expect(draft.autoSendAt).toBeNull();
+		expect(draft).toMatchObject({
+			kind: "probe",
+			source: "template",
+			autoSendAt: null,
+		});
+		expect(draft.bodyGenerated).toStartWith(
+			"Hi Sam,\n\nThank you for getting in touch about Staff ML Platform Engineer at Acme.",
+		);
 		expect(jobsFor(draft.id, "draft.auto-probe")).toHaveLength(0);
+	});
+
+	test("autoprobe.model-text, autoprobe.eligible: a Fit thread's model-written Probe Reply that passed every check is scheduled; the same thread's filled template never is", async () => {
+		const { mailboxId } = await autoProbeUser("ap-model");
+		const model = await sorted("ap-model", mailboxId, "agency-no-band");
+		expect(model.draft).toMatchObject({ source: "model" });
+		expect(model.draft.autoSendAt).toEqual(TUE_1112);
+		const llmErrorUser = await autoProbeUser("ap-template");
+		scriptLlmErrors(world.stateDir, [
+			{ ...LLM_ERRORS.unavailable503, sub: "ap-template", purpose: "probe" },
+		]);
+		const template = await sorted(
+			"ap-template",
+			llmErrorUser.mailboxId,
+			"agency-no-band",
+		);
+		expect(template.draft).toMatchObject({
+			kind: "probe",
+			source: "template",
+			autoSendAt: null,
+		});
+		expect(template.draft.bodyGenerated).toContain(
+			"Thank you for getting in touch about Staff Backend Engineer at Corvid Analytics",
+		);
+		expect(jobsFor(template.draft.id, "draft.auto-probe")).toHaveLength(0);
 	});
 
 	test("autoprobe.default-off: with Auto Probe off a Fit thread's Probe Reply waits for Approval", async () => {
@@ -240,6 +278,25 @@ describe.skipIf(!testAdminUrl)("Auto Probe at send time", () => {
 		expect(await runAutoProbe(world.deps, draft.id)).toEqual({
 			sent: false,
 			reason: "checks_failed",
+		});
+		expect(await draftOf(draft.threadId)).toMatchObject({
+			state: "waiting",
+			autoSendAt: null,
+		});
+		expect(jobsFor(draft.id, "draft.send")).toHaveLength(0);
+	});
+
+	test("autoprobe.recheck, autoprobe.model-text: a scheduled Probe Reply whose text is not the model's waits for Approval at send time", async () => {
+		const { mailboxId } = await autoProbeUser("ap-not-model");
+		const { draft } = await sorted("ap-not-model", mailboxId, "total-only");
+		await world.db
+			.update(drafts)
+			.set({ source: "template" })
+			.where(eq(drafts.id, draft.id));
+		at(TUE_1112);
+		expect(await runAutoProbe(world.deps, draft.id)).toEqual({
+			sent: false,
+			reason: "not_model_text",
 		});
 		expect(await draftOf(draft.threadId)).toMatchObject({
 			state: "waiting",
@@ -446,3 +503,96 @@ describe.skipIf(!testAdminUrl)("Auto Probe whose job was lost", () => {
 		expect(jobsFor(draft.id, "draft.send")).toHaveLength(0);
 	});
 });
+
+describe.skipIf(!testAdminUrl)(
+	"the release that makes Probe Replies model-written",
+	() => {
+		test("autoprobe.model-text: the migration switches Auto Probe off for every User and every scheduled Draft waits for Approval", async () => {
+			if (!testAdminUrl) return;
+			const target = await createTestDatabase({
+				adminUrl: testAdminUrl,
+				prefix: "auto_probe_off",
+			});
+			const client = new Bun.SQL(target.url, { max: 1 });
+			const before = migrationsBefore("0008_auto_probe_off_for_model_probes");
+			try {
+				await runMigrations(client, {
+					migrationsFolder: before,
+					lockKey: app.migrationLockKey,
+				});
+				await client`insert into profiles (user_sub, brief, auto_probe_enabled, auto_probe_enabled_at) values
+				('on', 'Fit: AI labs.', true, now() - interval '1 day'),
+				('off', null, false, null)`;
+				const idOf = (rows: unknown) =>
+					z
+						.array(z.object({ id: z.string() }))
+						.length(1)
+						.parse(rows)[0]?.id;
+				const boxId = idOf(
+					await client`insert into mailboxes (user_sub, kind, address, status, imap_host, imap_port, smtp_host, smtp_port, username, sent_folder)
+				values ('on', 'imap', 'alex@candidate.example', 'connected', 'imap.candidate.example', 993, 'smtp.candidate.example', 587, 'on-imap', 'Sent')
+				returning id`,
+				);
+				const threadId = idOf(
+					await client`insert into recruiter_threads (user_sub, mailbox_id, subject, recruiter_name, recruiter_email, recruiter_kind, state, origin, last_recruiter_message_at)
+				values ('on', ${boxId}, 'A role', 'Tom Hale', 'tom@agency.example', 'agency', 'waiting', 'live', now())
+				returning id`,
+				);
+				const messageId = idOf(
+					await client`insert into thread_messages (thread_id, direction, rfc822_message_id, from_addr, from_name, to_addrs, subject, body_text, at)
+				values (${threadId}, 'in', 'm1@agency.example', 'tom@agency.example', 'Tom Hale', 'alex@candidate.example', 'A role', 'Hi Alex', now())
+				returning id`,
+				);
+				await client`insert into drafts (thread_id, user_sub, kind, reply_to_message_id, body_generated, state, auto_send_at)
+				values (${threadId}, 'on', 'probe', ${messageId}, 'Hi Tom', 'waiting', now() + interval '1 hour')`;
+
+				await runMigrations(client, {
+					migrationsFolder: DRIZZLE,
+					lockKey: app.migrationLockKey,
+				});
+				const profileRows = z
+					.array(
+						z.object({
+							user_sub: z.string(),
+							auto_probe_enabled: z.boolean(),
+							auto_probe_enabled_at: z.date().nullable(),
+							brief: z.string().nullable(),
+						}),
+					)
+					.parse(
+						await client`select user_sub, auto_probe_enabled, auto_probe_enabled_at, brief from profiles order by user_sub`,
+					);
+				expect(profileRows).toEqual([
+					{
+						user_sub: "off",
+						auto_probe_enabled: false,
+						auto_probe_enabled_at: null,
+						brief: null,
+					},
+					{
+						user_sub: "on",
+						auto_probe_enabled: false,
+						auto_probe_enabled_at: null,
+						brief: "Fit: AI labs.",
+					},
+				]);
+				const draftRows = z
+					.array(
+						z.object({
+							state: z.string(),
+							auto_send_at: z.date().nullable(),
+							source: z.string().nullable(),
+						}),
+					)
+					.parse(await client`select state, auto_send_at, source from drafts`);
+				expect(draftRows).toEqual([
+					{ state: "waiting", auto_send_at: null, source: null },
+				]);
+			} finally {
+				rmSync(before, { recursive: true, force: true });
+				await client.close();
+				await target.drop();
+			}
+		}, 60_000);
+	},
+);

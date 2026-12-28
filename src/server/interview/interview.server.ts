@@ -31,6 +31,8 @@ import {
 	MAX_QUESTIONS,
 	OPEN_INTERVIEW_STATES,
 	type ProfileChanges,
+	type ProposalProfile,
+	type ProposedProfile,
 	Question,
 	type Round,
 	type SaveInterviewInput,
@@ -38,11 +40,7 @@ import {
 	type StartInterviewResult,
 	TOPICS_QUESTION,
 } from "#/lib/interview";
-import {
-	LOCATION_BUCKETS,
-	locationBucket,
-	UNSPECIFIED_LOCATION,
-} from "#/lib/location";
+import { MAX_TARGET_PLACES } from "#/lib/places";
 import {
 	briefKeys,
 	interviewKeys,
@@ -62,6 +60,7 @@ import { QUEUES } from "../jobs/queues.server";
 import type { JobSender } from "../jobs/send.server";
 import { clearLlmError, noteLlmError } from "../llm-status.server";
 import { loadMe } from "../me.server";
+import { checkPlaceIds, resolvePlaceNames } from "../places/places.server";
 import { writeBrief } from "../profile/brief.server";
 import { topicsToStore } from "../profile/probe-topics.server";
 import { getOrCreateProfile } from "../profile/profile.server";
@@ -307,11 +306,26 @@ export async function retryRound(
 	});
 }
 
-/** A proposal's location: a named bucket as it is, anything else through `locationBucket`. */
-function toBucket(raw: string): string {
-	const text = raw.trim().toLowerCase();
-	if (LOCATION_BUCKETS.some((b) => b.slug === text)) return text;
-	return locationBucket(text);
+/**
+ * The proposal as stored: the model's location names become Places
+ * (`profile.location-search`); a name with no Place is left out.
+ */
+async function proposalProfile(
+	db: Db,
+	proposed: ProposedProfile,
+): Promise<ProposalProfile> {
+	const { targetLocations, ...rest } = proposed;
+	return {
+		...rest,
+		...(targetLocations === undefined
+			? {}
+			: {
+					targetPlaces: (await resolvePlaceNames(db, targetLocations)).slice(
+						0,
+						MAX_TARGET_PLACES,
+					),
+				}),
+	};
 }
 
 /** The Profile columns a proposal sets; an absent field stays as it is. */
@@ -319,17 +333,6 @@ function profileFields(changes: ProfileChanges) {
 	return {
 		...(changes.level === undefined ? {} : { level: changes.level }),
 		...(changes.floorGbp === undefined ? {} : { floorGbp: changes.floorGbp }),
-		...(changes.targetLocations === undefined
-			? {}
-			: {
-					targetLocations: [
-						...new Set(
-							changes.targetLocations
-								.map(toBucket)
-								.filter((b) => b !== UNSPECIFIED_LOCATION),
-						),
-					],
-				}),
 		...(changes.stack === undefined
 			? {}
 			: {
@@ -375,6 +378,9 @@ export async function saveInterview(
 		await writeBrief(tx, sub, input.brief);
 		const fields = {
 			...profileFields(changes),
+			...(changes.targetPlaces === undefined
+				? {}
+				: { targetPlaces: await checkPlaceIds(tx, changes.targetPlaces) }),
 			...(probeTopics === undefined ? {} : { probeTopics: topics.topics }),
 		};
 		if (Object.keys(fields).length > 0)
@@ -505,7 +511,7 @@ export async function runInterviewRound(
 			brief: stored?.brief ?? null,
 			profile: {
 				level: profile.level,
-				targetLocations: profile.targetLocations,
+				targetLocations: profile.targetPlaces.map((p) => p.label),
 				stack: profile.stack,
 				floorGbp: profile.floorGbp,
 				probeTopics: profile.probeTopics,
@@ -570,7 +576,10 @@ export async function runInterviewRound(
 			{
 				state: "proposed",
 				error: null,
-				proposal: { brief: answer.brief, profile: answer.profile },
+				proposal: {
+					brief: answer.brief,
+					profile: await proposalProfile(db, answer.profile),
+				},
 			},
 			(tx) => clearLlmError(tx, sub),
 		);

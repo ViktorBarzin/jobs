@@ -22,8 +22,8 @@ adminKeys.all       = ["admin"]
 |---|---|---|---|
 | `getMe` | none | `{ sub, username, isAdmin, privacyAccepted, hasProfile, llm: "house" \| "own" \| "none", mailboxCount, gmailConnectOpen }` | access.*, llm.no-key-no-mail, mailbox.google-oauth |
 | `acceptPrivacy` | none | `{ ok: true }` | access.privacy-page |
-| `getProfile` | none | `{ level, currentPayGbp, floorGbp, targetLocations, stack, probeTemplate, digestEnabled, timeZone, probeTopics: { ticked, own } }` | profile.fields, profile.probe-topics |
-| `saveProfile` | same fields, zod ranges from data-model.md; `probeTopics` optional (`probeTopicsInput`), omitted keeps the stored ones | `{ ok: true, missingTopics: "topics"[] }`: `["topics"]` when the template has no `{topics}`, a warning; the save still happens. `{ ok: false, refused: { index, message }[] }` when an own Probe Topic line (given, or stored when none are given) fails the numbers guard against the pay and Floor being saved; nothing is saved | profile.fields, profile.probe-topics, draft.probe-template, draft.topics-placeholder |
+| `getProfile` | none | `{ level, currentPayGbp, floorGbp, targetPlaces: [{ id, kind, label }], stack, probeTemplate, digestEnabled, timeZone, probeTopics: { ticked, own } }` | profile.fields, profile.probe-topics, profile.location-search |
+| `saveProfile` | same fields with `targetPlaces` as Place ids, zod ranges from data-model.md; `targetPlaces` and `probeTopics` (`probeTopicsInput`) optional, omitted keeps the stored ones; an id that is not a Place is a 400 `unknown_place` and nothing is saved | `{ ok: true, missingTopics: "topics"[] }`: `["topics"]` when the template has no `{topics}`, a warning; the save still happens. `{ ok: false, refused: { index, message }[] }` when an own Probe Topic line (given, or stored when none are given) fails the numbers guard against the pay and Floor being saved; nothing is saved | profile.fields, profile.probe-topics, draft.probe-template, draft.topics-placeholder |
 | `setDigest` | `{ enabled: boolean }` | `{ ok: true }` | digest.opt-out |
 | `getLlmKey` | none | `{ kind, baseUrl, model, checkedAt, lastError }` or `null`; never the key | llm.user-key, mailbox.encrypted-credentials |
 | `saveLlmKey` | `{ kind: "openai_compatible", baseUrl: url, apiKey, model } \| { kind: "anthropic", apiKey, model }` | `{ ok: true } \| { ok: false, errorClass, message }`; one test call first | llm.user-key |
@@ -62,7 +62,8 @@ Gmail connect is a browser redirect, so it starts at `/api/mailboxes/google/star
 
 | Function | Input | Returns | Requirement IDs |
 |---|---|---|---|
-| `listJobs` | `{ q?, locations?, levels?, remoteOnly?, withPayOnly?, cursor? }` | `{ roles: [{ id, company, title, location, remotePolicy, level, pay: { min, max, currency, gbpMin, gbpMax } \| null, applyUrl, firstSeenAt, source }], nextCursor }`; ordered per data-model.md "Ranking" | jobs.* |
+| `searchPlaces` | `{ q: string ≤ 80 }` | at most 8 `{ id, kind, label }` whose name key starts with `placeKey(q)`: cities after countries and remote Places, then by population; `[]` for an empty key | profile.location-search |
+| `listJobs` | `{ q?, locations?: Place id[] ≤ 20, levels?, remoteOnly?, withPayOnly?, cursor? }`; `locations` omitted is the Profile's target Places, `[]` is every location | `{ roles: [{ id, company, title, location, remotePolicy, level, pay: { min, max, currency, gbpMin, gbpMax } \| null, applyUrl, firstSeenAt, source }], nextCursor }`; ordered per data-model.md "Ranking" | jobs.* |
 | `addCompany` | `{ boardUrl: url }` | `{ ok: true, company } \| { ok: false, reason: "unsupported_board" \| "exists" }` | jobs.add-company |
 | `getMarket` | `{ company?, level?, location? }` | `{ buckets: [{ company, level, location, points, base: {median,min,max}, bonus, equity, total }] }`, GBP, from the research R9 query | market.* |
 

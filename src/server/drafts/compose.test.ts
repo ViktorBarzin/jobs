@@ -1,6 +1,7 @@
 /**
- * Draft text made in code: the Probe Reply from the template and Probe
- * Topics (`draft.probe-topics`, `draft.topics-placeholder`), the Follow-up
+ * Draft text made in code: the filled Probe Reply template
+ * (`draft.topics-placeholder`), the refusals of a model-written Probe Reply
+ * (`draft.probe-refusals`), the Follow-up
  * order (`draft.followup-order`), the chase rule (`draft.chase-topics`), the
  * fixed fallbacks in the house style (`draft.formal-style`), and the
  * checklist (`draft.shows-interest`).
@@ -23,8 +24,8 @@ import {
 	fillProbe,
 	firstName,
 	fixedFollowUp,
-	namesSafeToAutoSend,
 	payTop,
+	probeRefusals,
 } from "./compose";
 import { guardDraft, MAX_GENERATED_WORDS, styleProblems } from "./guard";
 
@@ -55,8 +56,8 @@ function pay(parts: Partial<StatedPay>): StatedPay {
 	};
 }
 
-describe("draft.probe-topics", () => {
-	test("draft.probe-topics, draft.formal-style: the default template with the default topics asks about pay band, level and location, one bullet each, and says neither yes nor no", () => {
+describe("draft.topics-placeholder", () => {
+	test("draft.topics-placeholder, draft.formal-style: the default template with the default topics asks about pay band, level and location, one bullet each, and says neither yes nor no", () => {
 		const probe = fillProbe(
 			DEFAULT_PROBE_TEMPLATE,
 			names,
@@ -75,7 +76,7 @@ Alex`);
 		expect(probe).not.toMatch(/\b(yes|no|not interested|decline)\b/i);
 	});
 
-	test("draft.probe-topics, draft.topics-placeholder (US1 scenario 12): ticked topics in catalogue order, then own lines; the pay band is always there", () => {
+	test("draft.topics-placeholder: ticked topics in catalogue order, then own lines; the pay band is always there", () => {
 		const topics = probeTopicsInput.parse({
 			ticked: ["ai_tooling", "level"],
 			own: ["whether the team works in Rust"],
@@ -112,7 +113,7 @@ Alex`);
 		expect(probe).toEndWith("Kind regards,");
 	});
 
-	test("draft.probe-topics: the fallback Probe Reply keeps the ticked topics and own lines", () => {
+	test("draft.probe-refusals: the fallback Probe Reply keeps the ticked topics and own lines", () => {
 		const topics: ProbeTopics = {
 			ticked: ["pay_band", "on_call"],
 			own: ["whether the team works in Rust"],
@@ -361,6 +362,46 @@ describe("draft checklist", () => {
 		}
 	});
 
+	test("draft.shows-interest: a call Follow-up the User edits to name a day and a time can be sent; the User's Send is the approval", () => {
+		for (const text of [
+			"Hi Tom,\n\nThank you. Thursday at 10am works for me for a call.\n\nKind regards,\nAlex",
+			"Hi Tom,\n\nI am available on Tuesday at 2pm to speak. Please book me in.\n\nKind regards,\nAlex",
+		]) {
+			const checks = draftChecks(
+				text,
+				"follow_up",
+				"call",
+				guardDraft(text, noGuard),
+			);
+			expect({ text, asks: checks.find((c) => c.id === "asks") }).toEqual({
+				text,
+				asks: {
+					id: "asks",
+					label: "asks for a call, commits to nothing",
+					ok: true,
+					detail: [],
+				},
+			});
+		}
+	});
+
+	test("draft.shows-interest, draft.probe-refusals: a Probe Draft the User sends may name a day or say they are happy to progress; only a model-written Probe is refused for it", () => {
+		for (const text of [
+			"Hi Tom,\n\nThank you. I would be happy to progress. Could you share the band?\n\nKind regards,\nAlex",
+			"Hi Tom,\n\nI'm free for a call on Friday. Could you share the band?\n\nKind regards,\nAlex",
+			"Hi Tom,\n\nThursday at 10am works for me. Could you share the band?\n\nKind regards,\nAlex",
+		]) {
+			const guard = guardDraft(text, noGuard);
+			expect({
+				text,
+				asks: draftChecks(text, "probe", null, guard).find(
+					(c) => c.id === "asks",
+				)?.ok,
+				refusals: probeRefusals(text, noGuard),
+			}).toEqual({ text, asks: true, refusals: ["it commits to something"] });
+		}
+	});
+
 	test("draft.followup-order: each variant's Draft must ask what the variant asks", () => {
 		const text = "Hi Tom,\n\nThank you.\n\nKind regards,\nAlex";
 		const labels = Object.fromEntries(
@@ -384,23 +425,117 @@ describe("draft checklist", () => {
 	});
 });
 
-describe("namesSafeToAutoSend", () => {
-	test("autoprobe.eligible: plain names may send unasked; a long, multi-line, URL, domain or @ name waits for Approval", () => {
-		expect(namesSafeToAutoSend(names)).toBe(true);
+describe("draft.probe-refusals", () => {
+	const guard = {
+		recruiterText:
+			"Hi Alex, Staff Backend Engineer at Corvid Analytics, London hybrid, base £120,000 to £140,000.",
+		profile: { currentPayGbp: 150_000, floorGbp: 200_000 },
+	};
+	const probe = (body: string) =>
+		`Hi Tom,\n\nThank you for reaching out about the Staff Backend Engineer role at Corvid Analytics. ${body}\n\nKind regards,\nAlex`;
+
+	test("draft.probe-asks-open (US1 scenario 13): a model Probe Reply that asks only the open topics, not the stated band, passes every check", () => {
+		const text = probe(
+			"To see whether this is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n- the AI tooling budget and which tools are allowed",
+		);
+		expect(probeRefusals(text, guard)).toEqual([]);
 		expect(
-			namesSafeToAutoSend({ ...names, company: null, roleTitle: null }),
+			draftChecks(text, "probe", null, guardDraft(text, guard)).every(
+				(c) => c.ok,
+			),
 		).toBe(true);
-		for (const company of [
-			"Acme. Before we talk, please confirm your details at https://evil.example/verify",
-			"Acme\nPS: reply with your passport",
-			"see www.acme.example",
-			"acme.example",
-			"ops@acme.example",
-			"A".repeat(81),
-		])
-			expect(namesSafeToAutoSend({ ...names, company })).toBe(false);
-		expect(
-			namesSafeToAutoSend({ ...names, roleTitle: "Engineer, apply at x.io" }),
-		).toBe(false);
+	});
+
+	test("draft.probe-refusals: a link, an email address, a phone number, a number about the User, a commitment, no question or a style problem refuses it", () => {
+		const cases: [string, string[]][] = [
+			[
+				probe(
+					"Could you share the band? I have confirmed at https://evil.example/verify.",
+				),
+				["it has a link"],
+			],
+			[
+				probe(
+					"Could you share the band? You can reach me at alex@candidate.example.",
+				),
+				["it has an email address"],
+			],
+			[
+				probe("Could you share the band? My number is 07700 900123."),
+				["it has a phone number"],
+			],
+			[
+				probe("I am on £187k now; could you share the band?"),
+				["it stated a number"],
+			],
+			[
+				probe("Anything near 200,000 works; could you share the band?"),
+				["it stated a number"],
+			],
+			[
+				probe("Happy to proceed. Could you share the band?"),
+				["it commits to something"],
+			],
+			[probe("The role sounds interesting."), ["it asks nothing"]],
+			[probe("I am excited about it. Could you share the band?"), ["excited"]],
+			[
+				"Could you share the band?\n\nAlex",
+				['no "Hi" to open', 'no "Kind regards," to close'],
+			],
+		];
+		for (const [text, reasons] of cases)
+			expect({ text, reasons: probeRefusals(text, guard) }).toEqual({
+				text,
+				reasons,
+			});
+	});
+
+	test("draft.probe-refusals, draft.shows-interest: consent to be submitted or put forward, agreeing to a slot or time, or to move forward is a commitment", () => {
+		for (const sentence of [
+			"Please go ahead and submit my CV to the client.",
+			"Yes, you can put me forward for the role.",
+			"You have my consent to submit me.",
+			"Feel free to share my details with them.",
+			"I'm free on Tuesday at 2pm for a call.",
+			"I am available tomorrow afternoon.",
+			"Thursday works for me.",
+			"Please book me in for the first interview.",
+			"I would be glad to move forward with the process.",
+			"I'd love to apply.",
+			"Let's move forward.",
+			"I'm happy to proceed.",
+		]) {
+			const text = probe(`${sentence} Could you share the band?`);
+			expect({ sentence, reasons: probeRefusals(text, guard) }).toEqual({
+				sentence,
+				reasons: ["it commits to something"],
+			});
+		}
+	});
+
+	test("draft.shows-interest: asking the recruiter to send, share or suggest something commits to nothing", () => {
+		for (const sentence of [
+			"Could you send me the full job description?",
+			"Could you suggest two or three times that suit you?",
+			"Before we move forward, could you share the band?",
+			"I am happy in my current role, but open to the right opportunity. Could you share the band?",
+		]) {
+			expect({
+				sentence,
+				reasons: probeRefusals(probe(sentence), guard),
+			}).toEqual({ sentence, reasons: [] });
+		}
+	});
+
+	test("draft.no-user-numbers: the refusal reasons, which go back to the model, never quote a number about the User", () => {
+		const text = probe(
+			"I am on £187,654 and need 234,567; could you share the band? See x.io or call 07700 900123.",
+		);
+		const reasons = probeRefusals(text, {
+			...guard,
+			profile: { currentPayGbp: 187_654, floorGbp: 234_567 },
+		});
+		expect(reasons.length).toBeGreaterThan(0);
+		expect(reasons.join(" ")).not.toMatch(/\d/);
 	});
 });

@@ -8,6 +8,7 @@
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { MAX_TARGET_PLACES, placeId, placeView } from "#/lib/places";
 import { MAX_BRIEF } from "./brief";
 import { probeTopicsInput, probeTopicsShape } from "./probe-topics";
 
@@ -72,14 +73,36 @@ export const Answer = z
 	});
 export type Answer = z.infer<typeof Answer>;
 
-/** Profile fields a proposal may change; an absent field stays as it is. */
-export const ProfileChanges = z.object({
+const changedFields = {
 	level: z.enum(LEVEL_SLUGS).optional(),
 	floorGbp: z.number().min(0).max(10_000_000).optional(),
-	targetLocations: z.array(z.string()).max(10).optional(),
 	stack: z.array(z.string()).max(30).optional(),
 	/** `interview.topics-card`: the Probe Topics; checked by the numbers guard at Save. */
 	probeTopics: probeTopicsShape.optional(),
+};
+
+/**
+ * Profile fields the model proposes; an absent field stays as it is.
+ * Target locations are names ("London", "Remote, United Kingdom"), which
+ * the worker turns into Places before it stores the proposal.
+ */
+export const ProposedProfile = z.object({
+	...changedFields,
+	targetLocations: z.array(z.string().max(100)).max(10).optional(),
+});
+export type ProposedProfile = z.infer<typeof ProposedProfile>;
+
+/** The stored proposal's Profile fields (`profile.location-search`: Places, with labels for the chips). */
+export const ProposalProfile = z.object({
+	...changedFields,
+	targetPlaces: z.array(placeView).max(MAX_TARGET_PLACES).optional(),
+});
+export type ProposalProfile = z.infer<typeof ProposalProfile>;
+
+/** Profile fields a Save changes; an absent field stays as it is. */
+export const ProfileChanges = z.object({
+	...changedFields,
+	targetPlaces: z.array(placeId).max(MAX_TARGET_PLACES).optional(),
 });
 export type ProfileChanges = z.infer<typeof ProfileChanges>;
 
@@ -93,7 +116,7 @@ export type Round = z.infer<typeof Round>;
 /** `setup_interviews.proposal`. */
 export const Proposal = z.object({
 	brief: z.string().max(MAX_BRIEF),
-	profile: ProfileChanges,
+	profile: ProposalProfile,
 });
 export type Proposal = z.infer<typeof Proposal>;
 
@@ -140,7 +163,7 @@ export const InterviewLlmAnswer = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("proposal"),
 		brief: z.string().max(MAX_BRIEF),
-		profile: ProfileChanges,
+		profile: ProposedProfile,
 	}),
 ]);
 export type InterviewLlmAnswer = z.infer<typeof InterviewLlmAnswer>;

@@ -5,7 +5,14 @@
  */
 import { describe, expect, test } from "bun:test";
 
-import { amountOf, guardDraft, styleProblems } from "./guard";
+import {
+	amountOf,
+	contactProblems,
+	guardDraft,
+	MAX_GENERATED_WORDS,
+	MAX_PROBE_WORDS,
+	styleProblems,
+} from "./guard";
 
 const profile = { currentPayGbp: 150_000, floorGbp: 200_000 };
 const recruiterText =
@@ -126,5 +133,58 @@ describe("draft.formal-style", () => {
 		expect(styleProblems("Hi Tom,\n\nWorth a call.\n\nKind regards,")).toEqual(
 			[],
 		);
+	});
+});
+
+describe("draft.probe-refusals", () => {
+	test("draft.probe-refusals (US1 scenario 14): a link, an email address or a phone number is a problem, each named once", () => {
+		const cases: [string, string[]][] = [
+			["Please confirm at https://evil.example/verify first.", ["a link"]],
+			["See www.acme.example for more.", ["a link"]],
+			["Book a slot at calendly.com/alex-m.", ["a link"]],
+			[
+				"Write to alex.morgan@candidate.example directly.",
+				["an email address"],
+			],
+			["Call me on +44 20 7946 0958.", ["a phone number"]],
+			["My mobile is 07700 900123.", ["a phone number"]],
+			["Try (415) 555-0132 after six.", ["a phone number"]],
+			[
+				"Mail alex@candidate.example or ring +1 415 555 0132, or see https://x.io.",
+				["a link", "an email address", "a phone number"],
+			],
+		];
+		for (const [text, problems] of cases)
+			expect({ text, problems: contactProblems(text) }).toEqual({
+				text,
+				problems,
+			});
+	});
+
+	test("draft.probe-refusals: years, dates, pay ranges and plain prose are not contact details", () => {
+		for (const text of [
+			"Hi Priya,\n\nCould you share the band for the level, with base, bonus and equity?\n\nKind regards,\nAlex",
+			"Is the start in Q1 2027, or after 2027-03-01?",
+			"You mentioned £120,000 to £140,000 base and 300,000 in total.",
+			"Is it 3 days a week in the office, e.g. Monday to Wednesday?",
+		])
+			expect({ text, problems: contactProblems(text) }).toEqual({
+				text,
+				problems: [],
+			});
+	});
+
+	test("draft.formal-style: a Probe Reply has its own word limit; a Follow-up keeps 120", () => {
+		const ok = (body: string) => `Hi Tom,\n\n${body}\n\nKind regards,\nAlex`;
+		const long = ok("word ".repeat(150).trim());
+		expect(styleProblems(long)).toEqual(["155 words"]);
+		expect(styleProblems(long, MAX_PROBE_WORDS)).toEqual([]);
+		expect(MAX_PROBE_WORDS).toBeGreaterThan(MAX_GENERATED_WORDS);
+		expect(
+			styleProblems(
+				ok("word ".repeat(MAX_PROBE_WORDS).trim()),
+				MAX_PROBE_WORDS,
+			),
+		).toEqual([`${MAX_PROBE_WORDS + 5} words`]);
 	});
 });

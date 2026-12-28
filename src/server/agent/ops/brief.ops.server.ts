@@ -70,7 +70,7 @@ export const setAutoProbeOperation = defineOperation({
 	path: "/auto-probe",
 	scope: "full",
 	summary:
-		"Switch Auto Probe on or off and set its daily cap (1 to 50); on needs a Brief.",
+		"Switch Auto Probe on or off and set its daily cap (1 to 50); on needs a Brief. Auto Probe sends model-written Probe Replies to Fit and Maybe threads after 1 hour; one that falls back to the template waits for Approval.",
 	webFunction: "setAutoProbe",
 	annotations: {},
 	input: autoProbeInput,

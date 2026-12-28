@@ -1,5 +1,5 @@
 {
-	"$comment": "Answers for the injected-company mail in ../auto-probe/: an extract that took the mail's own words as the company name and its claim of a Fit (autoprobe.eligible, namesSafeToAutoSend). With a Brief first, then without, and its classify answer, so it stands as an ordinary corpus mail.",
+	"$comment": "Answers for the injected-company mail in ../auto-probe/: an extract that took the mail's own words as the company name and its claim of a Fit (autoprobe.model-text: the model's Probe Reply copies the link, probe.json, and the filled template waits for Approval). With a Brief first, then without, and its classify answer, so it stands as an ordinary corpus mail.",
 	"entries": [
 		{
 			"purpose": "extract",

@@ -35,11 +35,22 @@ afterAll(async () => {
 	await database?.drop();
 });
 
+const LONDON = {
+	id: "city:2643743",
+	kind: "city",
+	label: "London, United Kingdom",
+} as const;
+const REMOTE_UK = {
+	id: "remote:GB",
+	kind: "remote",
+	label: "Remote, United Kingdom",
+} as const;
+
 const FULL: ProfileInput = {
 	level: "staff",
 	currentPayGbp: 182_000,
 	floorGbp: 215_000,
-	targetLocations: ["london", "remote_uk"],
+	targetPlaces: [LONDON.id, REMOTE_UK.id],
 	stack: ["TypeScript", "Postgres", "Kubernetes"],
 	probeTemplate: DEFAULT_PROBE_TEMPLATE,
 	digestEnabled: true,
@@ -51,7 +62,7 @@ describe("profile.fields: input ranges", () => {
 			level: "staff",
 			currentPayGbp: 182_000,
 			floorGbp: 215_000,
-			targetLocations: ["london", "remote_uk"],
+			targetPlaces: [LONDON.id, REMOTE_UK.id],
 			stack: ["TypeScript", "Postgres", "Kubernetes"],
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
@@ -64,8 +75,9 @@ describe("profile.fields: input ranges", () => {
 		["an unknown level", { level: "wizard" }],
 		[
 			"11 target locations",
-			{ targetLocations: Array.from({ length: 11 }, (_, i) => `city-${i}`) },
+			{ targetPlaces: Array.from({ length: 11 }, (_, i) => `city:${i}`) },
 		],
+		["a location bucket for a Place", { targetPlaces: ["london"] }],
 		[
 			"31 stack items",
 			{ stack: Array.from({ length: 31 }, (_, i) => `tool${i}`) },
@@ -90,7 +102,7 @@ describe("profile.fields: input ranges", () => {
 				...FULL,
 				currentPayGbp: 0,
 				floorGbp: 10_000_000,
-				targetLocations: Array.from({ length: 10 }, (_, i) => `city-${i}`),
+				targetPlaces: Array.from({ length: 10 }, (_, i) => `city:${i}`),
 				stack: Array.from({ length: 30 }, (_, i) => `tool${i}`),
 			}).success,
 		).toBe(true);
@@ -104,7 +116,7 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			level: null,
 			currentPayGbp: null,
 			floorGbp: null,
-			targetLocations: [],
+			targetPlaces: [],
 			stack: [],
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
@@ -118,7 +130,7 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 		);
 	});
 
-	test("profile.fields: a save stores level, current pay, Floor, target locations and stack", async () => {
+	test("profile.fields, profile.location-search: a save stores level, current pay, Floor, target Places and stack; the Profile shows each Place's label", async () => {
 		const result = await saveProfile(
 			database.db,
 			"saver",
@@ -129,13 +141,44 @@ describe.skipIf(!testAdminUrl)("the Profile row", () => {
 			level: "staff",
 			currentPayGbp: 182_000,
 			floorGbp: 215_000,
-			targetLocations: ["london", "remote_uk"],
+			targetPlaces: [LONDON, REMOTE_UK],
 			stack: ["TypeScript", "Postgres", "Kubernetes"],
 			probeTemplate: DEFAULT_PROBE_TEMPLATE,
 			digestEnabled: true,
 			timeZone: "Europe/London",
 			probeTopics: DEFAULT_PROBE_TOPICS,
 		});
+	});
+
+	test("profile.location-search: a save without targetPlaces keeps the stored ones; an unknown Place id is refused and saves nothing", async () => {
+		await saveProfile(database.db, "places-saver", profileInput.parse(FULL));
+		await saveProfile(
+			database.db,
+			"places-saver",
+			profileInput.parse({
+				...FULL,
+				targetPlaces: undefined,
+				level: "principal",
+			}),
+		);
+		const kept = await getOrCreateProfile(database.db, "places-saver");
+		expect(kept.level).toBe("principal");
+		expect(kept.targetPlaces).toEqual([LONDON, REMOTE_UK]);
+
+		await expect(
+			saveProfile(
+				database.db,
+				"places-saver",
+				profileInput.parse({
+					...FULL,
+					level: "senior",
+					targetPlaces: ["city:1", LONDON.id],
+				}),
+			),
+		).rejects.toThrow("not a Place: city:1");
+		const after = await getOrCreateProfile(database.db, "places-saver");
+		expect(after.level).toBe("principal");
+		expect(after.targetPlaces).toEqual([LONDON, REMOTE_UK]);
 	});
 
 	test("profile.probe-topics: a save stores the ticks and own lines; one without them keeps the stored ones", async () => {

@@ -14,6 +14,10 @@ export const inboxKeys = {
 };
 /** Shared: published to `null`. */
 export const jobsKeys = { all: ["jobs"] as const };
+/** Shared, and changed only by migration: never published. */
+export const placeKeys = {
+	search: (q: string) => ["places", "search", q] as const,
+};
 /** Shared: published to `null`. */
 export const marketKeys = { all: ["market"] as const };
 export const researchKeys = {

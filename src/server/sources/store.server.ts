@@ -1,7 +1,8 @@
 /**
  * Writes for the Job Sources: one `job_source_runs` row per run, the Job
  * Source's `last_*` columns, Roles upserted on `(job_source_id,
- * external_id)` and Job Source Comp Points on `(job_source_id,
+ * external_id)`, each matched to the Places its location names
+ * (`jobs.place-match`), and Job Source Comp Points on `(job_source_id,
  * external_key)`. A run's last write publishes the shared query key inside
  * its transaction (constitution, "Writes notify inside their transaction").
  */
@@ -21,6 +22,8 @@ import {
 	roles,
 } from "../db/schema.server";
 import type { Db, Tx } from "../db.server";
+import { matchPlaces } from "../places/match";
+import { loadPlaceIndex } from "../places/match.server";
 import { publishShared } from "../publish.server";
 import { makeDedupKey } from "./dedup";
 import type { ScrapedCompPoint, ScrapedRole } from "./types";
@@ -150,6 +153,7 @@ export async function upsertRoles(
 		const externalId = item.role.externalId.slice(0, 200);
 		unique.set(externalId, item);
 	}
+	const places = await loadPlaceIndex(tx);
 	const values = [...unique.entries()].map(
 		([externalId, { company, role }]) => ({
 			companyId: company.id,
@@ -161,6 +165,7 @@ export async function upsertRoles(
 				.slice(0, 32)
 				.replace(/-+$/, ""),
 			remotePolicy: role.remotePolicy,
+			placeIds: matchPlaces(places, role.location, role.remotePolicy),
 			level: mapLevel(role.title).slug,
 			postedAt: role.postedAt,
 			applyUrl: role.applyUrl,
@@ -186,6 +191,7 @@ export async function upsertRoles(
 					location: sql`excluded.location`,
 					locationBucket: sql`excluded.location_bucket`,
 					remotePolicy: sql`excluded.remote_policy`,
+					placeIds: sql`excluded.place_ids`,
 					level: sql`excluded.level`,
 					postedAt: sql`excluded.posted_at`,
 					applyUrl: sql`excluded.apply_url`,

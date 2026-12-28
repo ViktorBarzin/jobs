@@ -106,7 +106,7 @@ export async function draftOnRequest(
 				),
 			},
 			guard: guardInputOf(messages, profile ?? null),
-			lastMessage: message.bodyText,
+			lastMessage: message,
 			earlierMessages: earlierRecruiterMessages(messages, message),
 			threadId: thread.id,
 			pay: thread.statedPay,
@@ -129,6 +129,7 @@ export async function draftOnRequest(
 				variant: draft.variant,
 				replyToMessageId: message.id,
 				bodyGenerated: draft.body,
+				source: draft.source,
 				state: "waiting",
 				autoSendAt: null,
 			})

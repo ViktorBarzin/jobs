@@ -117,7 +117,7 @@ describe.skipIf(!testAdminUrl)("the worker", () => {
 			expect(queue?.policy).toBe(QUEUES[name].policy);
 			expect(queue?.retryLimit).toBe(0);
 		}
-		expect(QUEUE_NAMES).toHaveLength(21);
+		expect(QUEUE_NAMES).toHaveLength(22);
 	});
 
 	test("sets every schedule with its time zone", async () => {

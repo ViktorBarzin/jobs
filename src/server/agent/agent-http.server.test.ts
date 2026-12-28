@@ -45,6 +45,7 @@ import {
 import { QUEUE_NAMES, queueSettings } from "../jobs/queues.server";
 import { listMailboxViews } from "../mail/mailboxes.server";
 import { loadMe } from "../me.server";
+import { searchPlaces } from "../places/places.server";
 import { getLlmKey } from "../profile/llm-key.server";
 import { getOrCreateProfile } from "../profile/profile.server";
 import { researchForThread } from "../research/research.server";
@@ -375,6 +376,11 @@ describe.skipIf(!ready)("reads equal the web's answers", () => {
 				op: "get_research",
 				rest: () => call("GET", `/api/v1/threads/${threadId}/research`, key),
 				web: () => researchForThread(db, sub, threadId),
+			},
+			{
+				op: "search_places",
+				rest: () => call("GET", "/api/v1/places?q=zur", key),
+				web: () => searchPlaces(db, "zur"),
 			},
 			{
 				op: "list_roles",

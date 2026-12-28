@@ -258,14 +258,21 @@ function takeScripted(
 	return taken ?? null;
 }
 
-/** How many times each entry answered, per process and state dir, for `answers`. */
-const answered = new Map<string, number>();
-
 function counterFile(stateDir: string): string {
 	return join(stateDir, "llm", "answered.json");
 }
 
-function nextAnswer(entry: FixtureEntry, stateDir: string | null): unknown {
+/**
+ * The entry's next answer for `answers`. How many times each entry answered
+ * is kept in the state dir, which the server and the worker share, or with
+ * none in `answered`, one map per fixture LLM, so the extra entries of one
+ * test never count another test's calls.
+ */
+function nextAnswer(
+	entry: FixtureEntry,
+	stateDir: string | null,
+	answered: Map<string, number>,
+): unknown {
 	if (!entry.answers) return entry.answer;
 	const id = `${entry.file}#${entry.index}`;
 	let n: number;
@@ -283,6 +290,7 @@ function nextAnswer(entry: FixtureEntry, stateDir: string | null): unknown {
 
 export function createFixtureLlm(options: FixtureLlmOptions): FixtureLlm {
 	const log = new CallLog<LlmCallRecord>(callsFile(options.stateDir));
+	const answered = new Map<string, number>();
 	const extra: FixtureEntry[] = (options.entries ?? []).map((entry, index) => ({
 		...entry,
 		file: "<options.entries>",
@@ -332,7 +340,7 @@ export function createFixtureLlm(options: FixtureLlmOptions): FixtureLlm {
 				entry.error.status,
 				entry.error.message,
 			);
-		return nextAnswer(entry, options.stateDir);
+		return nextAnswer(entry, options.stateDir, answered);
 	}
 
 	/** The parsed answer: an object for json(), text for complete(). */

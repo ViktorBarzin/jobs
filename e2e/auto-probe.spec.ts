@@ -28,6 +28,12 @@ const MAIL_DIR = resolve(
 );
 /** Tuesday 29 December 2026, 10:12 in London (GMT). */
 const TUE = new Date("2026-12-29T10:12:00Z");
+/** A 503 from the provider: not a stop-class error, so the Probe Reply falls back to the template. */
+const UNAVAILABLE = {
+	class: "transient",
+	status: 503,
+	message: "Service Unavailable",
+};
 const BRIEF =
 	"Looking for Staff roles. Senior only at £312k total or more.\nFit: AI labs and trading firms. Maybe: any other company.";
 
@@ -84,9 +90,17 @@ interface Sorted {
  * recruiter mail filed at TUE in a new live Recruiter Thread, sorted by the
  * worker's `thread.process`.
  */
-async function sortedMail(username: string, mailName: string): Promise<Sorted> {
+async function sortedMail(
+	username: string,
+	mailName: string,
+	options: { probeError?: boolean } = {},
+): Promise<Sorted> {
 	await setClock(TUE);
 	const sub = await onboardUser(username, { llm: "own" });
+	if (options.probeError)
+		await call("/fake/llm-script", {
+			errors: [{ ...UNAVAILABLE, sub, purpose: "probe" }],
+		});
 	await sql(
 		`update profiles set brief = $2, auto_probe_enabled = true,
 		 auto_probe_enabled_at = $3, auto_probe_daily_cap = 10, time_zone = 'Europe/London'
@@ -303,6 +317,32 @@ test("autoprobe.send-path, autoprobe.send-window: left alone on a 390 px phone, 
 			document.documentElement.clientWidth,
 	);
 	expect(overflow).toBeLessThanOrEqual(0);
+	expect(errors).toEqual([]);
+});
+
+test("autoprobe.model-text: a Fit thread whose model-written Probe Reply failed gets the filled template, which waits for Approval with no 'Sends at'", async ({
+	browser,
+}) => {
+	const sorted = await sortedMail("ap-template@example.com", "total-only", {
+		probeError: true,
+	});
+	expect(await draftRow(sorted.draftId)).toMatchObject({
+		state: "waiting",
+		auto_send_at: null,
+	});
+	const page = await signedInPage(browser, sorted.username);
+	const errors = collectErrors(page);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openThread(page, sorted);
+	const row = page.getByTestId("inbox-thread").first();
+	await expect(row.getByTestId("fit")).toContainText("Fit");
+	await expect(row.getByTestId("thread-row-state")).toHaveText("Draft waiting");
+	await expect(page.getByTestId("draft-body")).toContainText(
+		"Thank you for getting in touch about Staff Systems Engineer at Kestrel Trading",
+	);
+	await expect(page.getByTestId("auto-probe")).toHaveCount(0);
+	for (const name of ["Send ↗", "Edit", "Ignore"])
+		await expect(page.getByRole("button", { name })).toBeVisible();
 	expect(errors).toEqual([]);
 });
 

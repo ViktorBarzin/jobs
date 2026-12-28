@@ -1,17 +1,20 @@
 /**
  * The Profile form (`profile.fields`, `draft.probe-template`,
  * `profile.probe-topics`, `autoprobe.time-zone`): level, current pay, the
- * private Floor, target locations, stack, time zone, the Probe Topics and
- * the Probe Reply template. Used by onboarding and Settings. A template
+ * private Floor, target locations (`profile.location-search`), stack, time zone, the Probe Topics and
+ * the Probe Reply template, which the model follows and which is the Draft
+ * when the model's text is refused (`draft.probe-template`). Used by
+ * onboarding and Settings. A template
  * without `{topics}` shows a warning while editing and still saves
  * (`draft.topics-placeholder`); an own topic line the server refuses shows
  * under that line.
  */
 import { type FormEvent, useId, useState } from "react";
 
+import { PlaceField } from "#/components/places/place-field";
 import { Button } from "#/components/ui/button";
 import { LEVELS } from "#/lib/levels";
-import { LOCATION_BUCKETS, locationName } from "#/lib/location";
+import type { PlaceView } from "#/lib/places";
 import { DEFAULT_PROBE_TEMPLATE, templateGaps } from "#/lib/probe-template";
 import type { ProbeTopics, RefusedTopicLine } from "#/lib/probe-topics";
 import type { Profile } from "#/server/profile/profile.functions";
@@ -30,11 +33,6 @@ import { ProbeTopicsField } from "./probe-topics-field";
 export type ProfileFormValues = Omit<ProfileInput, "digestEnabled">;
 
 const formSchema = profileInput.omit({ digestEnabled: true });
-
-function locationOptions(saved: string[]): string[] {
-	const named = LOCATION_BUCKETS.map((b) => b.slug as string);
-	return [...named, ...saved.filter((s) => !named.includes(s))];
-}
 
 export function ProfileForm({
 	initial,
@@ -59,19 +57,13 @@ export function ProfileForm({
 		formatPounds(initial.currentPayGbp),
 	);
 	const [floor, setFloor] = useState(formatPounds(initial.floorGbp));
-	const [locations, setLocations] = useState<string[]>(initial.targetLocations);
+	const [places, setPlaces] = useState<PlaceView[]>(initial.targetPlaces);
 	const [stack, setStack] = useState(initial.stack.join(", "));
 	const [template, setTemplate] = useState(initial.probeTemplate);
 	const [topics, setTopics] = useState<ProbeTopics>(initial.probeTopics);
 	const [timeZone, setTimeZone] = useState(initial.timeZone);
 	const [problem, setProblem] = useState<string | null>(null);
 	const missing = templateGaps(template);
-
-	function toggleLocation(slug: string, on: boolean) {
-		setLocations((list) =>
-			on ? [...list, slug] : list.filter((item) => item !== slug),
-		);
-	}
 
 	function submit(event: FormEvent) {
 		event.preventDefault();
@@ -85,7 +77,7 @@ export function ProfileForm({
 			level: level === "" ? null : level,
 			currentPayGbp: pay,
 			floorGbp,
-			targetLocations: locations,
+			targetPlaces: places.map((p) => p.id),
 			stack: stack
 				.split(",")
 				.map((s) => s.trim())
@@ -156,32 +148,12 @@ export function ProfileForm({
 				/>
 			</div>
 
-			<fieldset className="flex flex-col gap-2">
-				<legend className="mb-1.5 text-[13px] font-semibold text-mut">
-					Target locations
-				</legend>
-				<div className="flex flex-wrap gap-2">
-					{locationOptions(initial.targetLocations).map((slug) => {
-						const on = locations.includes(slug);
-						return (
-							<label
-								key={slug}
-								className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
-									on ? "border-a bg-wash text-a" : "border-line bg-paper"
-								}`}
-							>
-								<input
-									type="checkbox"
-									className="accent-a"
-									checked={on}
-									onChange={(e) => toggleLocation(slug, e.target.checked)}
-								/>
-								{locationName(slug)}
-							</label>
-						);
-					})}
-				</div>
-			</fieldset>
+			<PlaceField
+				label="Target locations"
+				value={places}
+				onChange={setPlaces}
+				hint="A city or country means office or hybrid there."
+			/>
 
 			<div className="grid gap-5 desk:grid-cols-2">
 				<Field id={`${id}-stack`} label="Stack" hint="Comma separated.">
@@ -207,10 +179,12 @@ export function ProfileForm({
 				label="Probe Reply template"
 				hint={
 					<>
-						Fills in <code>{"{recruiter_first_name}"}</code>,{" "}
+						The model writes each Probe Reply in this voice and shape, asking
+						only what the mail left open. If its text is refused, this template
+						is the Draft, with <code>{"{recruiter_first_name}"}</code>,{" "}
 						<code>{"{role_title}"}</code>, <code>{"{company}"}</code>,{" "}
 						<code>{"{user_first_name}"}</code> and <code>{"{topics}"}</code>,
-						your Probe Topics.{" "}
+						your Probe Topics, filled in.{" "}
 						{template !== DEFAULT_PROBE_TEMPLATE ? (
 							<button
 								type="button"

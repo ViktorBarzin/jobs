@@ -1,7 +1,8 @@
 /**
  * Auto Probe (`autoprobe.default-off`, `autoprobe.daily-cap`,
- * `autoprobe.time-zone`): the switch, disabled without a Brief, the daily
- * cap and today's count, and the time zone the send window follows.
+ * `autoprobe.time-zone`, `autoprobe.model-text`): the switch, which says it
+ * sends model-written Probe Replies and is disabled without a Brief, the
+ * daily cap and today's count, and the time zone the send window follows.
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -46,8 +47,8 @@ export function AutoProbePanel({ state }: { state: BriefState }) {
 					<h3 id="auto-probe-label">Auto Probe</h3>
 					<p className="mt-1 text-sm text-mut" id="auto-probe-hint">
 						{hasBrief
-							? "Sends Fit and Maybe Probe Replies after 1 hour. Cancel from the Inbox."
-							: "Needs a Brief."}
+							? "Sends model-written Probe Replies to Fit and Maybe threads after 1 hour. One that falls back to your template waits for you. Cancel from the Inbox."
+							: "Sends model-written Probe Replies. Needs a Brief."}
 					</p>
 					{save.isError || refused ? (
 						<p role="alert" className="mt-1 text-sm text-bad">

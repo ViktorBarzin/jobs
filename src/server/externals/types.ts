@@ -17,6 +17,8 @@ export type Purpose =
 	| "classify"
 	| "extract"
 	| "follow_up"
+	/** The model-written Probe Reply (`draft.probe-model-written`). */
+	| "probe"
 	| "research"
 	| "key_check"
 	/** One Setup Interview round (spec 002 contracts/interview.md). */

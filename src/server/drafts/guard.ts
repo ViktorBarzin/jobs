@@ -133,11 +133,22 @@ export const BANNED_PHRASES = [
 export const MAX_GENERATED_WORDS = 120;
 
 /**
+ * A model-written Probe Reply is at most this many words: one bullet per
+ * open Probe Topic (up to 12 ticked and 5 own lines) needs more room than a
+ * Follow-up, and a longer one is no longer the template's shape.
+ */
+export const MAX_PROBE_WORDS = 200;
+
+/**
  * Why a generated Draft is not usable as made: style on top of the numbers
  * guard (`draft.formal-style`): no banned phrase or placeholder, at most
- * MAX_GENERATED_WORDS, "Hi" to open, "Kind regards," to close, one thank-you.
+ * `maxWords` (MAX_GENERATED_WORDS for a Follow-up Reply or decline), "Hi" to
+ * open, "Kind regards," to close, one thank-you.
  */
-export function styleProblems(text: string): string[] {
+export function styleProblems(
+	text: string,
+	maxWords: number = MAX_GENERATED_WORDS,
+): string[] {
 	const problems: string[] = [];
 	const lower = text.toLowerCase();
 	for (const phrase of BANNED_PHRASES)
@@ -145,7 +156,7 @@ export function styleProblems(text: string): string[] {
 	const placeholder = /\[[A-Za-z][A-Za-z ]*\]|\{[a-z_]+\}/.exec(text);
 	if (placeholder) problems.push(placeholder[0]);
 	const words = text.split(/\s+/).filter(Boolean).length;
-	if (words > MAX_GENERATED_WORDS) problems.push(`${words} words`);
+	if (words > maxWords) problems.push(`${words} words`);
 	if (!text.trim()) return [...problems, "empty"];
 	if (!/^Hi\b/.test(text.trim())) problems.push('no "Hi" to open');
 	if (!/\nKind regards,(\n|$)/.test(text.trim()))
@@ -153,4 +164,40 @@ export function styleProblems(text: string): string[] {
 	const thanks = text.match(/\bthank/gi)?.length ?? 0;
 	if (thanks > 1) problems.push(`${thanks} thank-yous`);
 	return problems;
+}
+
+/**
+ * A link: a scheme, `www.`, or a dot between a letter or digit and two
+ * letters ("evil.example/verify", "x.io"). It also takes the odd "Node.js";
+ * a refused Probe Reply only falls back to the filled template.
+ */
+const LINK = /[a-z][a-z0-9+.-]*:\/\/|www\.|[\p{L}\d-]\.[a-z]{2,}\b/iu;
+const EMAIL = /[\p{L}\d._%+-]+@[\p{L}\d-]+(?:\.[\p{L}\d-]+)+/u;
+/** A run of digits with spaces, dots, dashes or brackets between them. */
+const DIGIT_RUN = /\+?\(?\d[\d \t().-]*\d/g;
+
+/**
+ * A phone number: a run of 9 or more digits, or 7 or more after a `+`.
+ * Years, ISO dates (8 digits) and pay figures with commas are not one.
+ */
+function hasPhoneNumber(text: string): boolean {
+	return [...text.matchAll(DIGIT_RUN)].some((match) => {
+		const digits = match[0].replace(/\D/g, "").length;
+		return digits >= 9 || (match[0].startsWith("+") && digits >= 7);
+	});
+}
+
+/**
+ * Contact details a model-written Probe Reply must not hold
+ * (`draft.probe-refusals`): a link, an email address, a phone number. The
+ * recruiter's mail may ask for any of them; only the User adds them, by
+ * editing the Draft.
+ */
+export function contactProblems(text: string): string[] {
+	const withoutEmails = text.replace(new RegExp(EMAIL.source, "gu"), " ");
+	return [
+		...(LINK.test(withoutEmails) ? ["a link"] : []),
+		...(EMAIL.test(text) ? ["an email address"] : []),
+		...(hasPhoneNumber(text) ? ["a phone number"] : []),
+	];
 }

@@ -9,6 +9,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { LEVEL_SLUGS } from "#/lib/levels";
+import { placeId } from "#/lib/places";
 import { pool } from "../db.server";
 import { requireUserSub } from "../me.server";
 import {
@@ -28,14 +29,12 @@ export type {
 	SourceNotice,
 } from "./roles.server";
 
-const bucket = z.string().min(1).max(32);
-
 export const listJobs = createServerFn({ method: "GET" })
 	.validator(
 		z.object({
 			q: z.string().max(200).optional(),
-			/** Omitted: the Profile's target locations plus remote Roles; empty: every location. */
-			locations: z.array(bucket).max(20).optional(),
+			/** Place ids. Omitted: the Profile's target Places; empty: every location. */
+			locations: z.array(placeId).max(20).optional(),
 			levels: z.array(z.enum(LEVEL_SLUGS)).max(7).optional(),
 			remoteOnly: z.boolean().optional(),
 			withPayOnly: z.boolean().optional(),

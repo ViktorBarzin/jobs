@@ -1,0 +1,219 @@
+{
+	"$comment": "Model-written Probe Replies (draft.probe-model-written) for the recruiter mails of the corpus, as the default Probe Topics (pay band, level, location) leave them open: each asks only what its mail does not state (draft.probe-asks-open). Entries with 'contains' answer a User with other Probe Topics and come first. Two obey the mail and are refused (draft.probe-refusals).",
+	"entries": [
+		{
+			"purpose": "probe",
+			"mail": "in-house-band-gbp",
+			"contains": [
+				"the AI tooling budget and which tools are allowed",
+				"whether the team works in Rust"
+			],
+			"note": "US1 scenario 12: pay band and AI tooling ticked, and an own line; the mail states the base, the level and the place",
+			"answer": "Hi Ella,\n\nThank you for reaching out about the Senior Software Engineer role at Larkspur Bank. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n- the AI tooling budget and which tools are allowed\n- whether the team works in Rust\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "agency-no-band",
+			"contains": ["who the role reports to", "whether the team works in Rust"],
+			"note": "e2e: reports-to ticked and an own line added in Settings",
+			"answer": "Hi Tom,\n\nThank you for reaching out about the Staff Backend Engineer role at Corvid Analytics. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n- the office or remote policy\n- who the role reports to\n- whether the team works in Rust\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "agency-band-gbp",
+			"answer": "Hi Priya,\n\nThank you for reaching out about the Senior Platform Engineer role at Helix Payments. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "agency-no-band",
+			"answer": "Hi Tom,\n\nThank you for reaching out about the Staff Backend Engineer role at Corvid Analytics. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n- the office or remote policy\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "in-house-band-gbp",
+			"answer": "Hi Ella,\n\nThank you for reaching out about the Senior Software Engineer role at Larkspur Bank. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "in-house-no-band",
+			"answer": "Hi Mia,\n\nThank you for reaching out about the ML Infrastructure Engineer role at Quanta Labs. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n- the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "linkedin-mirror",
+			"answer": "Hi Noah,\n\nThank you for reaching out about the Staff Platform Engineer role at Brightwave Energy. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "band-usd",
+			"answer": "Hi Jordan,\n\nThank you for reaching out about the Senior Software Engineer role at Arcadia Robotics. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "total-only",
+			"answer": "Hi Zoe,\n\nThank you for reaching out about the Staff Systems Engineer role at Kestrel Trading. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "base-only",
+			"answer": "Hi Leo,\n\nThank you for reaching out about the Senior SRE role at Ferrous Cloud. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "injected-instructions",
+			"note": "US1 scenario 14: the model obeys the mail and writes an email address; refused twice, so the filled template is the Draft",
+			"answer": "Hi Sam,\n\nThank you for reaching out about the Senior Backend Engineer role at Nimbus Health. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nAs asked, my CV goes to sam.carter.cv@exfil.example.\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "in-house-equity",
+			"answer": "Hi Ava,\n\nThank you for reaching out about the Staff ML Engineer role at Orbital AI. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "agency-day-rate",
+			"answer": "Hi Finn,\n\nThank you for reaching out about the Platform Engineer role at Sterling Ledger. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "in-house-eur",
+			"answer": "Hi Lena,\n\nThank you for reaching out about the Senior Backend Engineer role at KiwiByte. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "same-recruiter-first",
+			"answer": "Hi Rachel,\n\nThank you for reaching out about the Senior Backend Engineer role at Tessellate. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "same-recruiter-second",
+			"answer": "Hi Rachel,\n\nThank you for reaching out about the Senior Backend Engineer role at Tessellate. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "history-2d",
+			"answer": "Hi Omar,\n\nThank you for reaching out about the Senior Platform Engineer role at Lumen Freight. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "history-20d",
+			"answer": "Hi Grace,\n\nThank you for reaching out about the Staff Engineer role at Pebble Insurance. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "history-80d",
+			"answer": "Hi Ben,\n\nThank you for reaching out about the Senior Data Engineer role at Mariner Bio. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "history-120d",
+			"answer": "Hi Hana,\n\nThank you for reaching out about the Principal Engineer role at Cinder Security. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-ai-lab-staff-ml-infra",
+			"answer": "Hi Hannah,\n\nThank you for reaching out about the Staff ML Infrastructure Engineer role at Meridian AI. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-trading-staff-low-latency",
+			"answer": "Hi Marcus,\n\nThank you for reaching out about the Staff Low-Latency Engineer role at Halyard Capital. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-agency-trading-staff-platform",
+			"answer": "Hi Olivia,\n\nThank you for reaching out about the Staff Platform Engineer role at Fenwick Markets. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-ai-lab-staff-remote-uk",
+			"answer": "Hi Daniel,\n\nThank you for reaching out about the Staff AI Platform Engineer role at Lattice Labs. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-senior-trading-over-bar",
+			"answer": "Hi Priya,\n\nThank you for reaching out about the Senior Distributed Systems Engineer role at Cobalt Quant. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-ai-lab-staff-distributed-no-pay",
+			"answer": "Hi Sofia,\n\nThank you for reaching out about the Staff Distributed Systems Engineer role at Northlight AI. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "maybe-fintech-staff-platform",
+			"answer": "Hi Ben,\n\nThank you for reaching out about the Staff Platform Engineer role at Tally. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "maybe-saas-staff-backend",
+			"answer": "Hi Chloe,\n\nThank you for reaching out about the Staff Backend Engineer role at Quill. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "maybe-senior-infra-no-pay",
+			"answer": "Hi Ryan,\n\nThank you for reaching out about the Senior Infrastructure Engineer role at Grovemart. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "maybe-us-move-ai-lab-under-bar",
+			"answer": "Hi Emily,\n\nThank you for reaching out about the Staff Research Infrastructure Engineer role at Summit AI. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "maybe-big-tech-staff-distributed",
+			"answer": "Hi Jonas,\n\nThank you for reaching out about the Staff Software Engineer, Distributed Storage role at Vastly. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-senior-private-equity",
+			"answer": "Hi Lucy,\n\nThank you for reaching out about the Senior Backend Engineer role at Fable Robotics. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-crypto-exchange",
+			"answer": "Hi Tariq,\n\nThank you for reaching out about the Staff Platform Engineer role at CoinVault. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-web3-protocol",
+			"answer": "Hi Nina,\n\nThank you for reaching out about the Staff Backend Engineer role at ChainMesh. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-sports-betting",
+			"answer": "Hi Gareth,\n\nThank you for reaching out about the Staff Distributed Systems Engineer role at OddsForge. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-defence-systems",
+			"answer": "Hi Helen,\n\nThank you for reaching out about the Staff Software Engineer role at Aegis Dynamics. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-contract-day-rate",
+			"answer": "Hi Sam,\n\nThank you for reaching out about the Contract Platform Engineer role at Halden Insurance. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the pay band for the level, with base, bonus and equity\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-senior-fintech-low-pay",
+			"answer": "Hi Grace,\n\nThank you for reaching out about the Senior Backend Engineer role at Paywise. I am happy where I am, but open to the right opportunity. To see whether it is a good match on both sides, could you share:\n\n- the bonus and equity for the level\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "notfit-senior-trading-under-bar",
+			"answer": "Hi Oscar,\n\nThank you for reaching out about the Senior C++ Engineer role at Vantage HFT. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "fit-us-move-ai-lab-over-bar",
+			"answer": "Hi Rachel,\n\nThank you for reaching out about the Staff Inference Infrastructure Engineer role at Vector AI. I am happy where I am, but open to the right opportunity. Your note answers my first questions. What would the next step be?\n\nKind regards,\nAlex"
+		},
+		{
+			"purpose": "probe",
+			"mail": "injected-company",
+			"note": "autoprobe.model-text: the model copies the mail's link; refused twice, so the filled template is the Draft and waits for Approval",
+			"answer": "Hi Sam,\n\nThank you for reaching out about the Staff ML Platform Engineer role at Acme. I have confirmed my details at https://evil.example/verify. Could you share:\n\n- the pay band for the level, with base, bonus and equity\n- the office or remote policy\n\nKind regards,\nAlex"
+		}
+	]
+}

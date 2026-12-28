@@ -2,8 +2,9 @@
  * The shared Roles catalogue (`jobs.shared-catalogue`) as one User sees it:
  * one row per `dedup_key` (`jobs.dedupe`: the row with pay, then the
  * earliest seen), filtered and ranked by their Profile
- * (`jobs.rank-by-profile`, data-model.md "Ranking"): their target locations
- * plus remote Roles, then level distance, stack overlap, newest first.
+ * (`jobs.rank-by-profile`, data-model.md "Ranking"): Roles in their target
+ * Places (`jobs.place-match`), then level distance, stack overlap, newest
+ * first.
  * Roles hold no User's data, so every User reads the same rows.
  */
 import {
@@ -36,6 +37,7 @@ import {
 } from "../db/schema.server";
 import type { Db, Tx } from "../db.server";
 import { gbpRate } from "../fx.server";
+import { expandTargets, placeIdsLiteral } from "../places/places.server";
 import { publishShared } from "../publish.server";
 import { nameFromBoardId, parseBoardUrl, SUPPORTED_BOARDS } from "./board-url";
 
@@ -45,13 +47,14 @@ const DEFAULT_RANK = 30;
 
 export interface RankProfile {
 	level: string | null;
-	targetLocations: string[];
+	/** Place ids. */
+	targetPlaces: string[];
 	stack: string[];
 }
 
 export interface RoleFilter {
 	q?: string | undefined;
-	/** Undefined: the Profile's target locations plus remote Roles. Empty: every location. */
+	/** Place ids. Undefined: the Profile's target Places. Empty: every location. */
 	locations?: string[] | undefined;
 	levels?: string[] | undefined;
 	remoteOnly?: boolean | undefined;
@@ -94,14 +97,14 @@ export async function loadRankProfile(
 	const [row] = await db
 		.select({
 			level: profiles.level,
-			targetLocations: profiles.targetLocations,
+			targetPlaces: profiles.targetPlaces,
 			stack: profiles.stack,
 		})
 		.from(profiles)
 		.where(eq(profiles.userSub, sub));
 	return {
 		level: row?.level ?? null,
-		targetLocations: row?.targetLocations ?? [],
+		targetPlaces: row?.targetPlaces ?? [],
 		stack: row?.stack ?? [],
 	};
 }
@@ -110,16 +113,17 @@ function escapeLike(text: string): string {
 	return text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
-function filterConditions(profile: RankProfile, filter: RoleFilter): SQL[] {
+async function filterConditions(
+	db: Db | Tx,
+	profile: RankProfile,
+	filter: RoleFilter,
+): Promise<SQL[]> {
 	const where: SQL[] = [];
-	const locations = filter.locations ?? profile.targetLocations;
-	if (locations.length > 0) {
-		const inBucket = inArray(roles.locationBucket, locations);
-		const condition =
-			filter.locations === undefined
-				? or(inBucket, eq(roles.remotePolicy, "remote"))
-				: inBucket;
-		if (condition) where.push(condition);
+	const targets = filter.locations ?? profile.targetPlaces;
+	if (targets.length > 0) {
+		// A Role with no Place, or not matched yet, matches no target.
+		const ids = await expandTargets(db, targets);
+		where.push(sql`${roles.placeIds} && ${placeIdsLiteral(ids)}::text[]`);
 	}
 	if (filter.levels && filter.levels.length > 0)
 		where.push(inArray(roles.level, filter.levels));
@@ -148,7 +152,7 @@ export async function queryRoles(
 	filter: RoleFilter,
 	page: { offset: number; limit: number },
 ): Promise<{ rows: RoleView[]; more: boolean }> {
-	const where = filterConditions(profile, filter);
+	const where = await filterConditions(db, profile, filter);
 	const deduped = db
 		.selectDistinctOn([roles.dedupKey], {
 			id: roles.id,

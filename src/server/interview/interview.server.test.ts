@@ -250,6 +250,11 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect(done?.state).toBe("proposed");
 		expect(done?.proposal?.brief).toContain("Staff platform or infra");
 		expect(done?.proposal?.profile.level).toBe("staff");
+		// profile.location-search: the model names places; the proposal holds Places.
+		expect(done?.proposal?.profile.targetPlaces).toEqual([
+			{ id: "city:2643743", kind: "city", label: "London, United Kingdom" },
+			{ id: "remote:GB", kind: "remote", label: "Remote, United Kingdom" },
+		]);
 
 		const calls = callsFor("rounder");
 		expect(calls).toHaveLength(3);
@@ -274,7 +279,7 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect(profile?.level).toBe("senior");
 	});
 
-	test("interview.save: only Save writes the edited Brief and Profile changes", async () => {
+	test("interview.save, profile.location-search: only Save writes the edited Brief and Profile changes, the target Places among them", async () => {
 		const user = await keyed("saver");
 		await client`update profiles set stack = '{"Go"}', floor_gbp = 200000 where user_sub = 'saver'`;
 		const id = await started(user);
@@ -289,7 +294,7 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 				brief: "Staff infra roles at AI labs.",
 				profile: {
 					level: "principal",
-					targetLocations: ["London", "remote_uk", "remote_us"],
+					targetPlaces: ["city:2643743", "remote:GB", "remote:US", "remote:GB"],
 					stack: ["Rust", " Kubernetes ", "Rust"],
 				},
 			}),
@@ -301,14 +306,14 @@ describe.skipIf(!testAdminUrl)("the Setup Interview", () => {
 		expect({
 			brief: profile?.brief,
 			level: profile?.level,
-			targetLocations: profile?.targetLocations,
+			targetPlaces: profile?.targetPlaces,
 			stack: profile?.stack,
 			// Absent from the edited proposal: kept.
 			floorGbp: profile?.floorGbp,
 		}).toEqual({
 			brief: "Staff infra roles at AI labs.",
 			level: "principal",
-			targetLocations: ["london", "remote_uk", "remote_us"],
+			targetPlaces: ["city:2643743", "remote:GB", "remote:US"],
 			stack: ["Rust", "Kubernetes"],
 			floorGbp: 200000,
 		});

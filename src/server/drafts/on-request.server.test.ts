@@ -95,11 +95,12 @@ async function probedThread(sub: string, mail: string, options: UserOptions) {
 }
 
 describe.skipIf(!testAdminUrl)("thread.draft", () => {
-	test("draft.on-request: Draft reply on a History thread writes the Probe Reply from the User's template, waiting for Approval", async () => {
+	test("draft.on-request, draft.probe-model-written: Draft reply on a History thread has the model write the Probe Reply from the mail and the User's template, with no extract call, waiting for Approval", async () => {
 		const sub = "history-ask";
+		const template =
+			"Hello {recruiter_first_name}, what band, level, location, remote policy and team does {role_title} at {company} have? {user_first_name}";
 		const { mailboxId } = await seedUser(world, sub, {
-			probeTemplate:
-				"Hello {recruiter_first_name}, what band, level, location, remote policy and team does {role_title} at {company} have? {user_first_name}",
+			probeTemplate: template,
 		});
 		const delivered = await deliver(world, sub, mailboxId, "history-80d");
 		await processThread(world.deps, delivered);
@@ -115,16 +116,19 @@ describe.skipIf(!testAdminUrl)("thread.draft", () => {
 			kind: "done",
 			draft: { kind: "probe", variant: null },
 		});
-		expect(world.llm.calls().length).toBe(before);
+		const calls = world.llm.calls().slice(before);
+		expect(calls.map((c) => c.purpose)).toEqual(["probe"]);
+		expect(calls[0]?.user).toContain(`<template>\n${template}\n</template>`);
 		const [draft] = await draftsOf(delivered.threadId);
 		expect(draft).toMatchObject({
 			kind: "probe",
+			source: "model",
 			state: "waiting",
 			autoSendAt: null,
 			replyToMessageId: delivered.messageId,
 		});
-		expect(draft?.bodyGenerated).toStartWith("Hello ");
-		expect(draft?.bodyGenerated).toEndWith("Alex");
+		expect(draft?.bodyGenerated).toStartWith("Hi Ben,");
+		expect(draft?.bodyGenerated).toEndWith("Kind regards,\nAlex");
 		expect((await threadOf(delivered.threadId)).state).toBe("waiting");
 	});
 

@@ -16,6 +16,7 @@ export const HOUSE_MODELS: Record<Purpose, "haiku" | "sonnet"> = {
 	extract: "haiku",
 	key_check: "haiku",
 	follow_up: "sonnet",
+	probe: "sonnet",
 	research: "sonnet",
 	interview: "sonnet",
 };
@@ -23,6 +24,7 @@ export const HOUSE_MODELS: Record<Purpose, "haiku" | "sonnet"> = {
 /** Temperature 0 for classify and extract, 0.4 for writing and the Setup Interview (contracts/llm.md). */
 export function temperatureFor(purpose: Purpose): number {
 	return purpose === "follow_up" ||
+		purpose === "probe" ||
 		purpose === "research" ||
 		purpose === "interview"
 		? 0.4

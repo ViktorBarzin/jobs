@@ -250,7 +250,7 @@ describe.skipIf(!testAdminUrl)("the Brief and Auto Probe", () => {
 			level: "staff",
 			currentPayGbp: null,
 			floorGbp: null,
-			targetLocations: [],
+			targetPlaces: [],
 			stack: [],
 			probeTemplate: "Hi",
 			digestEnabled: true,

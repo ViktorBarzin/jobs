@@ -3,7 +3,8 @@
  * `draft.auto-probe`, `autoprobe.recheck`, `autoprobe.send-path`).
  *
  * `runAutoProbe` locks the Draft and the User's Profile (FOR UPDATE) and
- * goes on only if kind is `probe`, state is `waiting`, `auto_send_at <= now`
+ * goes on only if kind is `probe`, the text is the model's
+ * (`autoprobe.model-text`), state is `waiting`, `auto_send_at <= now`
  * (from `deps.clock`, never SQL now(), so the fake clock drives it), now is
  * inside the send window (a job that runs late does not send at night), Auto
  * Probe is on, the three Draft checks pass, the cap holds and no recruiter
@@ -52,6 +53,7 @@ const log = getLogger("jobs.drafts");
 export type AutoProbeSkip =
 	| "not_found"
 	| "not_probe"
+	| "not_model_text"
 	| "not_waiting"
 	| "not_scheduled"
 	| "not_due"
@@ -193,6 +195,7 @@ export async function runAutoProbe(
 		if (draft.state !== "waiting") return skip("not_waiting");
 		if (draft.autoSendAt === null) return skip("not_scheduled");
 		if (draft.kind !== "probe") return skip("not_probe");
+		if (draft.source !== "model") return skip("not_model_text");
 		if (draft.autoSendAt.getTime() > now.getTime()) return skip("not_due");
 		if (!profile?.enabled || profile.brief === null)
 			return skip("auto_probe_off");

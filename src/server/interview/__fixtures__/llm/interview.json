@@ -63,7 +63,7 @@
 				"profile": {
 					"level": "staff",
 					"floorGbp": 300000,
-					"targetLocations": ["london", "remote_uk"],
+					"targetLocations": ["London", "Remote, United Kingdom"],
 					"stack": ["TypeScript", "Kubernetes", "Postgres"],
 					"probeTopics": {
 						"ticked": ["pay_band", "level", "location", "reports_to", "team"],

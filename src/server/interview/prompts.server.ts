@@ -18,7 +18,6 @@ import {
 	topicsAsked,
 } from "#/lib/interview";
 import { LEVELS, levelName } from "#/lib/levels";
-import { LOCATION_BUCKETS } from "#/lib/location";
 import { formatMoney } from "#/lib/pay";
 import {
 	MAX_OWN_TOPIC_CHARS,
@@ -45,11 +44,12 @@ Respond with one JSON object only, no prose, in one of two shapes:
 {"kind":"questions","questions":[{"id":"short-id","text":"the question, under 200 characters","options":[{"label":"...","recommended":true},{"label":"...","recommended":false}]}]}
 {"kind":"proposal","brief":"...","profile":{"level":"...","floorGbp":0,"targetLocations":["..."],"stack":["..."],"probeTopics":{"ticked":["pay_band","..."],"own":["..."]}}}
 The proposal's brief is about 10 plain lines in the person's voice, first person, at most 2000 characters: roles, companies, pay bars, locations, deal breakers, and which offers are Fit, Maybe and Not a fit.
-In profile, include only fields the answers settled; leave out the rest. level is one of ${LEVELS.map((l) => l.slug).join(", ")}. floorGbp is the lowest total yearly pay in GBP they would move for. targetLocations uses these names: ${LOCATION_BUCKETS.map((b) => b.slug).join(", ")}, or a city name in lower case. stack lists technologies, at most 30.
+In profile, include only fields the answers settled; leave out the rest. level is one of ${LEVELS.map((l) => l.slug).join(", ")}. floorGbp is the lowest total yearly pay in GBP they would move for. targetLocations lists places by name: a city ("London"), a country ("Switzerland"), or remote work as "Remote, <country>" or "Remote, EU", "Remote, EMEA", "Remote, APAC", "Remote, anywhere". stack lists technologies, at most 30.
 Probe Topics are what the person's first reply to a recruiter asks about. Jobs asks about them itself, in a card with id "${TOPICS_QUESTION.id}". From its answer, propose probeTopics: ticked lists ids from this catalogue, always with pay_band: ${PROBE_TOPICS.map((t) => `${t.id} (${t.label})`).join("; ")}. own lists at most ${MAX_OWN_TOPICS} topics the catalogue lacks, each under ${MAX_OWN_TOPIC_CHARS} characters, with no numbers about the person's pay.`;
 
 export interface InterviewProfileInput {
 	level: string | null;
+	/** The target Places' labels. */
 	targetLocations: string[];
 	stack: string[];
 	floorGbp: number | null;
@@ -63,8 +63,8 @@ export interface InterviewPromptInput {
 	rounds: Round[];
 }
 
-function list(items: string[]): string {
-	return items.length > 0 ? items.join(", ") : "not set";
+function list(items: string[], separator = ", "): string {
+	return items.length > 0 ? items.join(separator) : "not set";
 }
 
 function roundLines(round: Round, index: number): string[] {
@@ -120,7 +120,8 @@ export function interviewUserMessage(input: InterviewPromptInput): string {
 		"",
 		"Profile:",
 		`level: ${profile.level ? levelName(profile.level) : "not set"}`,
-		`target locations: ${list(profile.targetLocations)}`,
+		// Place labels hold commas ("London, United Kingdom").
+		`target locations: ${list(profile.targetLocations, " / ")}`,
 		`stack: ${list(profile.stack)}`,
 		`Probe Topics: ${probeTopicLines(profile.probeTopics).join("; ")}`,
 		...(profile.floorGbp !== null

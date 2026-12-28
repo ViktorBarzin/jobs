@@ -9,6 +9,14 @@ import {
 } from "./fixtures";
 
 /**
+ * Seeded Roles have no Places until `roles.match-places` runs, as after
+ * the migration that added them (`jobs.place-match`).
+ */
+async function matchPlaces(): Promise<void> {
+	expect((await runJob("roles.match-places")).state).toBe("completed");
+}
+
+/**
  * Roles (quickstart Q10): the catalogue ranked for the Profile, Add company
  * through to a collect.ats run against the fixture boards, and the Admin's
  * Job Sources screen. Other specs share this database, so each test finds
@@ -19,7 +27,6 @@ async function seedRole(input: {
 	company: string;
 	title: string;
 	location: string;
-	bucket: string;
 	level: string;
 	remote: string | null;
 	hoursAgo: number;
@@ -33,17 +40,16 @@ async function seedRole(input: {
 				on conflict (slug) do update set display_name = excluded.display_name
 				returning id
 			)
-			insert into roles (company_id, job_source_id, external_id, title, location, location_bucket,
+			insert into roles (company_id, job_source_id, external_id, title, location,
 				remote_policy, level, apply_url, pay_min, pay_max, pay_currency, dedup_key, first_seen_at, last_seen_at)
-			select c.id, s.id, $1, $3, $4, $5, $6, $7, $8, $9, $10, $11, substr(md5($1), 1, 16),
-				now() - make_interval(hours => $12), now()
+			select c.id, s.id, $1, $3, $4, $5, $6, $7, $8, $9, $10, substr(md5($1), 1, 16),
+				now() - make_interval(hours => $11), now()
 			from c, job_sources s where s.slug = 'greenhouse'`,
 		params: [
 			slug,
 			input.company,
 			input.title,
 			input.location,
-			input.bucket,
 			input.remote,
 			input.level,
 			applyUrl,
@@ -56,19 +62,18 @@ async function seedRole(input: {
 	return applyUrl;
 }
 
-test("jobs.rank-by-profile: a Profile of senior + london sees London senior Roles first, each with its apply link", async ({
+test("jobs.rank-by-profile, jobs.place-match: a Profile of senior + London sees London senior Roles first, each with its apply link", async ({
 	browser,
 }) => {
 	const sub = await onboardUser("ranker@example.com", { llm: "own" });
 	await call("/sql", {
-		query: `update profiles set level = 'senior', target_locations = '{london}' where user_sub = $1`,
+		query: `update profiles set level = 'senior', target_places = '{city:2643743}' where user_sub = $1`,
 		params: [sub],
 	});
 	const alpha = await seedRole({
 		company: "Zebrafin Alpha",
 		title: "Senior Platform Engineer",
 		location: "London, UK",
-		bucket: "london",
 		level: "senior",
 		remote: "hybrid",
 		hoursAgo: 2,
@@ -78,7 +83,6 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 		company: "Zebrafin Epsilon",
 		title: "Senior Backend Engineer",
 		location: "London",
-		bucket: "london",
 		level: "senior",
 		remote: null,
 		hoursAgo: 30,
@@ -87,7 +91,6 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 		company: "Zebrafin Beta",
 		title: "Staff Engineer",
 		location: "London",
-		bucket: "london",
 		level: "staff",
 		remote: "onsite",
 		hoursAgo: 1,
@@ -96,7 +99,6 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 		company: "Zebrafin Delta",
 		title: "Engineer",
 		location: "Remote",
-		bucket: "remote_global",
 		level: "mid",
 		remote: "remote",
 		hoursAgo: 5,
@@ -105,11 +107,11 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 		company: "Zebrafin Gamma",
 		title: "Senior Engineer",
 		location: "Berlin, Germany",
-		bucket: "berlin",
 		level: "senior",
 		remote: null,
 		hoursAgo: 1,
 	});
+	await matchPlaces();
 
 	const page = await signedInPage(browser, "ranker@example.com", "/roles");
 	const errors = collectErrors(page);
@@ -119,12 +121,11 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 	).toBeVisible();
 	await page.getByLabel("Search").fill("Zebrafin");
 	const rows = page.getByTestId("role-row");
-	await expect(rows).toHaveCount(4);
+	await expect(rows).toHaveCount(3);
 	await expect(rows.getByTestId("role-company")).toHaveText([
 		"Zebrafin Alpha",
 		"Zebrafin Epsilon",
 		"Zebrafin Beta",
-		"Zebrafin Delta",
 	]);
 	const first = rows.first();
 	await expect(first.getByTestId("role-title")).toHaveText(
@@ -138,10 +139,77 @@ test("jobs.rank-by-profile: a Profile of senior + london sees London senior Role
 	await expect(apply).toHaveAttribute("href", alpha);
 	await expect(apply).toHaveAttribute("target", "_blank");
 	await expect(rows.nth(1).getByTestId("role-pay")).toHaveText("not stated");
-	// Berlin is outside the Profile's locations until "Any location".
+	// Berlin and the remote Role are outside the Profile's Places until "Any location".
 	await page.getByLabel("Location").selectOption("any");
 	await expect(rows).toHaveCount(5);
 	await expect(page.getByText("Zebrafin Gamma")).toBeVisible();
+	expect(errors).toEqual([]);
+});
+
+test("jobs.place-match (US1 scenario 15): on a phone, choosing Zurich and Remote, Switzerland shows the Roles in Zurich and the remote ones open to Switzerland, however spelled", async ({
+	browser,
+}) => {
+	await onboardUser("zurich-roles@example.com", { llm: "own" });
+	for (const [company, location, remote, hoursAgo] of [
+		["Quokka Umlaut", "Zürich", null, 1],
+		["Quokka Coded", "Zurich, CH", "hybrid", 2],
+		["Quokka Remote", "Remote (Switzerland)", "remote", 3],
+		["Quokka Geneva", "Geneva, Switzerland", null, 1],
+		["Quokka Hybrid", "Hybrid", "hybrid", 1],
+	] as const)
+		await seedRole({
+			company,
+			title: "Senior Engineer",
+			location,
+			level: "senior",
+			remote,
+			hoursAgo,
+		});
+	await matchPlaces();
+
+	const page = await signedInPage(
+		browser,
+		"zurich-roles@example.com",
+		"/roles",
+	);
+	const errors = collectErrors(page);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.getByTestId("roles-filters-open").click();
+	await page.getByLabel("Search").fill("Quokka");
+	await page.getByLabel("Location").selectOption("places");
+	const field = page.getByTestId("roles-places");
+	await field.getByLabel("Places", { exact: true }).fill("zur");
+	const zurich = field.getByRole("option", { name: /^Zürich, Switzerland/ });
+	// profile.location-search: rows a thumb can hit.
+	expect((await zurich.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+	await zurich.click();
+	await field.getByLabel("Places", { exact: true }).fill("remote swi");
+	await field.getByRole("option", { name: /^Remote, Switzerland/ }).click();
+	const chips = field.getByTestId("place-chip");
+	await expect(chips).toHaveText([
+		"Zürich, Switzerland×",
+		"Remote, Switzerland×",
+	]);
+	const remove = field.getByRole("button", {
+		name: "Remove Zürich, Switzerland",
+	});
+	expect((await remove.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+	await expect(field).toContainText("Places from GeoNames");
+	const overflow = await page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth,
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
+	await page.getByRole("button", { name: "Show Roles" }).click();
+
+	const rows = page.getByTestId("role-row");
+	await expect(rows).toHaveCount(3);
+	await expect(rows.getByTestId("role-company")).toHaveText([
+		"Quokka Umlaut",
+		"Quokka Coded",
+		"Quokka Remote",
+	]);
 	expect(errors).toEqual([]);
 });
 

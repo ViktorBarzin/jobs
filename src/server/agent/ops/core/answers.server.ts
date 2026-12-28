@@ -61,11 +61,22 @@ export const meAnswer = z.object({
 	gmailConnect: z.enum(["open", "full", "off"]),
 });
 
+/** A Place (`profile.location-search`). */
+export const placeAnswer = z.object({
+	id: z
+		.string()
+		.describe("e.g. city:2643743, country:CH, remote:GB, remote:EU"),
+	kind: z.enum(["city", "country", "remote"]),
+	label: z.string().describe('e.g. "London, United Kingdom", "Remote, EU"'),
+});
+
 export const profileAnswer = z.object({
 	level: z.enum(LEVEL_SLUGS).nullable(),
 	currentPayGbp: z.number().nullable(),
 	floorGbp: z.number().nullable(),
-	targetLocations: z.array(z.string()),
+	targetPlaces: z
+		.array(placeAnswer)
+		.describe("Target locations; search_places finds Place ids."),
 	stack: z.array(z.string()),
 	probeTemplate: z.string(),
 	digestEnabled: z.boolean(),

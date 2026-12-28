@@ -22,4 +22,5 @@ export const SCHEDULES: readonly ScheduleDef[] = [
 	{ queue: "collect.levels_fyi", cron: "30 5 * * 0", tz: "UTC" },
 	{ queue: "collect.uk_surveys", cron: "0 6 1 * *", tz: "UTC" },
 	{ queue: "maintenance.sweep", cron: "15 3 * * *", tz: "UTC" },
+	{ queue: "roles.match-places", cron: "*/10 * * * *", tz: "UTC" },
 ];

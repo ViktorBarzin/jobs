@@ -28,6 +28,7 @@ Written once, in the transaction that first stores the extract (`fit.set-once`).
 | `kind` | existing | gains `decline` (`fit.decline-draft`) |
 | `auto_send_at` | timestamptz null | set: a scheduled Auto Probe; null: needs Approval. Kept after the send |
 | `sent_by` | varchar(12) null | `approval` or `auto_probe`, set on the move to `sending` |
+| `source` | varchar(8) null | spec 001 data-model.md; only `model` may be scheduled or sent as an Auto Probe (`autoprobe.model-text`) |
 
 Partial index `drafts_auto_due` on `(user_sub, auto_send_at)` where `auto_send_at is not null`.
 
@@ -50,7 +51,7 @@ waiting (auto_send_at set) --Cancel, switch off, new recruiter mail, recheck fai
 | `user_sub` | varchar(255) | partial unique on `user_sub` where `state in ('asking','thinking','proposed','failed')` (`interview.resume`) |
 | `state` | varchar(10) | `thinking`, `asking`, `proposed`, `failed`, `saved`, `abandoned` |
 | `rounds` | jsonb not null default `[]` | `[{ questions: Question[], answers: Answer[] \| null }]` (contracts/interview.md) |
-| `proposal` | jsonb null | `{ brief, profile: { level?, floorGbp?, targetLocations?, stack? } }` |
+| `proposal` | jsonb null | `{ brief, profile: { level?, floorGbp?, targetPlaces?: { id, kind, label }[], stack?, probeTopics? } }` (contracts/interview.md); proposals stored before Places hold `targetLocations` instead, which the editor ignores |
 | `error` | text null | LLM error class and message |
 | `created_at`, `updated_at` | timestamptz | |
 

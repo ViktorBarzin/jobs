@@ -32,7 +32,7 @@ Not a fit: crypto or web3, gambling or betting, defence or weapons, contract or 
 /** The Profile facts sent with it: never the Floor or current pay. */
 export const VIKTOR_PROFILE: FitProfile = {
 	level: "staff",
-	targetLocations: ["london", "remote_uk"],
+	targetLocations: ["London, United Kingdom", "Remote, United Kingdom"],
 	stack: [],
 };
 

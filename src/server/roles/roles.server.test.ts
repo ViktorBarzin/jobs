@@ -28,6 +28,8 @@ import {
 	type TestDb,
 	testAdminUrl,
 } from "../fakes/test-database.server";
+import { matchPlaces } from "../places/match";
+import { loadPlaceIndex } from "../places/match.server";
 import {
 	collectAts,
 	collectHn,
@@ -76,23 +78,24 @@ function context(): SourceContext {
 	};
 }
 
+const LONDON = "city:2643743";
+
 async function profile(
 	sub: string,
 	level: string | null,
-	targetLocations: string[] = [],
+	targetPlaces: string[] = [],
 	stack: string[] = [],
 ) {
 	await database.db
 		.insert(profiles)
-		.values({ userSub: sub, level, targetLocations, stack });
+		.values({ userSub: sub, level, targetPlaces, stack });
 }
 
-/** A Role written straight to the table, for ranking cases. */
+/** A Role written straight to the table, for ranking cases, matched to its Places as at ingest. */
 async function seedRole(input: {
 	company: string;
 	title: string;
 	location: string;
-	bucket: string;
 	level: string;
 	remote?: "remote" | "hybrid" | "onsite" | null;
 	daysAgo?: number;
@@ -120,8 +123,12 @@ async function seedRole(input: {
 		externalId: `${slug}-${input.title}-${input.location}`,
 		title: input.title,
 		location: input.location,
-		locationBucket: input.bucket,
 		remotePolicy: input.remote ?? null,
+		placeIds: matchPlaces(
+			await loadPlaceIndex(database.db),
+			input.location,
+			input.remote ?? null,
+		),
 		level: input.level,
 		applyUrl: `https://jobs.example/${slug}/${encodeURIComponent(input.title)}`,
 		description: input.description ?? null,
@@ -168,7 +175,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Acme",
 			title: "Backend Engineer",
 			location: "London",
-			bucket: "london",
 			level: "mid",
 			daysAgo: 3,
 		});
@@ -176,7 +182,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Acme",
 			title: "Senior Backend Engineer",
 			location: "London, UK",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 1,
 			pay: { min: 120000, max: 140000, currency: "GBP" },
@@ -192,13 +197,12 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 		});
 	});
 
-	test("jobs.rank-by-profile: senior + london sees London senior Roles first, remote kept, others filtered", async () => {
-		await profile("viktor", "senior", ["london"], ["kubernetes"]);
+	test("jobs.rank-by-profile, jobs.place-match: senior + London sees London senior Roles first; Berlin and remote Roles are filtered out", async () => {
+		await profile("viktor", "senior", [LONDON], ["kubernetes"]);
 		await seedRole({
 			company: "Helix",
 			title: "Staff Engineer",
 			location: "London",
-			bucket: "london",
 			level: "staff",
 			daysAgo: 0,
 		});
@@ -206,7 +210,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Wave",
 			title: "Senior Engineer",
 			location: "London",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 5,
 		});
@@ -214,7 +217,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Kite",
 			title: "Senior Platform Engineer",
 			location: "London",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 6,
 			description: "Kubernetes everywhere",
@@ -223,14 +225,12 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Berlin Co",
 			title: "Senior Engineer",
 			location: "Berlin",
-			bucket: "berlin",
 			level: "senior",
 		});
 		await seedRole({
 			company: "Remote Co",
 			title: "Engineer",
 			location: "Remote",
-			bucket: "remote_global",
 			level: "mid",
 			remote: "remote",
 			daysAgo: 1,
@@ -239,7 +239,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Grad Co",
 			title: "Graduate Engineer",
 			location: "London",
-			bucket: "london",
 			level: "entry",
 			daysAgo: 0,
 		});
@@ -249,9 +248,8 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			// Level distance 0; stack overlap breaks the tie, then newest.
 			"Kite",
 			"Wave",
-			// Distance 20 (staff, mid), newest first.
+			// Distance 20 (staff), newest first.
 			"Helix",
-			"Remote Co",
 			// Distance 40.
 			"Grad Co",
 		]);
@@ -266,6 +264,7 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 		expect(staff.roles.map((r) => r.company)).toEqual(["Helix"]);
 		const remote = await listRolesFor(database.db, "viktor", {
 			remoteOnly: true,
+			locations: [],
 		});
 		expect(remote.roles.map((r) => r.company)).toEqual(["Remote Co"]);
 		const search = await listRolesFor(database.db, "viktor", { q: "platform" });
@@ -274,13 +273,81 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 		expect(byCompany.roles.map((r) => r.company)).toEqual(["Helix"]);
 	});
 
+	test("jobs.place-match (US1 scenario 15): with targets Zurich and Remote, Switzerland, office or hybrid Roles in Zurich and remote Roles open to Switzerland match, however spelled; Roles with no Place do not", async () => {
+		await profile("zurich", "senior", ["city:2657896", "remote:CH"]);
+		const seeds: [string, string, "remote" | "hybrid" | null][] = [
+			["Umlaut", "Zürich", null],
+			["Coded", "Zurich, CH", "hybrid"],
+			["Swiss Remote", "Remote (Switzerland)", "remote"],
+			["Emea Remote", "Remote - EMEA", "remote"],
+			["Anywhere", "Remote", "remote"],
+			["Geneva Co", "Geneva, Switzerland", null],
+			["German Remote", "Remote (Germany)", "remote"],
+			["Swiss Country", "Switzerland", null],
+			["Hybrid Only", "Hybrid", "hybrid"],
+			["Distributed Co", "Distributed", null],
+			["Blank", "", null],
+		];
+		for (const [company, location, remote] of seeds)
+			await seedRole({
+				company,
+				title: "Senior Engineer",
+				location,
+				level: "senior",
+				remote,
+			});
+		const page = await listRolesFor(database.db, "zurich", {});
+		expect(page.roles.map((r) => r.company).sort()).toEqual(
+			["Anywhere", "Coded", "Emea Remote", "Swiss Remote", "Umlaut"].sort(),
+		);
+	});
+
+	test("jobs.place-match: a country target takes office Roles in any of its cities, not remote ones; an explicit filter uses the same Places; an unmatched Role matches nothing", async () => {
+		await profile("us", "senior", ["country:US"]);
+		const seeds: [string, string, "remote" | null][] = [
+			["Nyc", "New York, NY", null],
+			["Menlo", "US-CA-Menlo Park", null],
+			["Us Remote", "Remote, US", "remote"],
+			["London Co", "London", null],
+		];
+		for (const [company, location, remote] of seeds)
+			await seedRole({
+				company,
+				title: "Senior Engineer",
+				location,
+				level: "senior",
+				remote,
+			});
+		await seedRole({
+			company: "Unmatched",
+			title: "Senior Engineer",
+			location: "New York, NY",
+			level: "senior",
+		});
+		await database.db.execute(
+			sql`update roles set place_ids = null where company_id = (select id from companies where slug = 'unmatched')`,
+		);
+		const page = await listRolesFor(database.db, "us", {});
+		expect(page.roles.map((r) => r.company).sort()).toEqual(["Menlo", "Nyc"]);
+		const remoteUs = await listRolesFor(database.db, "us", {
+			locations: ["remote:US"],
+		});
+		expect(remoteUs.roles.map((r) => r.company)).toEqual(["Us Remote"]);
+		const london = await listRolesFor(database.db, "us", {
+			locations: [LONDON, "city:5128581"],
+		});
+		expect(london.roles.map((r) => r.company).sort()).toEqual([
+			"London Co",
+			"Nyc",
+		]);
+	});
+
 	test("jobs.shared-catalogue: every User reads the same Roles; a User with no Profile sees all, newest first", async () => {
-		await profile("a", "senior", ["london"]);
+		await profile("a", "senior", [LONDON]);
 		await seedRole({
 			company: "Wave",
 			title: "Senior Engineer",
 			location: "London",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 2,
 		});
@@ -288,7 +355,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Berlin Co",
 			title: "Engineer",
 			location: "Berlin",
-			bucket: "berlin",
 			level: "mid",
 			daysAgo: 1,
 		});
@@ -308,7 +374,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Usa",
 			title: "Engineer",
 			location: "Remote",
-			bucket: "remote_global",
 			level: "mid",
 			pay: { min: 200000, max: 250000, currency: "USD" },
 		});
@@ -316,7 +381,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 			company: "Chf",
 			title: "Engineer",
 			location: "Zurich",
-			bucket: "zurich",
 			level: "mid",
 			pay: { min: 150000, max: 150000, currency: "CHF" },
 		});
@@ -346,7 +410,6 @@ describe.skipIf(!testAdminUrl)("listJobs", () => {
 				company: `Co ${i}`,
 				title: "Engineer",
 				location: "London",
-				bucket: "london",
 				level: "mid",
 				daysAgo: i,
 			});
@@ -444,12 +507,11 @@ describe.skipIf(!testAdminUrl)("addCompany", () => {
 
 describe.skipIf(!testAdminUrl)("RolesSeam and notices", () => {
 	test("jobs.rank-by-profile: the Digest gets Roles first seen since, filtered and ranked, at most limit", async () => {
-		await profile("d", "senior", ["london"]);
+		await profile("d", "senior", [LONDON]);
 		await seedRole({
 			company: "Old",
 			title: "Senior Engineer",
 			location: "London",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 3,
 		});
@@ -457,7 +519,6 @@ describe.skipIf(!testAdminUrl)("RolesSeam and notices", () => {
 			company: "New",
 			title: "Senior Engineer",
 			location: "London",
-			bucket: "london",
 			level: "senior",
 			daysAgo: 0,
 			pay: { min: 120000, max: 140000, currency: "GBP" },
@@ -466,7 +527,6 @@ describe.skipIf(!testAdminUrl)("RolesSeam and notices", () => {
 			company: "Berlin",
 			title: "Senior Engineer",
 			location: "Berlin",
-			bucket: "berlin",
 			level: "senior",
 			daysAgo: 0,
 		});
@@ -474,7 +534,6 @@ describe.skipIf(!testAdminUrl)("RolesSeam and notices", () => {
 			company: "Staffy",
 			title: "Staff Engineer",
 			location: "London",
-			bucket: "london",
 			level: "staff",
 			daysAgo: 0,
 		});

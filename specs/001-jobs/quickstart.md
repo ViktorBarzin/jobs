@@ -46,8 +46,9 @@ The dev user is a member and the Admin. Non-admin scenarios seed a second `sub` 
 
 ### Q1. Probe Reply within one poll (US1)
 
-IDs: `triage.recruiter-detect`, `triage.extract-fields`, `mailbox.poll`, `outcome.probe-within-10min`, `draft.probe-topics`, `draft.probe-template`, `draft.topics-placeholder`.
-- e2e: non-admin User with an LLM Key and IMAP mailbox; drop `agency-band-gbp.eml`; run `mailbox.poll` once. Expect one "Waiting" thread with company, role, level, location and band; the Draft is the Profile template with the recruiter's first name and role; no yes or no.
+IDs: `triage.recruiter-detect`, `triage.extract-fields`, `mailbox.poll`, `outcome.probe-within-10min`, `draft.probe-asks-open`, `draft.probe-model-written`, `draft.probe-refusals`, `draft.probe-template`, `draft.topics-placeholder`.
+- e2e: non-admin User with an LLM Key and IMAP mailbox; drop `agency-band-gbp.eml`; run `mailbox.poll` once. Expect one "Waiting" thread with company, role, level, location and band; the Draft is the model's Probe Reply (fixture), opening with the recruiter's first name and asking only the Probe Topics the mail left open; no yes or no.
+- bun: the probe request carries the first name, template, Probe Topics, Brief and mail and none of the Profile; a model text with a link, an email address or a phone number is written once more, then the filled template is the Draft (US1 scenario 14).
 
 ### Q2. Send, edit, ignore (US1 scenarios 2 to 4)
 

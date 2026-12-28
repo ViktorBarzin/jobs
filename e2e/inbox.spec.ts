@@ -223,7 +223,7 @@ async function openThread(page: Page, seeded: Seeded) {
 	);
 }
 
-test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: the Inbox shows the thread's fields and a Probe Reply from the template", async ({
+test("triage.extract-fields, draft.probe-model-written, draft.probe-asks-open, outcome.probe-within-10min: the Inbox shows the thread's fields and the model's Probe Reply, which asks only what the mail left open", async ({
 	browser,
 }) => {
 	const seeded = await seedProbe("q1-inbox@example.com", "agency-band-gbp");
@@ -246,14 +246,18 @@ test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: the
 	await expect(view).toContainText("Hybrid");
 	const draft = page.getByTestId("draft-body");
 	await expect(draft).toContainText(
-		"Thank you for getting in touch about Senior Platform Engineer at Helix Payments",
+		"Thank you for reaching out about the Senior Platform Engineer role at Helix Payments",
 	);
-	await expect(draft).toContainText(
-		"the pay band for the level: base, bonus and equity",
-	);
+	// The mail states the base, the level and the place: only the bonus and
+	// equity are open (US1 scenario 13).
+	await expect(draft).toContainText("the bonus and equity for the level");
+	await expect(draft).not.toContainText("the pay band for the level");
 	await expect(
 		page.getByTestId("draft-checks").locator("li[data-ok=true]"),
 	).toHaveCount(3);
+	await expect(page.getByTestId("draft-checks")).toContainText(
+		"asks what the mail left open, commits to nothing",
+	);
 	// research.on-demand, inbox.thread-actions: Company Research is in the
 	// action row; Draft reply and Decline wait while the Probe Reply is open.
 	const actions = page.getByTestId("thread-actions");
@@ -263,7 +267,7 @@ test("triage.extract-fields, draft.probe-topics, outcome.probe-within-10min: the
 	expect(errors).toEqual([]);
 });
 
-test("profile.probe-topics, draft.topics-placeholder: a topic ticked and an own line added in Settings become bullets in the next Probe Reply", async ({
+test("profile.probe-topics, draft.probe-asks-open: a topic ticked and an own line added in Settings reach the model, and the next Probe Reply asks about them", async ({
 	browser,
 }) => {
 	const username = "topics-probe@example.com";
@@ -281,26 +285,22 @@ test("profile.probe-topics, draft.topics-placeholder: a topic ticked and an own 
 	const seeded = await seedProbeFor(sub, username);
 	await openThread(settings, seeded);
 	const draft = settings.getByTestId("draft-body");
-	// The ticked topics in catalogue order, then the own line, one bullet each.
-	await expect(draft).toContainText(
-		"the pay band for the level: base, bonus and equity",
-	);
 	await expect(draft).toContainText("who the role reports to");
 	await expect(draft).toContainText("whether the team works in Rust");
-	const [row] = await sql<{ body: string }>(
-		`select body_generated as body from drafts where id = $1`,
+	// The model was given every topic, the new tick and own line among them
+	// (the fixture answers only that list); the mail names the level and the
+	// city, so the Probe Reply asks the rest, one bullet each.
+	const [row] = await sql<{ body: string; source: string }>(
+		`select body_generated as body, source from drafts where id = $1`,
 		[seeded.draftId],
 	);
-	expect(row?.body).toContain(
-		[
-			"- the pay band for the level: base, bonus and equity",
-			"- the level",
-			"- location and the office or remote policy",
-			"- who the role reports to",
-			"- whether the team works in Rust",
-		].join("\n"),
-	);
-	expect(row?.body).not.toContain("{topics}");
+	expect(row?.source).toBe("model");
+	expect(row?.body.split("\n").filter((l) => l.startsWith("- "))).toEqual([
+		"- the pay band for the level, with base, bonus and equity",
+		"- the office or remote policy",
+		"- who the role reports to",
+		"- whether the team works in Rust",
+	]);
 	expect(errors).toEqual([]);
 });
 
@@ -318,7 +318,7 @@ test("draft.send-in-thread, outcome.approve-in-one-tap: one tap on Send at 1280 
 	const sent = await nextSent(before);
 	expectInThread(sent.raw, seeded);
 	expect(body(sent.raw)).toContain(
-		"Thank you for getting in touch about Staff Backend Engineer at Corvid Analytics",
+		"Thank you for reaching out about the Staff Backend Engineer role at Corvid Analytics",
 	);
 	expect(await draftState(seeded.draftId)).toBe("sent");
 	const [thread] = await sql<{ state: string }>(
@@ -576,7 +576,7 @@ test("inbox.thread-actions, draft.on-request: with no Draft open, Draft reply wr
 	await page.getByTestId("draft-reply").click();
 	await expect(page.getByTestId("draft")).toContainText("Probe Reply");
 	await expect(page.getByTestId("draft-body")).toContainText(
-		"Thank you for getting in touch about Staff Backend Engineer at Corvid Analytics",
+		"Thank you for reaching out about the Staff Backend Engineer role at Corvid Analytics",
 	);
 	await expect(page.getByTestId("draft-reply")).toHaveCount(0);
 	await expectDraftAboveMail(page);
