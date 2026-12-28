@@ -25,4 +25,4 @@ Tests: `TEST_DATABASE_URL=<admin url> bun run test` (each test makes and drops i
 
 On Cloud, every push to `master` builds and deploys, with no infra steps (AGENTS.md, "On Cloud"). On the homelab cluster, follow [docs/new-app.md](docs/new-app.md).
 
-The app started from `viktor/app-template`, generated from `template/` in [viktor/app-kit](https://forgejo.viktorbarzin.me/viktor/app-kit). `bunfig.toml` points the `@viktorbarzin` scope at Forgejo's npm registry.
+The app started from `viktor/app-template`, generated from `template/` in [viktor/app-stack](https://forgejo.viktorbarzin.me/viktor/app-stack). `bunfig.toml` points the `@viktorbarzin` scope at Forgejo's npm registry.
