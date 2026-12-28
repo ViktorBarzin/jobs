@@ -1,12 +1,13 @@
 /**
  * Company Research on the Recruiter Thread screen (`research.on-demand`,
- * `research.cache-24h`): a button that asks for the report, the report
+ * `research.cache-24h`, `inbox.thread-actions`). `useCompanyResearch` is
+ * the one owner of the research query and the ask; the thread's action row
+ * shows `ResearchAsk`, and `ResearchPanel` under the row shows the report
  * while it runs and once it is done, reused for 24 hours.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 
-import { Button } from "#/components/ui/button";
+import { ROW_BUTTON } from "#/components/inbox/thread-actions";
 import { researchKeys } from "#/lib/query-keys";
 import {
 	getResearch,
@@ -24,63 +25,67 @@ function isFresh(report: Report): boolean {
 	return Date.now() - new Date(report.createdAt).getTime() < DAY_MS;
 }
 
-export function ResearchPanel({ threadId }: { threadId: string }) {
+export type CompanyResearch = ReturnType<typeof useCompanyResearch>;
+
+export function useCompanyResearch(threadId: string) {
 	const queryClient = useQueryClient();
 	const queryKey = researchKeys.thread(threadId);
-	const research = useQuery({
+	const query = useQuery({
 		queryKey,
 		queryFn: () => getResearch({ data: { threadId } }),
 		// The worker publishes when the report is done; polling covers a tab
 		// with realtime off.
-		refetchInterval: (query) =>
-			query.state.data?.report?.state === "running" ? POLL_MS : false,
+		refetchInterval: (q) =>
+			q.state.data?.report?.state === "running" ? POLL_MS : false,
 	});
 	const ask = useMutation({
 		mutationFn: () => requestResearch({ data: { threadId } }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey }),
 	});
+	return { threadId, query, ask };
+}
 
-	let body: ReactNode;
-	if (research.isPending) body = <p className="text-sm text-mut">Loading...</p>;
-	else if (research.isError)
-		body = <p role="alert">Could not load Company Research.</p>;
-	else if (research.data.company === null)
-		body = <p className="text-sm text-mut">No company named yet.</p>;
-	else {
-		const { company, report } = research.data;
-		const running = report?.state === "running" || ask.isPending;
-		const canAsk = !running && !(report?.state === "done" && isFresh(report));
-		body = (
-			<>
-				{report?.state === "done" && report.markdown ? (
-					<ReportBody markdown={report.markdown} createdAt={report.createdAt} />
-				) : null}
-				{report?.state === "failed" && !ask.isPending ? (
-					<p role="alert" className="text-sm text-bad">
-						Company Research failed: {report.error ?? "unknown error"}
-					</p>
-				) : null}
-				{running ? (
-					<output className="text-sm text-mut">Researching {company}...</output>
-				) : null}
-				{ask.isError ? (
-					<p role="alert" className="text-sm text-bad">
-						{ask.error instanceof Error
-							? ask.error.message
-							: "Could not start Company Research."}
-					</p>
-				) : null}
-				{canAsk ? (
-					<div className="flex flex-wrap items-center gap-3">
-						<Button onClick={() => ask.mutate()} data-testid="research-ask">
-							{report ? "Research again" : `Research ${company}`}
-						</Button>
-					</div>
-				) : null}
-			</>
+/** "Research <company>" or "Research again"; null while it runs or while a fresh report exists. */
+export function ResearchAsk({ research }: { research: CompanyResearch }) {
+	const { query, ask } = research;
+	if (!query.data || query.data.company === null) return null;
+	const { company, report } = query.data;
+	const running = report?.state === "running" || ask.isPending;
+	if (running || (report?.state === "done" && isFresh(report))) return null;
+	return (
+		<button
+			type="button"
+			className={ROW_BUTTON}
+			onClick={() => ask.mutate()}
+			data-testid="research-ask"
+		>
+			{report ? "Research again" : `Research ${company}`}
+		</button>
+	);
+}
+
+/** The report, its progress or its error; nothing until there is one. */
+export function ResearchPanel({ research }: { research: CompanyResearch }) {
+	const { query, ask, threadId } = research;
+	if (query.isPending) return null;
+	const askError = ask.isError ? (
+		<p role="alert" className="text-sm text-bad">
+			{ask.error instanceof Error
+				? ask.error.message
+				: "Could not start Company Research."}
+		</p>
+	) : null;
+	if (query.isError)
+		return (
+			<p role="alert" className="mt-5 text-sm text-bad">
+				Could not load Company Research.
+			</p>
 		);
-	}
-
+	const { company, report } = query.data;
+	const running = report?.state === "running" || ask.isPending;
+	const done = report?.state === "done" && report.markdown ? report : null;
+	const failed = report?.state === "failed" && !ask.isPending ? report : null;
+	if (!done && !failed && !running && !askError) return null;
 	return (
 		<section
 			className="mt-5 rounded-card border border-line bg-paper p-4 desk:p-5"
@@ -90,7 +95,20 @@ export function ResearchPanel({ threadId }: { threadId: string }) {
 			<h3 id={`research-${threadId}`} className="mb-3">
 				Company Research
 			</h3>
-			<div className="flex flex-col gap-3">{body}</div>
+			<div className="flex flex-col gap-3">
+				{done?.markdown ? (
+					<ReportBody markdown={done.markdown} createdAt={done.createdAt} />
+				) : null}
+				{failed ? (
+					<p role="alert" className="text-sm text-bad">
+						Company Research failed: {failed.error ?? "unknown error"}
+					</p>
+				) : null}
+				{running ? (
+					<output className="text-sm text-mut">Researching {company}...</output>
+				) : null}
+				{askError}
+			</div>
 		</section>
 	);
 }

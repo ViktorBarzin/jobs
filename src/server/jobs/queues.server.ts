@@ -13,10 +13,14 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 
+/** What the User asked `thread.draft` for (`draft.on-request`): the Draft new mail gets, or a decline. */
+export const draftRequestKind = z.enum(["reply", "decline"]);
+
 const PAYLOADS = {
 	"mailbox.poll-all": empty,
 	"mailbox.poll": z.object({ mailboxId: z.uuid() }),
 	"thread.process": z.object({ threadId: z.uuid(), messageId: z.uuid() }),
+	"thread.draft": z.object({ threadId: z.uuid(), kind: draftRequestKind }),
 	"history.scan": z.object({ mailboxId: z.uuid() }),
 	"draft.send": z.object({ draftId: z.uuid() }),
 	"draft.reconcile": empty,
@@ -86,6 +90,16 @@ export const QUEUES: { [Q in QueueName]: QueueDef<Q> } = {
 		singletonKey: (d) => `${d.threadId}:${d.messageId}`,
 		group: (d) => d.threadId,
 		localConcurrency: 4,
+		expireInSeconds: 30 * MINUTE,
+	},
+	/**
+	 * Keyed per thread, so a double tap makes one job; the drafts' unique
+	 * open Draft per thread stops a second Draft beside `thread.process`.
+	 */
+	"thread.draft": {
+		policy: "exclusive",
+		singletonKey: (d) => d.threadId,
+		localConcurrency: 2,
 		expireInSeconds: 30 * MINUTE,
 	},
 	/** Resumes from `history_cursor`, so an expired run loses one page at most. */

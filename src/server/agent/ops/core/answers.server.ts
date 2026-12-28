@@ -272,6 +272,11 @@ export const undoAnswer = z.union([
 	z.object({ ok: z.literal(false), reason: z.literal("too_late") }),
 ]);
 
+export const requestDraftAnswer = z.union([
+	ok,
+	z.object({ ok: z.literal(false), reason: z.literal("draft_open") }),
+]);
+
 export const cancelAutoProbeAnswer = z.union([
 	ok,
 	z.object({ ok: z.literal(false), reason: z.literal("not_scheduled") }),

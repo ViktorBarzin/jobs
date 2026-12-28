@@ -24,9 +24,12 @@ import {
 	type InboxPage,
 	ignoreDraftFor,
 	inboxPage,
+	type RequestDraftResult,
+	requestDraftFor,
 	type ThreadDetail,
 	undoDraftFor,
 } from "../../../inbox/inbox.server";
+import { draftRequestKind } from "../../../jobs/queues.server";
 import { hasLlm } from "../../../me.server";
 import {
 	type ResearchView,
@@ -41,6 +44,7 @@ import {
 	draftChecksAnswer,
 	ignoreAnswer,
 	inboxPageAnswer,
+	requestDraftAnswer,
 	requestResearchAnswer,
 	researchAnswer,
 	threadDetailAnswer,
@@ -170,6 +174,23 @@ export const cancelAutoProbeOperation = defineOperation({
 		cancelAutoProbeFor(ctx.db, ctx.caller.sub, input.draftId),
 });
 
+export const requestDraftOperation = defineOperation({
+	name: "request_draft",
+	method: "POST",
+	path: "/threads/{threadId}/draft",
+	scope: "full",
+	summary:
+		"Ask for a Draft on a thread with no open Draft: kind reply is the Draft new mail would get, kind decline a polite decline.",
+	description:
+		"The Draft is written in the background and waits for Approval: read it with get_thread. Refused with reason draft_open while the thread has an open Draft; 409 no_llm_key without an LLM Key, 409 llm_stopped while the LLM run is stopped.",
+	webFunction: "requestDraft",
+	annotations: {},
+	input: z.object({ threadId: z.uuid(), kind: draftRequestKind }),
+	output: answerOf<RequestDraftResult>()(requestDraftAnswer),
+	run: (ctx, input) =>
+		requestDraftFor(ctx.db, ctx.caller.user, input, ctx.jobs),
+});
+
 export const getResearchOperation = defineOperation({
 	name: "get_research",
 	method: "GET",
@@ -220,6 +241,7 @@ export const inboxOperations = [
 	ignoreDraftOperation,
 	undoDraftOperation,
 	cancelAutoProbeOperation,
+	requestDraftOperation,
 	getResearchOperation,
 	requestResearchOperation,
 ] as const;

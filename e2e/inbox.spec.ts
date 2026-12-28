@@ -3,8 +3,10 @@
  * recruiter mail filed in a Recruiter Thread is processed by the worker's
  * real `thread.process` against the fixture LLM, the Draft is sent with one
  * tap at 1280 and 390 px, and the fixture SMTP server holds the reply in
- * the recruiter's thread. The mail is filed by SQL as the mailboxes unit
- * would file it, so this spec depends on no other unit.
+ * the recruiter's thread. Draft reply and Decline on a thread with no
+ * Draft open go through the worker's real `thread.draft`. The mail is
+ * filed by SQL as the mailboxes unit would file it, so this spec depends
+ * on no other unit.
  */
 import { createCipheriv, createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -243,10 +245,12 @@ test("triage.extract-fields, draft.probe-content, outcome.probe-within-10min: th
 	await expect(
 		page.getByTestId("draft-checks").locator("li[data-ok=true]"),
 	).toHaveCount(3);
-	// research.on-demand: the Company Research panel is mounted on the thread.
-	await expect(
-		page.getByTestId("thread-research").getByTestId("research-ask"),
-	).toBeVisible();
+	// research.on-demand, inbox.thread-actions: Company Research is in the
+	// action row; Draft reply and Decline wait while the Probe Reply is open.
+	const actions = page.getByTestId("thread-actions");
+	await expect(actions.getByTestId("research-ask")).toBeVisible();
+	await expect(actions.getByTestId("draft-reply")).toHaveCount(0);
+	await expect(actions.getByTestId("draft-decline")).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 
@@ -485,6 +489,114 @@ test("llm.stop-on-auth-error: the Inbox shows the error a User's LLM Key gave", 
 	await expect(banner).toContainText("Incorrect API key provided.");
 	await banner.getByRole("link", { name: /LLM Key/ }).click();
 	await expect(page).toHaveURL(/\/settings\/llm$/);
+});
+
+async function openDrafts(
+	threadId: string,
+): Promise<
+	{ kind: string; variant: string | null; auto_send_at: string | null }[]
+> {
+	return sql(
+		`select kind, variant, auto_send_at from drafts where thread_id = $1 and state = 'waiting'`,
+		[threadId],
+	);
+}
+
+/** The Draft sits under the action row and above the recruiter's mail. */
+async function expectDraftAboveMail(page: Page) {
+	const actions = await page.getByTestId("thread-actions").boundingBox();
+	const draft = await page.getByTestId("draft").boundingBox();
+	const mail = await page.getByTestId("thread-message").first().boundingBox();
+	if (!actions || !draft || !mail) throw new Error("no row, Draft or mail");
+	expect(draft.y).toBeGreaterThan(actions.y);
+	expect(draft.y + draft.height).toBeLessThan(mail.y);
+}
+
+test("inbox.thread-actions, draft.on-request: with no Draft open, Draft reply writes the Probe Reply above the mail and waits for Approval", async ({
+	browser,
+}) => {
+	const seeded = await seedProbe("draft-reply@example.com");
+	const page = await signedInPage(browser, seeded.username);
+	const errors = collectErrors(page);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openThread(page, seeded);
+	await page.getByRole("button", { name: "Ignore" }).click();
+	await expect(page.getByTestId("thread-state")).toContainText("Ignored");
+
+	await page.getByTestId("draft-reply").click();
+	await expect(page.getByTestId("draft")).toContainText("Probe Reply");
+	await expect(page.getByTestId("draft-body")).toContainText(
+		"Before I spend time on Staff Backend Engineer at Corvid Analytics",
+	);
+	await expect(page.getByTestId("draft-reply")).toHaveCount(0);
+	await expectDraftAboveMail(page);
+	expect(await openDrafts(seeded.threadId)).toEqual([
+		{ kind: "probe", variant: null, auto_send_at: null },
+	]);
+	expect(errors).toEqual([]);
+});
+
+test("inbox.thread-actions, draft.on-request: Decline on a 390 px phone writes a decline Draft above the mail", async ({
+	browser,
+}) => {
+	const seeded = await seedProbe("draft-decline@example.com");
+	const page = await signedInPage(browser, seeded.username);
+	const errors = collectErrors(page);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await openThread(page, seeded);
+	await page.getByRole("button", { name: "Ignore" }).click();
+	await expect(page.getByTestId("thread-state")).toContainText("Ignored");
+
+	await page.getByTestId("draft-decline").click();
+	await expect(page.getByTestId("draft")).toContainText("Decline");
+	await expect(page.getByTestId("draft-body")).toContainText(
+		"not a fit for me",
+	);
+	await expect(page.getByTestId("draft-decline")).toHaveCount(0);
+	await expectDraftAboveMail(page);
+	expect(await openDrafts(seeded.threadId)).toEqual([
+		{ kind: "decline", variant: "decline", auto_send_at: null },
+	]);
+	const overflow = await page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth,
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
+	expect(errors).toEqual([]);
+});
+
+test("inbox.thread-actions, llm.stop-on-auth-error: a key refused while the Draft is written ends the row's wait with the error", async ({
+	browser,
+}) => {
+	const seeded = await seedProbe("draft-refused@example.com");
+	const page = await signedInPage(browser, seeded.username);
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openThread(page, seeded);
+	await page.getByRole("button", { name: "Ignore" }).click();
+	await expect(page.getByTestId("thread-state")).toContainText("Ignored");
+	await call("/fake/llm-script", {
+		errors: [
+			{
+				class: "auth",
+				status: 401,
+				message: "Incorrect API key provided.",
+				sub: seeded.sub,
+				purpose: "follow_up",
+			},
+		],
+	});
+
+	await page.getByTestId("draft-decline").click();
+	const actions = page.getByTestId("thread-actions");
+	// Well inside the row's 90 s limit: the stored key error ends the wait.
+	await expect(actions.getByRole("alert")).toContainText(
+		"Incorrect API key provided.",
+		{ timeout: 15_000 },
+	);
+	await expect(actions).not.toContainText("Writing a Draft...");
+	await expect(actions.getByTestId("draft-decline")).toBeVisible();
+	expect(await openDrafts(seeded.threadId)).toEqual([]);
 });
 
 test("access.own-data-only: another User's thread is not found", async ({

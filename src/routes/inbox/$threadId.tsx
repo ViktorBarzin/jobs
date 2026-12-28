@@ -2,12 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { app } from "#/app.config";
 import { InboxScreen } from "#/components/inbox/inbox-screen";
-import { ResearchPanel } from "#/components/research/research-panel";
 
 /**
- * One Recruiter Thread: the recruiter's mail, the extracted fields, the
- * Draft with Send, Edit and Ignore, and Company Research. On a desk the
- * list stays beside it; on a phone the thread has the page.
+ * One Recruiter Thread: the action row (Draft reply, Decline, Company
+ * Research), the Draft with Send, Edit and Ignore and the research report
+ * under it, then the recruiter's mail and the extracted fields. On a desk
+ * the list stays beside it; on a phone the thread has the page.
  */
 export const Route = createFileRoute("/inbox/$threadId")({
 	component: Thread,
@@ -20,7 +20,6 @@ function Thread() {
 		<InboxScreen
 			threadId={threadId}
 			pollMs={shell.realtime ? false : app.pollMs}
-			research={(thread) => <ResearchPanel threadId={thread.id} />}
 		/>
 	);
 }

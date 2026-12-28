@@ -1,6 +1,7 @@
 /**
  * The drafts unit's jobs (contracts/jobs.md): `thread.process` extracts
- * fields, records Comp Points and makes a Draft; `draft.send` sends an
+ * fields, records Comp Points and makes a Draft; `thread.draft` makes the
+ * Draft the User asked for (`draft.on-request`); `draft.send` sends an
  * approved Draft in its thread; `draft.reconcile` settles Drafts stuck in
  * `sending`, runs lost Auto Probes again (`recoverLostAutoProbes`) and
  * sends `thread.process` again for threads a run left
@@ -10,6 +11,7 @@ import { getLogger } from "@viktorbarzin/log";
 
 import type { DraftsQueue, Handlers } from "../jobs/types";
 import { recoverLostAutoProbes } from "./auto-probe.server";
+import { draftOnRequest } from "./on-request.server";
 import { processThread, requeueUnprocessed } from "./process.server";
 import { reconcileDrafts, sendDraft } from "./send.server";
 
@@ -25,6 +27,15 @@ export function createDraftsHandlers(): Handlers<DraftsQueue> {
 				...(outcome.kind === "done"
 					? { draft: outcome.draft?.kind ?? "none" }
 					: {}),
+			});
+		},
+		"thread.draft": async (data, deps) => {
+			const outcome = await draftOnRequest(deps, data);
+			log.info("draft on request", {
+				thread_id: data.threadId,
+				asked: data.kind,
+				outcome: outcome.kind,
+				...(outcome.kind === "done" ? { draft: outcome.draft.kind } : {}),
 			});
 		},
 		"draft.send": async (data, deps) => {

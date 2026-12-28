@@ -52,8 +52,11 @@ Gmail connect is a browser redirect, so it starts at `/api/mailboxes/google/star
 | `approveDraft` | `{ draftId, body?: string (1..10,000 chars) }` | `{ ok: true } \| { ok: false, reason: "not_waiting" }` | draft.approval-required, draft.approve-edit-ignore, outcome.approve-in-one-tap |
 | `ignoreDraft` | `{ draftId }` | `{ ok: true }` | draft.approve-edit-ignore |
 | `requestResearch` | `{ threadId }` | `{ id, cached: boolean }` | research.on-demand, research.cache-24h |
+| `requestDraft` | `{ threadId, kind: "reply" \| "decline" }` | `{ ok: true } \| { ok: false, reason: "draft_open" }`; enqueues `thread.draft` | draft.on-request, inbox.thread-actions |
 
 `approveDraft` runs `UPDATE drafts SET state='sending', approved_at=now(), body_sent=$body, outgoing_message_id=$id WHERE id=$draft AND user_sub=$sub AND state IN ('waiting','failed') RETURNING id` and, in the same transaction, sends `draft.send` with `{ db: fromDrizzle(tx, sql) }`. No row means `not_waiting`, so a double tap is safe. An edited `body` must pass the numbers guard (contracts/llm.md) first; a failing edit is refused with the matched text.
+
+`requestDraft` refuses with `draft_open` when the thread has a Draft in `waiting`, `sending` or `failed`; otherwise it sends `thread.draft`, keyed on the thread, so a double tap makes one Draft. With no LLM Key it fails with 409 `no_llm_key`; while the User's LLM run is stopped (`llm.stop-on-auth-error`) it fails with 409 `llm_stopped` and the stored error.
 
 ## Roles and Market
 

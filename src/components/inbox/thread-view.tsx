@@ -1,15 +1,22 @@
 /**
- * One Recruiter Thread, as the Tide mock's reader: the company, who wrote
- * and when, its Fit with the reason, the recruiter's mail, the extracted fields (Comp is always
- * shown, "not stated" when missing), the Draft with its bar, and a region
- * for Company Research. The Floor never reaches this page
- * (`profile.floor-private`).
+ * One Recruiter Thread, as the Tide mock's reader (`inbox.thread-actions`):
+ * the company, who wrote and when, its Fit with the reason and, with no
+ * Draft open, why (Replied, Ignored, History). Then the action row (Draft
+ * reply, Decline, Company Research), the Draft with its bar and the
+ * Company Research report right under it, and below them the recruiter's
+ * mail and the extracted fields (Comp is always shown, "not stated" when
+ * missing). The Floor never reaches this page (`profile.floor-private`).
  */
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 
+import {
+	ResearchAsk,
+	ResearchPanel,
+	useCompanyResearch,
+} from "#/components/research/research-panel";
 import { hasAmount } from "#/lib/pay";
 import type {
+	InboxLlmError,
 	ThreadDetail,
 	ThreadMessageView,
 } from "#/server/inbox/inbox.functions";
@@ -17,20 +24,22 @@ import { type DraftAction, DraftCard } from "./draft-card";
 import { FitChip } from "./fit-chip";
 import { age, compLine, levelLabel, remoteName } from "./format";
 import { MessageBody } from "./message-body";
+import { ThreadActions } from "./thread-actions";
 
 export function ThreadView({
 	thread,
 	timeZone,
+	llmError,
 	onDone,
-	research,
 }: {
 	thread: ThreadDetail;
 	/** The User's, for "Sends at". */
 	timeZone: string;
+	/** The Inbox's last LLM Key error; it ends the action row's wait. */
+	llmError: InboxLlmError | null;
 	onDone: (action: DraftAction) => void;
-	/** Company Research for this thread; a placeholder region when not given. */
-	research?: ReactNode;
 }) {
+	const research = useCompanyResearch(thread.id);
 	const comp = compLine(thread.statedPay);
 	const fields: [string, string][] = [
 		["Role", thread.roleTitle ?? "not stated"],
@@ -41,9 +50,12 @@ export function ThreadView({
 		["Comp", comp],
 	];
 	const last = thread.messages.at(-1);
+	// On a phone the Draft's bar is fixed over the end of the page; this
+	// keeps the fields under the Draft clear of it.
+	const clearBar = thread.draft ? " pb-28" : "";
 	return (
 		<article
-			className="rounded-card bg-paper p-3.5 shadow-[0_6px_24px_#0f467309] desk:animate-rise desk:px-7 desk:py-6"
+			className={`rounded-card bg-paper p-3.5 shadow-[0_6px_24px_#0f467309] desk:animate-rise desk:px-7 desk:py-6${clearBar}`}
 			data-testid="thread-view"
 		>
 			<Link
@@ -65,6 +77,27 @@ export function ThreadView({
 					<FitChip fit={thread.fit} reason={thread.fitReason} wrap />
 				</div>
 			) : null}
+			{thread.draft ? null : (
+				<p className="mt-2 text-sm text-mut" data-testid="thread-state">
+					{closedLine(thread)}
+				</p>
+			)}
+			<ThreadActions
+				key={thread.id}
+				thread={thread}
+				llmError={llmError}
+				research={<ResearchAsk research={research} />}
+			/>
+			{thread.draft ? (
+				<DraftCard
+					key={`${thread.draft.id}:${thread.draft.state}:${thread.draft.body}`}
+					draft={thread.draft}
+					comp={comp}
+					timeZone={timeZone}
+					onDone={onDone}
+				/>
+			) : null}
+			<ResearchPanel research={research} />
 			<Messages messages={thread.messages} />
 			<dl className="my-2.5 flex flex-wrap gap-x-3 gap-y-1 border-y border-line py-2 text-[13px] desk:my-4.5 desk:grid desk:grid-cols-[2fr_1fr_1fr] desk:gap-2.5 desk:py-3.5 desk:text-[15px]">
 				{fields.map(([name, value]) => (
@@ -87,34 +120,6 @@ export function ThreadView({
 					</Link>
 				</p>
 			) : null}
-			{thread.draft ? (
-				<DraftCard
-					key={`${thread.draft.id}:${thread.draft.state}:${thread.draft.body}`}
-					draft={thread.draft}
-					comp={comp}
-					timeZone={timeZone}
-					onDone={onDone}
-				/>
-			) : (
-				<p className="mt-4 text-mut" data-testid="thread-state">
-					{closedLine(thread)}
-				</p>
-			)}
-			<section
-				data-testid="thread-research"
-				aria-label="Company Research"
-				className="mt-6 border-t border-line pt-4"
-			>
-				{research ?? (
-					<>
-						<h3 className="mb-1">Company Research</h3>
-						<p className="text-sm text-mut">
-							A report on pay bands and red flags at{" "}
-							{thread.companyName ?? "this company"} shows here.
-						</p>
-					</>
-				)}
-			</section>
 		</article>
 	);
 }

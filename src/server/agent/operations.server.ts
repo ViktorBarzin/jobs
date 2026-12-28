@@ -45,6 +45,7 @@ export const CONTRACT_OPERATIONS = [
 	"ignore_draft",
 	"undo_draft",
 	"cancel_auto_probe",
+	"request_draft",
 	"get_research",
 	"request_research",
 	"list_roles",

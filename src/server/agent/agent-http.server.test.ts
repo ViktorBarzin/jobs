@@ -546,6 +546,27 @@ describe.skipIf(!ready)("writes", () => {
 		expect((await draftRow(draftId))?.state).toBe("waiting");
 	});
 
+	test("api.full, draft.on-request: request_draft with a Full key answers draft_open while a Draft waits, then queues thread.draft once it is ignored", async () => {
+		const key = await makeKey(alice.user.uid, { kind: "full" });
+		const { threadId, draftId } = await seedThread(sql, alice.user.uid, {
+			notify: false,
+			company: "Ask Ltd",
+		});
+		const path = `/api/v1/threads/${threadId}/draft`;
+		expect(await ok(await call("POST", path, key, { kind: "reply" }))).toEqual({
+			ok: false,
+			reason: "draft_open",
+		});
+		await ok(await call("POST", `/api/v1/drafts/${draftId}/ignore`, key, {}));
+		expect(
+			await ok(await call("POST", path, key, { kind: "decline" })),
+		).toEqual({ ok: true });
+		const jobs = await boss.findJobs("thread.draft", { data: { threadId } });
+		expect(jobs.map((job) => job.data)).toEqual([
+			{ threadId, kind: "decline" },
+		]);
+	});
+
 	test("api.approval: approve_draft with an edited body refuses a number about the User, as the web does", async () => {
 		const key = await makeKey(alice.user.uid, { kind: "full" });
 		await sql`update profiles set current_pay_gbp = 150000 where user_sub = ${alice.user.uid}`;

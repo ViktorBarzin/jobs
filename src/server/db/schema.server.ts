@@ -339,6 +339,12 @@ export const threadMessages = pgTable(
 export type DraftKind = "probe" | "follow_up" | "decline";
 export type FollowUpVariant = "decline" | "call" | "ask_band";
 export type DraftState = "waiting" | "sending" | "sent" | "ignored" | "failed";
+/** A Draft in one of these is open: at most one per thread (`drafts_one_open_per_thread`). */
+export const OPEN_DRAFT_STATES: readonly DraftState[] = [
+	"waiting",
+	"sending",
+	"failed",
+];
 /** Who moved a Draft to `sending`. */
 export type SentBy = "approval" | "auto_probe";
 

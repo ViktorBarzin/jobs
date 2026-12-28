@@ -20,6 +20,7 @@
  * rows. The send starts after a hold of `SEND_HOLD_SECONDS`, which is what
  * Undo can take back.
  */
+import type { AuthUser } from "@viktorbarzin/auth";
 import { ApiError } from "@viktorbarzin/runtime";
 import { and, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 
@@ -36,6 +37,7 @@ import {
 	llmKeys,
 	type MessageDirection,
 	mailboxes,
+	OPEN_DRAFT_STATES,
 	profiles,
 	type RecruiterKind,
 	type RemotePolicy,
@@ -46,8 +48,11 @@ import {
 } from "../db/schema.server";
 import type { Db, Tx } from "../db.server";
 import { type DraftCheck, draftChecks, newMessageId } from "../drafts/compose";
+import { recentStop } from "../drafts/draft-rule.server";
 import { type GuardInput, guardDraft } from "../drafts/guard";
+import type { Payload } from "../jobs/queues.server";
 import type { JobSender } from "../jobs/send.server";
+import { hasLlm, subOf } from "../me.server";
 import { publishToUser } from "../publish.server";
 
 export type InboxView = "waiting" | "all";
@@ -105,7 +110,6 @@ export type InboxPage =
 export const INBOX_PAGE_SIZE = 50;
 /** Seconds between Send and the send itself, during which Undo takes it back. */
 export const SEND_HOLD_SECONDS = 10;
-const OPEN_STATES: DraftState[] = ["waiting", "sending", "failed"];
 const APPROVABLE: DraftState[] = ["waiting", "failed"];
 
 interface Cursor {
@@ -151,7 +155,7 @@ export async function listInboxThreads(
 			and(
 				eq(drafts.threadId, recruiterThreads.id),
 				eq(drafts.userSub, sub),
-				inArray(drafts.state, OPEN_STATES),
+				inArray(drafts.state, OPEN_DRAFT_STATES),
 			),
 		)
 		.where(
@@ -387,7 +391,7 @@ export async function getThreadDetail(
 		createdAt: d.createdAt.toISOString(),
 		sentAt: d.sentAt?.toISOString() ?? null,
 	}));
-	const open = history.find(({ d }) => OPEN_STATES.includes(d.state));
+	const open = history.find(({ d }) => OPEN_DRAFT_STATES.includes(d.state));
 	const openRow = open?.d;
 	const openView = views.find((v) => v.id === openRow?.id);
 	let draft: OpenDraftView | null = null;
@@ -642,4 +646,63 @@ export async function undoDraftFor(
 		);
 		return { ok: true } as const;
 	});
+}
+
+// ---------------------------------------------------------------------------
+// A Draft on request
+
+/** `reply`: the Draft new mail would get; `decline`: a polite decline. */
+export type DraftRequestKind = Payload<"thread.draft">["kind"];
+
+export type RequestDraftResult =
+	| { ok: true }
+	| { ok: false; reason: "draft_open" };
+
+/**
+ * Draft reply or Decline (`draft.on-request`, `inbox.thread-actions`):
+ * sends `thread.draft`, keyed on the thread, so a double tap makes one
+ * Draft. Refused with `draft_open` while the thread has an open Draft; 409
+ * `no_llm_key` for a User with no LLM Key who is not the Admin
+ * (`llm.no-key-no-mail`), since the Draft is written on it; 409
+ * `llm_stopped` with the stored error while the User's LLM run is stopped
+ * (`llm.stop-on-auth-error`), since the job would end without a Draft.
+ */
+export async function requestDraftFor(
+	db: Db,
+	user: Pick<AuthUser, "sub" | "username" | "admin">,
+	input: { threadId: string; kind: DraftRequestKind },
+	jobs: JobSender,
+): Promise<RequestDraftResult> {
+	const sub = subOf(user);
+	const [thread] = await db
+		.select({ id: recruiterThreads.id })
+		.from(recruiterThreads)
+		.where(
+			and(
+				eq(recruiterThreads.id, input.threadId),
+				eq(recruiterThreads.userSub, sub),
+			),
+		);
+	if (!thread) throw notFound();
+	if (!(await hasLlm(db, user)))
+		throw new ApiError(
+			409,
+			"no_llm_key",
+			"Drafts are written on your LLM Key; add one in Settings",
+		);
+	const stoppedBy = await recentStop(db, sub);
+	if (stoppedBy) throw new ApiError(409, "llm_stopped", stoppedBy);
+	const [open] = await db
+		.select({ id: drafts.id })
+		.from(drafts)
+		.where(
+			and(
+				eq(drafts.threadId, thread.id),
+				inArray(drafts.state, OPEN_DRAFT_STATES),
+			),
+		)
+		.limit(1);
+	if (open) return { ok: false, reason: "draft_open" };
+	await jobs.send("thread.draft", { threadId: thread.id, kind: input.kind });
+	return { ok: true };
 }

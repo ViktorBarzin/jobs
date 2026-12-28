@@ -28,7 +28,6 @@ import {
 	type InboxPage,
 	type InboxThread,
 	listInbox,
-	type ThreadDetail,
 	undoDraft,
 } from "#/server/inbox/inbox.functions";
 import { getBrief } from "#/server/profile/brief.functions";
@@ -73,14 +72,11 @@ function threadsOf(pages: InboxPage[] | undefined): InboxThread[] {
 export function InboxScreen({
 	threadId,
 	pollMs,
-	research,
 }: {
 	/** The thread in the URL; null on `/`, where a desk shows the first waiting one. */
 	threadId: string | null;
 	/** Refetch interval when realtime is off; false when it is on. */
 	pollMs: number | false;
-	/** Company Research for the open thread; the thread shows a placeholder region without it. */
-	research?: (thread: ThreadDetail) => ReactNode;
 }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
@@ -145,6 +141,15 @@ export function InboxScreen({
 	const threads = inboxOrder([...byId.values()]);
 	const firstWaiting = threads.find((t) => isWaiting(t.draft)) ?? threads[0];
 	const selectedId = threadId ?? firstWaiting?.id ?? null;
+
+	// A newer Draft on the thread (Draft reply or Decline after Ignore) ends the
+	// Undo: the server answers too_late for an older one.
+	function superseded(action: DraftAction & { threadId: string }): boolean {
+		const latest = byId.get(action.threadId)?.draft;
+		return (
+			latest !== null && latest !== undefined && latest.id !== action.draftId
+		);
+	}
 
 	function nextDraft(after: string) {
 		setToast(null);
@@ -215,7 +220,7 @@ export function InboxScreen({
 								id={selectedId}
 								pollMs={pollMs}
 								timeZone={timeZone}
-								research={research}
+								llmError={data.llmError}
 								onDone={(action) => {
 									setToast({ ...action, threadId: selectedId });
 									void queryClient.invalidateQueries({
@@ -227,7 +232,7 @@ export function InboxScreen({
 					</div>
 				</div>
 			)}
-			{toast ? (
+			{toast && !superseded(toast) ? (
 				<Toast
 					label={toast.kind === "sent" ? "Sent" : "Ignored"}
 					onUndo={() => void undo(toast)}
@@ -242,14 +247,14 @@ function OpenThread({
 	id,
 	pollMs,
 	timeZone,
+	llmError,
 	onDone,
-	research,
 }: {
 	id: string;
 	pollMs: number | false;
 	timeZone: string;
+	llmError: InboxLlmError | null;
 	onDone: (action: DraftAction) => void;
-	research: ((thread: ThreadDetail) => ReactNode) | undefined;
 }) {
 	const thread = useQuery({
 		queryKey: inboxKeys.thread(id),
@@ -271,10 +276,11 @@ function OpenThread({
 		);
 	return (
 		<ThreadView
+			key={id}
 			thread={thread.data}
 			timeZone={timeZone}
+			llmError={llmError}
 			onDone={onDone}
-			research={research?.(thread.data)}
 		/>
 	);
 }

@@ -105,7 +105,7 @@ A User points their own agents at Jobs with an API Key, over MCP or REST, and th
 **Access**
 
 - **api.auth**: `/api/mcp` and `/api/v1` MUST accept a Bearer API Key or the existing Authentik JWT; both act as the same User.
-- **api.full**: A Full key MUST reach every action the web offers the User: Inbox and Drafts (approve, edit, ignore, undo, cancel Auto Probe), Brief, Setup Interview, Profile, LLM Key, mailboxes (connect IMAP, disconnect, History Scan), Company Research, Roles, Market and account deletion. Admin actions need the Admin.
+- **api.full**: A Full key MUST reach every action the web offers the User: Inbox and Drafts (approve, edit, ignore, undo, cancel Auto Probe, ask for a Draft or a decline), Brief, Setup Interview, Profile, LLM Key, mailboxes (connect IMAP, disconnect, History Scan), Company Research, Roles, Market and account deletion. Admin actions need the Admin.
 - **api.read-only**: A Read only key MUST reach every reading action and no write; a write gets 403 `read_only_key`.
 - **api.approval**: An Approval through a Full key or JWT MUST count as the User's Approval (`draft.approval-required`).
 - **api.own-data-only**: The API MUST show only the caller's data; another User's id gets 404.

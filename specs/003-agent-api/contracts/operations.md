@@ -34,6 +34,7 @@ One registry, `src/server/agent/operations.server.ts`. Each entry: `name` (the M
 | `ignore_draft` | POST /drafts/{id}/ignore | full | `ignoreDraftFor` | `ignoreDraft` |
 | `undo_draft` | POST /drafts/{id}/undo | full | `undoDraftFor` | `undoDraft` |
 | `cancel_auto_probe` | POST /drafts/{id}/cancel-auto-probe | full | spec 002 | `cancelAutoProbe` |
+| `request_draft` | POST /threads/{id}/draft | full | `requestDraftFor`; body `{ kind: "reply" \| "decline" }` | `requestDraft` |
 | `get_research` | GET /threads/{id}/research | read | `researchForThread` | `getResearch` |
 | `request_research` | POST /threads/{id}/research | full | `requestResearchFor` | `requestResearch` |
 | `list_roles` | GET /roles | read | `listRolesFor` | `listJobs` |

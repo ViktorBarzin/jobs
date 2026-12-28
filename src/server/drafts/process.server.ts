@@ -33,7 +33,6 @@ import { getLogger } from "@viktorbarzin/log";
 import { and, asc, desc, eq, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { locationBucket, UNSPECIFIED_LOCATION } from "#/lib/location";
 import { hasAmount, type StatedPay } from "#/lib/pay";
-import { DEFAULT_PROBE_TEMPLATE } from "#/lib/probe-template";
 import { briefKeys, inboxKeys } from "#/lib/query-keys";
 import { autoProbeSendAt } from "#/lib/send-window";
 import { findOrCreateCompany } from "../companies.server";
@@ -42,31 +41,35 @@ import {
 	drafts,
 	type Fit,
 	type FollowUpVariant,
-	llmKeys,
 	mailboxes,
+	OPEN_DRAFT_STATES,
 	profiles,
 	recruiterThreads,
+	type ThreadState,
 	threadMessages,
 } from "../db/schema.server";
 import type { Tx } from "../db.server";
-import { isLlmError, type LlmError } from "../externals/llm-error";
-import { toGbp } from "../fx.server";
+import { isLlmError } from "../externals/llm-error";
 import { autoProbeCountOnLocalDay } from "../inbox/auto-probe-state.server";
-import { clearLlmError, noteLlmError } from "../llm-status.server";
+import { clearLlmError } from "../llm-status.server";
 import { publishToUser } from "../publish.server";
 import type { WorkerDeps } from "../seams";
 import {
-	chooseVariant,
-	defaultProbe,
 	draftChecks,
-	fillProbe,
 	firstName,
 	namesSafeToAutoSend,
-	payTop,
 	type ReplyNames,
 } from "./compose";
+import {
+	type DraftText,
+	guardInputOf,
+	recentStop,
+	STOPPED_RUN_MS,
+	stopRun,
+	writeDraft,
+} from "./draft-rule.server";
 import type { Extracted } from "./extract";
-import { extractMessage, writeFollowUp } from "./generate.server";
+import { extractMessage } from "./generate.server";
 import { type GuardInput, guardDraft } from "./guard";
 import type { FitProfile } from "./prompts.server";
 
@@ -75,9 +78,6 @@ const log = getLogger("jobs.drafts");
 /** No Draft for a recruiter message older than this (`history.drafts-recent-only`). */
 export const DRAFT_MAX_AGE_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** A stop-class LLM error noted this recently ends the User's run before another call. */
-const STOPPED_RUN_MS = 5 * 60 * 1000;
-const STOP_CLASSES = ["auth", "payment", "rate_limit"];
 /** A thread `pending` this long is sent to `thread.process` again: past a stopped run. */
 export const REQUEUE_AFTER_MS = STOPPED_RUN_MS;
 const REQUEUE_BATCH = 200;
@@ -165,40 +165,6 @@ function mergePay(
 	return hasAmount(next) ? next : previous;
 }
 
-async function recentStop(
-	deps: WorkerDeps,
-	sub: string,
-): Promise<string | null> {
-	const [key] = await deps.db
-		.select({
-			cls: llmKeys.lastErrorClass,
-			at: llmKeys.lastErrorAt,
-			message: llmKeys.lastError,
-		})
-		.from(llmKeys)
-		.where(eq(llmKeys.userSub, sub));
-	if (
-		key?.cls &&
-		STOP_CLASSES.includes(key.cls) &&
-		key.at &&
-		Date.now() - key.at.getTime() < STOPPED_RUN_MS
-	)
-		return key.message ?? key.cls;
-	return null;
-}
-
-async function stop(
-	deps: WorkerDeps,
-	sub: string,
-	error: LlmError,
-): Promise<ProcessOutcome> {
-	await deps.db.transaction(async (tx) => {
-		await noteLlmError(tx, sub, error);
-	});
-	log.warn("thread.process stopped on an LLM error", { class: error.class });
-	return { kind: "stopped", error: error.message };
-}
-
 export async function processThread(
 	deps: WorkerDeps,
 	input: { threadId: string; messageId: string },
@@ -239,7 +205,7 @@ export async function processThread(
 				.where(eq(recruiterThreads.id, thread.id));
 			await publishToUser(tx, sub, [inboxKeys.thread(thread.id)]);
 		});
-	const stoppedBy = await recentStop(deps, sub);
+	const stoppedBy = await recentStop(db, sub);
 	if (stoppedBy) return { kind: "stopped", error: stoppedBy };
 
 	const [profile] = await db
@@ -266,7 +232,8 @@ export async function processThread(
 	try {
 		extracted = await extractMessage(llm, message, fitInput);
 	} catch (err) {
-		if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
+		if (isLlmError(err) && err.stopsRun)
+			return stopRun(db, sub, err, "thread.process");
 		if (!isLlmError(err) || err.class === "transient") throw err;
 		log.warn("extract gave bad output twice", { thread_id: thread.id });
 	}
@@ -297,79 +264,37 @@ export async function processThread(
 			message.bodyText,
 		),
 	};
-	const guard: GuardInput = {
-		recruiterText: messages
-			.filter((m) => m.direction === "in")
-			.map((m) => m.bodyText)
-			.join("\n\n"),
-		profile: {
-			currentPayGbp: profile?.currentPayGbp ?? null,
-			floorGbp: profile?.floorGbp ?? null,
-		},
-	};
+	const guard = guardInputOf(messages, profile ?? null);
 
 	// The Draft rule (contracts/jobs.md, thread.process).
 	const now = deps.clock.now();
 	const tooOld =
 		message.at.getTime() < now.getTime() - DRAFT_MAX_AGE_DAYS * DAY_MS ||
 		message.at.getTime() < mailbox.draftsNotBefore.getTime();
-	const open = history.find((d) =>
-		["waiting", "sending", "failed"].includes(d.state),
-	);
-	const sentBefore = history.some((d) => d.state === "sent");
+	const open = history.find((d) => OPEN_DRAFT_STATES.includes(d.state));
+	const sentBefore = messages.some((m) => m.direction === "out");
 	// The Fit stored on an earlier sort still holds: a later message on a
 	// Not a fit thread gets a decline Draft too (`fit.decline-draft`).
 	const threadFit = fit?.fit ?? thread.fit;
-	let draft: {
-		kind: Draft["kind"];
-		variant: FollowUpVariant | null;
-		body: string;
-	} | null = null;
+	let draft: DraftText | null = null;
 	if (!tooOld && !open) {
-		if (!sentBefore && threadFit === "not_fit") {
-			try {
-				const written = await writeFollowUp(
-					llm,
-					{ variant: "decline", names, lastMessage: message.bodyText },
-					guard,
-				);
-				log.info("decline written", { source: written.source });
-				draft = { kind: "decline", variant: "decline", body: written.body };
-			} catch (err) {
-				if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
-				throw err;
-			}
-		} else if (!sentBefore) {
-			const own = fillProbe(
-				profile?.probeTemplate ?? DEFAULT_PROBE_TEMPLATE,
+		try {
+			draft = await writeDraft(db, llm, {
+				ask: "reply",
+				sentBefore,
+				fit: threadFit,
 				names,
-			);
-			draft = {
-				kind: "probe",
-				variant: null,
-				body: guardDraft(own, guard).ok ? own : defaultProbe(names),
-			};
-		} else {
-			const top = payTop(pay);
-			const topGbp =
-				top === null ? null : await toGbp(db, top, pay?.currency ?? "GBP", now);
-			const variant = chooseVariant(
-				topGbp,
-				hasAmount(pay),
-				profile?.floorGbp ?? null,
-			);
-			try {
-				const written = await writeFollowUp(
-					llm,
-					{ variant, names, lastMessage: message.bodyText },
-					guard,
-				);
-				log.info("follow-up written", { variant, source: written.source });
-				draft = { kind: "follow_up", variant, body: written.body };
-			} catch (err) {
-				if (isLlmError(err) && err.stopsRun) return stop(deps, sub, err);
-				throw err;
-			}
+				guard,
+				lastMessage: message.bodyText,
+				pay,
+				probeTemplate: profile?.probeTemplate ?? null,
+				floorGbp: profile?.floorGbp ?? null,
+				now,
+			});
+		} catch (err) {
+			if (isLlmError(err) && err.stopsRun)
+				return stopRun(db, sub, err, "thread.process");
+			throw err;
 		}
 	}
 
@@ -489,11 +414,15 @@ export async function processThread(
 			}
 		}
 
+		// Set only when this run decides it: `thread` was read before the LLM
+		// calls, and thread.draft may have opened a Draft since. "history" is
+		// computed on the row as it is at the update, after any such commit, so
+		// it never replaces the "waiting" that thread.draft set.
 		const state = made
-			? "waiting"
+			? ("waiting" as const)
 			: history.length === 0 && tooOld
-				? "history"
-				: thread.state;
+				? sql<ThreadState>`case when ${recruiterThreads.state} = 'waiting' then ${recruiterThreads.state} else 'history' end`
+				: null;
 		await tx
 			.update(recruiterThreads)
 			.set({
@@ -516,7 +445,7 @@ export async function processThread(
 							...(fit ? { fit: fit.fit, fitReason: fit.reason } : {}),
 						}
 					: { extractStatus: "extract_failed" as const }),
-				state,
+				...(state ? { state } : {}),
 				updatedAt: new Date(),
 			})
 			.where(eq(recruiterThreads.id, thread.id));

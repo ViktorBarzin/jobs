@@ -188,6 +188,8 @@ A User deletes their account from Settings.
 
 **Inbox**
 
+- **inbox.thread-actions**: A Recruiter Thread MUST show its actions in one row under the company name and Fit, above the recruiter's mail: Draft reply and Decline while the thread has no open Draft, and Company Research. The Draft and the Company Research report MUST show right under that row.
+- **draft.on-request**: On Draft reply, Jobs MUST write the Draft that new mail on the thread would get, at any age of the thread: a Probe Reply if nothing was sent, a decline if the thread is Not a fit and nothing was sent, else a Follow-up Reply by the Floor (`draft.followup-by-floor`). On Decline, Jobs MUST write a polite decline. Both wait for Approval and are never an Auto Probe; neither is offered while a Draft is open.
 - **inbox.message-markdown**: The Inbox MUST show each Recruiter Thread message as Markdown: bare URLs and Markdown links are clickable and open in a new tab, lists and emphasis are formatted, and line breaks are kept. Raw HTML in a message shows as text and is never rendered, `javascript:` links are dropped, and remote images are never loaded; an image shows as a link.
 
 **Drafts**

@@ -11,6 +11,7 @@ import { sanitizeClientId } from "@viktorbarzin/realtime/server";
 import { z } from "zod";
 import { pool } from "../db.server";
 import type { DraftCheck } from "../drafts/compose";
+import { draftRequestKind } from "../jobs/queues.server";
 import { webJobs } from "../jobs/send.server";
 import { hasLlm, requireUserSub } from "../me.server";
 import {
@@ -25,6 +26,8 @@ import {
 	type InboxPage,
 	ignoreDraftFor,
 	inboxPage,
+	type RequestDraftResult,
+	requestDraftFor,
 	type ThreadDetail,
 	undoDraftFor,
 } from "./inbox.server";
@@ -39,6 +42,7 @@ export type {
 	InboxPage,
 	InboxThread,
 	OpenDraftView,
+	RequestDraftResult,
 	ThreadDetail,
 	ThreadMessageView,
 } from "./inbox.server";
@@ -123,4 +127,12 @@ export const cancelAutoProbe = createServerFn({ method: "POST" })
 			data.draftId,
 			sourceOf(request),
 		);
+	});
+
+/** Draft reply or Decline (`draft.on-request`): queues `thread.draft`; `draft_open` while a Draft is open. */
+export const requestDraft = createServerFn({ method: "POST" })
+	.validator(z.object({ threadId: z.uuid(), kind: draftRequestKind }))
+	.handler(async ({ data }): Promise<RequestDraftResult> => {
+		const { user } = await requireUserSub(getRequest());
+		return requestDraftFor(pool.getDb(), user, data, webJobs);
 	});

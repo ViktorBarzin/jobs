@@ -23,7 +23,11 @@ export type Handlers<Q extends QueueName> = { [K in Q]: JobHandler<K> };
 /** src/server/mail */
 export type MailQueue = "mailbox.poll-all" | "mailbox.poll" | "history.scan";
 /** src/server/drafts */
-export type DraftsQueue = "thread.process" | "draft.send" | "draft.reconcile";
+export type DraftsQueue =
+	| "thread.process"
+	| "thread.draft"
+	| "draft.send"
+	| "draft.reconcile";
 /** src/server/research */
 export type ResearchQueue = "research.run";
 /** src/server/digest */
