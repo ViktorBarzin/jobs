@@ -12,7 +12,9 @@ export const ADMIN_CONTACT = "me@viktorbarzin.me";
 function Section({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<section className="flex flex-col gap-2">
-			<h2 className="text-[20px] desk:text-[22px]">{title}</h2>
+			<h2 className="font-heading font-semibold text-[20px] md:text-[22px]">
+				{title}
+			</h2>
 			{children}
 		</section>
 	);
@@ -67,7 +69,7 @@ export function PrivacyNotice() {
 					the pool, since nothing in them names you. Your shared viktorbarzin.me
 					sign-in stays; to remove it, mail{" "}
 					<a
-						className="font-semibold text-a underline-offset-4 hover:underline"
+						className="font-semibold text-primary underline-offset-4 hover:underline"
 						href={`mailto:${ADMIN_CONTACT}`}
 					>
 						{ADMIN_CONTACT}
@@ -79,7 +81,7 @@ export function PrivacyNotice() {
 			<p data-testid="ask-access">
 				Existing homelab account refused?{" "}
 				<a
-					className="font-semibold text-a underline-offset-4 hover:underline"
+					className="font-semibold text-primary underline-offset-4 hover:underline"
 					href={askAccess}
 				>
 					Ask the Admin

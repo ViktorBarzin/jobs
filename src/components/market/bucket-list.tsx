@@ -45,23 +45,27 @@ function Money({
 }) {
 	return (
 		<div
-			className={`min-w-0 ${lead ? "col-span-2 rounded-card bg-wash p-3 desk:col-span-1 desk:rounded-none desk:bg-transparent desk:p-0" : ""}`}
+			className={`min-w-0 ${lead ? "col-span-2 rounded-xl bg-muted p-3 md:col-span-1 md:rounded-none md:bg-transparent md:p-0" : ""}`}
 			data-testid={`bucket-${label.toLowerCase()}`}
 		>
-			<span className="block text-[13px] text-mut desk:hidden">{label}</span>
+			<span className="block text-[13px] text-muted-foreground md:hidden">
+				{label}
+			</span>
 			{stats ? (
 				<>
 					<b
-						className={`my-0.5 block font-head text-[19px] font-bold desk:mb-1.5 ${lead ? "text-a" : ""}`}
+						className={`my-0.5 block font-heading text-[19px] font-bold md:mb-1.5 ${lead ? "text-primary" : ""}`}
 					>
 						{formatMoney(stats.median)}
 					</b>
-					<small className="block text-[13px] text-mut">
+					<small className="block text-[13px] text-muted-foreground">
 						{formatMoney(stats.min)} to {formatMoney(stats.max)}
 					</small>
 				</>
 			) : (
-				<small className="mt-1 block text-[13px] text-mut">not stated</small>
+				<small className="mt-1 block text-[13px] text-muted-foreground">
+					not stated
+				</small>
 			)}
 		</div>
 	);
@@ -70,12 +74,12 @@ function Money({
 export function BucketList({ buckets }: { buckets: MarketBucketView[] }) {
 	return (
 		<div
-			className="rounded-card desk:bg-paper desk:shadow-[0_6px_24px_#0f467309]"
+			className="rounded-xl md:bg-card md:ring-1 ring-foreground/10"
 			data-testid="market-buckets"
 		>
 			<div
 				aria-hidden="true"
-				className="hidden grid-cols-[1.55fr_repeat(4,1fr)] gap-2 border-line border-b px-3.5 py-3 text-[12px] text-mut desk:grid"
+				className="hidden grid-cols-[1.55fr_repeat(4,1fr)] gap-2 border-border border-b px-3.5 py-3 text-[12px] text-muted-foreground md:grid"
 			>
 				<span>Market Bucket</span>
 				{PARTS.map((part) => (
@@ -86,18 +90,18 @@ export function BucketList({ buckets }: { buckets: MarketBucketView[] }) {
 				{buckets.map((bucket) => (
 					<li
 						key={bucketKey(bucket)}
-						className="mb-3 grid grid-cols-2 gap-3 rounded-card bg-paper p-4 desk:mb-0 desk:grid-cols-[1.55fr_repeat(4,1fr)] desk:gap-2 desk:rounded-none desk:border-line desk:border-b desk:bg-transparent desk:px-3.5 desk:py-5 desk:last:border-b-0"
+						className="mb-3 grid grid-cols-2 gap-3 rounded-xl bg-card p-4 md:mb-0 md:grid-cols-[1.55fr_repeat(4,1fr)] md:gap-2 md:rounded-none md:border-border md:border-b md:bg-transparent md:px-3.5 md:py-5 md:last:border-b-0"
 						data-testid="market-bucket"
 					>
-						<div className="col-span-2 min-w-0 desk:col-span-1">
-							<b className="block font-head text-[19px] font-bold">
+						<div className="col-span-2 min-w-0 md:col-span-1">
+							<b className="block font-heading text-[19px] font-bold">
 								{bucket.company}
 							</b>
 							<span className="block">
 								{bucket.level ? levelName(bucket.level) : "Level not stated"} ·{" "}
 								{locationName(bucket.location)}
 							</span>
-							<small className="block text-[13px] text-mut">
+							<small className="block text-[13px] text-muted-foreground">
 								{bucket.points} Comp Points
 							</small>
 						</div>
@@ -128,7 +132,10 @@ export function HiddenNotice({
 	const named = hidden.slice(0, NAMED_HIDDEN);
 	const unnamed = hidden.length - named.length;
 	return (
-		<div className="my-4 space-y-1 text-mut" data-testid="market-hidden">
+		<div
+			className="my-4 space-y-1 text-muted-foreground"
+			data-testid="market-hidden"
+		>
 			{hidden.length > 0 ? (
 				<p>
 					{named.map(bucketTitle).join(", ")}

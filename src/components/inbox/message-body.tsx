@@ -15,7 +15,7 @@ function Link({ href, children }: ComponentProps<"a">) {
 			href={href}
 			target="_blank"
 			rel="noopener noreferrer nofollow"
-			className="font-semibold text-a underline underline-offset-2"
+			className="font-semibold text-primary underline underline-offset-2"
 		>
 			{children}
 		</a>
@@ -41,7 +41,7 @@ const components: Components = {
 	ul: ({ children }) => <ul className="list-disc pl-5">{children}</ul>,
 	ol: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,
 	blockquote: ({ children }) => (
-		<blockquote className="border-line border-l-2 pl-3 text-mut">
+		<blockquote className="border-border border-l-2 pl-3 text-muted-foreground">
 			{children}
 		</blockquote>
 	),

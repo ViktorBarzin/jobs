@@ -4,11 +4,10 @@
  * the key), its last error, and a form that checks a new key with one call
  * before saving it. A refused key shows the provider's own message.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
 
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button, Card, Input } from "@viktorbarzin/ui";
+import { type FormEvent, useState } from "react";
 import { inboxKeys, llmKeyKeys, meKeys } from "#/lib/query-keys";
 import {
 	deleteLlmKey,
@@ -18,7 +17,7 @@ import {
 	saveLlmKey,
 } from "#/server/profile/llm-key.functions";
 import type { LlmKeyInput } from "#/server/profile/schemas";
-import { controlClass, Field } from "./fields";
+import { FormField } from "./fields";
 
 type Kind = LlmKeyInput["kind"];
 
@@ -29,9 +28,9 @@ const KIND_NAMES: Record<Kind, string> = {
 
 export function HouseModel() {
 	return (
-		<Card className="p-6" data-testid="house-model">
-			<h2 className="mb-2">House model</h2>
-			<p className="max-w-prose text-mut">
+		<Card className="gap-0 p-6" data-testid="house-model">
+			<h2 className="font-heading text-lg font-semibold mb-2">House model</h2>
+			<p className="max-w-prose text-muted-foreground">
 				Your calls use the homelab house model. No LLM Key needed.
 			</p>
 		</Card>
@@ -50,18 +49,20 @@ function CurrentKey({ summary }: { summary: LlmKeySummary }) {
 			),
 	});
 	return (
-		<Card className="p-6" data-testid="llm-key-current">
+		<Card className="gap-0 p-6" data-testid="llm-key-current">
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div>
-					<h2 className="mb-1">Your LLM Key</h2>
+					<h2 className="font-heading text-lg font-semibold mb-1">
+						Your LLM Key
+					</h2>
 					<p>
-						<b className="font-head">{KIND_NAMES[summary.kind]}</b> ·{" "}
+						<b className="font-heading">{KIND_NAMES[summary.kind]}</b> ·{" "}
 						<span data-testid="llm-key-model">{summary.model}</span>
 					</p>
 					{summary.baseUrl ? (
-						<p className="text-sm text-mut">{summary.baseUrl}</p>
+						<p className="text-sm text-muted-foreground">{summary.baseUrl}</p>
 					) : null}
-					<p className="mt-1 text-xs text-mut">
+					<p className="mt-1 text-xs text-muted-foreground">
 						Checked{" "}
 						{new Date(summary.checkedAt).toLocaleString("en-GB", {
 							dateStyle: "medium",
@@ -81,7 +82,7 @@ function CurrentKey({ summary }: { summary: LlmKeySummary }) {
 			{summary.lastError ? (
 				<p
 					role="alert"
-					className="mt-4 rounded-lg bg-wash px-4 py-3 text-sm text-bad"
+					className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-destructive"
 					data-testid="llm-key-last-error"
 				>
 					Mail reading stopped: "{summary.lastError}". Save a working key.
@@ -122,26 +123,28 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 
 	const refused = save.data && !save.data.ok ? save.data : null;
 	return (
-		<Card className="p-6">
-			<h2 className="mb-5">
+		<Card className="gap-0 p-6">
+			<h2 className="font-heading text-lg font-semibold mb-5">
 				{replacing ? "Replace the key" : "Add an LLM Key"}
 			</h2>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
 				<fieldset className="flex flex-wrap gap-2">
-					<legend className="mb-1.5 text-[13px] font-semibold text-mut">
+					<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 						Provider
 					</legend>
 					{(Object.keys(KIND_NAMES) as Kind[]).map((k) => (
 						<label
 							key={k}
 							className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
-								kind === k ? "border-a bg-wash text-a" : "border-line bg-paper"
+								kind === k
+									? "border-primary bg-muted text-primary"
+									: "border-border bg-card"
 							}`}
 						>
 							<input
 								type="radio"
 								name="llm-kind"
-								className="accent-a"
+								className="accent-primary"
 								checked={kind === k}
 								onChange={() => setKind(k)}
 							/>
@@ -150,7 +153,7 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 					))}
 				</fieldset>
 				{kind === "openai_compatible" ? (
-					<Field
+					<FormField
 						id="llm-base-url"
 						label="Base URL"
 						hint={
@@ -160,29 +163,27 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 							</>
 						}
 					>
-						<input
+						<Input
 							id="llm-base-url"
-							className={controlClass}
 							type="url"
 							autoComplete="off"
 							placeholder="https://api.groq.com/openai/v1"
 							value={baseUrl}
 							onChange={(e) => setBaseUrl(e.target.value)}
 						/>
-					</Field>
+					</FormField>
 				) : null}
-				<Field id="llm-api-key" label="Key">
-					<input
+				<FormField id="llm-api-key" label="Key">
+					<Input
 						id="llm-api-key"
-						className={controlClass}
 						type="password"
 						autoComplete="off"
 						spellCheck={false}
 						value={apiKey}
 						onChange={(e) => setApiKey(e.target.value)}
 					/>
-				</Field>
-				<Field
+				</FormField>
+				<FormField
 					id="llm-model"
 					label="Model"
 					hint={
@@ -191,19 +192,18 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 							: "For example openai/gpt-oss-120b on Groq."
 					}
 				>
-					<input
+					<Input
 						id="llm-model"
-						className={controlClass}
 						autoComplete="off"
 						spellCheck={false}
 						value={model}
 						onChange={(e) => setModel(e.target.value)}
 					/>
-				</Field>
+				</FormField>
 				{refused ? (
 					<p
 						role="alert"
-						className="rounded-lg bg-wash px-4 py-3 text-sm text-bad"
+						className="rounded-lg bg-muted px-4 py-3 text-sm text-destructive"
 						data-testid="llm-key-error"
 					>
 						Not saved.{" "}
@@ -212,12 +212,12 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 					</p>
 				) : null}
 				{save.isError ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						Not saved. Check every field and try again.
 					</p>
 				) : null}
 				{save.data?.ok ? (
-					<output className="text-sm font-semibold text-a">
+					<output className="text-sm font-semibold text-primary">
 						Saved. The test call worked.
 					</output>
 				) : null}
@@ -236,14 +236,14 @@ export function LlmKeyPanel() {
 		queryKey: llmKeyKeys.all,
 		queryFn: () => getLlmKey(),
 	});
-	if (key.isPending) return <p className="text-mut">Loading...</p>;
+	if (key.isPending) return <p className="text-muted-foreground">Loading...</p>;
 	if (key.isError) return <p role="alert">Could not load your LLM Key.</p>;
 	return (
 		<div className="flex flex-col gap-5">
 			{key.data ? (
 				<CurrentKey summary={key.data} />
 			) : (
-				<Card className="p-6" data-testid="llm-key-none">
+				<Card className="gap-0 p-6" data-testid="llm-key-none">
 					<p>No LLM Key yet, so Jobs reads no mail.</p>
 				</Card>
 			)}

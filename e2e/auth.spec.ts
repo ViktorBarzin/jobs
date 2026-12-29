@@ -5,6 +5,7 @@ import {
 	addUser,
 	call,
 	collectErrors,
+	navLink,
 	onboardUser,
 	signedInPage,
 } from "./fixtures";
@@ -67,7 +68,7 @@ test("llm.admin-house-model: the Admin needs no LLM Key and has the admin pages"
 	await onboardUser("boss@example.com", { llm: "none", admin: true });
 	const page = await signedInPage(browser, "boss@example.com");
 	await expect(page.getByTestId("inbox-empty")).toBeVisible();
-	await page.getByTestId("nav-admin").click();
+	await navLink(page, "Admin").click();
 	await expect(page.getByTestId("admin-home")).toBeVisible();
 });
 
@@ -77,7 +78,7 @@ test("access.single-admin: the admin pages refuse a User who is not the Admin", 
 	await onboardUser("plain@example.com", { llm: "own" });
 	const page = await signedInPage(browser, "plain@example.com", "/admin");
 	await expect(page.getByRole("alert")).toContainText("admins only");
-	await expect(page.getByTestId("nav-admin")).toHaveCount(0);
+	await expect(navLink(page, "Admin")).toHaveCount(0);
 });
 
 test("a homelab account outside the users group waits on /pending until the Admin adds it", async ({

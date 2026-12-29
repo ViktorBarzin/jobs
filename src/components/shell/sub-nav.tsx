@@ -16,7 +16,7 @@ export function SubNav({
 						<Link
 							to={tab.to}
 							activeOptions={{ exact: true }}
-							className="block whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold text-mut hover:text-a data-[status=active]:bg-a data-[status=active]:text-on"
+							className="block whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground hover:text-primary data-[status=active]:bg-primary data-[status=active]:text-primary-foreground"
 						>
 							{tab.label}
 						</Link>

@@ -55,17 +55,19 @@ export function ThreadView({
 	const clearBar = thread.draft ? " pb-28" : "";
 	return (
 		<article
-			className={`rounded-card bg-paper p-3.5 shadow-[0_6px_24px_#0f467309] desk:animate-rise desk:px-7 desk:py-6${clearBar}`}
+			className={`rounded-xl bg-card p-3.5 ring-1 ring-foreground/10 md:animate-in md:fade-in md:slide-in-from-bottom-1 md:px-7 md:py-6${clearBar}`}
 			data-testid="thread-view"
 		>
 			<Link
 				to="/"
-				className="mb-2 inline-block py-1.5 font-semibold text-a desk:hidden"
+				className="mb-2 inline-block py-1.5 font-semibold text-primary lg:hidden"
 			>
 				← Inbox
 			</Link>
-			<h2 className="mb-1">{thread.companyName ?? thread.subject}</h2>
-			<div className="text-sm text-mut">
+			<h2 className="font-heading text-lg font-semibold mb-1">
+				{thread.companyName ?? thread.subject}
+			</h2>
+			<div className="text-sm text-muted-foreground">
 				{thread.recruiterName} ·{" "}
 				{thread.recruiterKind === "agency" ? "Agency" : "In-house"}
 				{last ? (
@@ -78,7 +80,10 @@ export function ThreadView({
 				</div>
 			) : null}
 			{thread.draft ? null : (
-				<p className="mt-2 text-sm text-mut" data-testid="thread-state">
+				<p
+					className="mt-2 text-sm text-muted-foreground"
+					data-testid="thread-state"
+				>
 					{closedLine(thread)}
 				</p>
 			)}
@@ -99,21 +104,18 @@ export function ThreadView({
 			) : null}
 			<ResearchPanel research={research} />
 			<Messages messages={thread.messages} />
-			<dl className="my-2.5 flex flex-wrap gap-x-3 gap-y-1 border-y border-line py-2 text-[13px] desk:my-4.5 desk:grid desk:grid-cols-[2fr_1fr_1fr] desk:gap-2.5 desk:py-3.5 desk:text-[15px]">
+			<dl className="my-2.5 flex flex-wrap gap-x-3 gap-y-1 border-y border-border py-2 text-[13px] md:my-4.5 md:grid md:grid-cols-[2fr_1fr_1fr] md:gap-2.5 md:py-3.5 md:text-[15px]">
 				{fields.map(([name, value]) => (
-					<div
-						key={name}
-						className={name === "Comp" ? "w-full desk:w-auto" : ""}
-					>
-						<dt className="mr-1 inline text-[13px] text-mut desk:block">
+					<div key={name} className={name === "Comp" ? "w-full md:w-auto" : ""}>
+						<dt className="mr-1 inline text-[13px] text-muted-foreground md:block">
 							{name}
 						</dt>
-						<dd className="inline font-semibold desk:block">{value}</dd>
+						<dd className="inline font-semibold md:block">{value}</dd>
 					</div>
 				))}
 			</dl>
 			{hasAmount(thread.statedPay) ? (
-				<p className="text-sm font-semibold text-a">
+				<p className="text-sm font-semibold text-primary">
 					Comp Point recorded ·{" "}
 					<Link to="/market" className="underline-offset-4 hover:underline">
 						Compare band ↗
@@ -136,16 +138,16 @@ function Messages({ messages }: { messages: ThreadMessageView[] }) {
 	const shown = messages.slice(-3);
 	const hidden = messages.length - shown.length;
 	return (
-		<div className="mt-3 space-y-3 desk:mt-4">
+		<div className="mt-3 space-y-3 md:mt-4">
 			{hidden > 0 ? (
-				<p className="text-xs text-mut">
+				<p className="text-xs text-muted-foreground">
 					{hidden} earlier message{hidden === 1 ? "" : "s"}
 				</p>
 			) : null}
 			{shown.map((message) => (
 				<div key={message.id} data-testid="thread-message">
 					{messages.length > 1 ? (
-						<p className="text-xs font-semibold text-mut">
+						<p className="text-xs font-semibold text-muted-foreground">
 							{message.direction === "out" ? "You" : message.fromName}
 						</p>
 					) : null}

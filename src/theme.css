@@ -1,0 +1,12 @@
+/*
+ * The app's theme overrides: none, Jobs takes the library's neutral theme
+ * and Geist font. Set any variable from @viktorbarzin/ui/theme.css here, with
+ * the dark values in both dark blocks (a person's dark choice, and a dark
+ * device with no choice):
+ *
+ *   :root { --primary: oklch(0.55 0.2 30); }
+ *   :root[data-theme="dark"] { --primary: oklch(0.7 0.15 30); }
+ *   @media (prefers-color-scheme: dark) {
+ *     :root:not([data-theme]) { --primary: oklch(0.7 0.15 30); }
+ *   }
+ */

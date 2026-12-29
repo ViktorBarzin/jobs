@@ -139,22 +139,26 @@ export function DraftCard({
 
 	return (
 		<section aria-labelledby={`${ids}-h`} className="mt-5">
-			<div className="rounded-card bg-wash p-3.5 desk:p-5" data-testid="draft">
+			<div className="rounded-xl bg-muted p-3.5 md:p-5" data-testid="draft">
 				<div className="flex items-center justify-between gap-3">
-					<h3 id={`${ids}-h`}>Draft</h3>
-					<b className="font-head text-a">{draftKindName(draft.kind)}</b>
+					<h3 id={`${ids}-h`} className="font-heading text-base font-semibold">
+						Draft
+					</h3>
+					<b className="font-heading text-primary">
+						{draftKindName(draft.kind)}
+					</b>
 				</div>
 				{scheduled ? (
 					<div
 						data-testid="auto-probe"
-						className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-paper py-1 pr-1 pl-3"
+						className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-card py-1 pr-1 pl-3"
 					>
-						<p className="font-semibold text-a" suppressHydrationWarning>
+						<p className="font-semibold text-primary" suppressHydrationWarning>
 							{sendsAtLabel(scheduled, timeZone)}
 						</p>
 						<button
 							type="button"
-							className="min-h-10 rounded-lg px-3 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)]"
+							className="min-h-10 rounded-lg px-3 font-semibold hover:text-primary hover:shadow-[inset_0_0_0_1px_var(--primary)]"
 							onClick={() => cancel.mutate()}
 							disabled={busy}
 						>
@@ -163,7 +167,10 @@ export function DraftCard({
 					</div>
 				) : null}
 				{draft.state === "failed" && draft.sendError ? (
-					<p role="alert" className="mt-2 text-sm font-semibold text-bad">
+					<p
+						role="alert"
+						className="mt-2 text-sm font-semibold text-destructive"
+					>
 						Not sent: {draft.sendError}
 					</p>
 				) : null}
@@ -172,7 +179,7 @@ export function DraftCard({
 						ref={area}
 						aria-label="Draft text"
 						data-testid="draft-body"
-						className="my-3 block min-h-56 w-full resize-y rounded-lg border border-line bg-paper p-2.5 leading-relaxed"
+						className="my-3 block min-h-56 w-full resize-y rounded-lg border border-border bg-card p-2.5 leading-relaxed"
 						value={text}
 						onChange={(e) => setText(e.target.value)}
 						maxLength={10_000}
@@ -180,7 +187,7 @@ export function DraftCard({
 				) : (
 					<div
 						data-testid="draft-body"
-						className="my-2.5 whitespace-pre-wrap leading-[1.5] [overflow-wrap:anywhere] desk:my-4 desk:leading-[1.58]"
+						className="my-2.5 whitespace-pre-wrap leading-[1.5] [overflow-wrap:anywhere] md:my-4 md:leading-[1.58]"
 					>
 						{text}
 					</div>
@@ -188,13 +195,15 @@ export function DraftCard({
 				<ul
 					data-testid="draft-checks"
 					aria-live="polite"
-					className="grid gap-x-3.5 gap-y-1 text-xs desk:flex desk:flex-wrap"
+					className="grid gap-x-3.5 gap-y-1 text-xs md:flex md:flex-wrap"
 				>
 					{checks.map((check) => (
 						<li
 							key={check.id}
 							data-ok={check.ok}
-							className={check.ok ? "text-a" : "font-semibold text-bad"}
+							className={
+								check.ok ? "text-primary" : "font-semibold text-destructive"
+							}
 						>
 							{check.ok ? "✓ " : "× "}
 							{check.label}
@@ -205,25 +214,28 @@ export function DraftCard({
 					))}
 				</ul>
 				{refusal ? (
-					<p role="alert" className="mt-2 text-sm font-semibold text-bad">
+					<p
+						role="alert"
+						className="mt-2 text-sm font-semibold text-destructive"
+					>
 						{refusal}
 					</p>
 				) : null}
 			</div>
 			<div
 				data-testid="draft-bar"
-				className="fixed inset-x-0 bottom-[var(--shell-bottom)] z-10 border-t border-line bg-paper px-3.5 pt-2 pb-3 desk:static desk:mt-4 desk:border-0 desk:bg-transparent desk:p-0"
+				className="fixed inset-x-0 bottom-[var(--ui-tabbar-height)] z-10 border-t border-border bg-card px-3.5 pt-2 pb-3 md:static md:mt-4 md:border-0 md:bg-transparent md:p-0"
 			>
-				<p className="mb-2 truncate text-xs text-mut desk:hidden">
-					Comp · <span className="font-semibold text-ink">{comp}</span>
+				<p className="mb-2 truncate text-xs text-muted-foreground md:hidden">
+					Comp · <span className="font-semibold text-foreground">{comp}</span>
 				</p>
 				{sending ? (
 					<SendingNote />
 				) : (
-					<div className="flex items-center gap-2 desk:gap-3.5">
+					<div className="flex items-center gap-2 md:gap-3.5">
 						<button
 							type="button"
-							className="min-h-12 flex-1 rounded-card bg-a px-4 font-semibold text-on hover:brightness-110 disabled:cursor-default disabled:opacity-45 desk:min-h-11 desk:min-w-28 desk:flex-none"
+							className="min-h-12 flex-1 rounded-xl bg-primary px-4 font-semibold text-primary-foreground hover:brightness-110 disabled:cursor-default disabled:opacity-45 md:min-h-11 md:min-w-28 md:flex-none"
 							disabled={!canSend}
 							onClick={() => send.mutate()}
 						>
@@ -231,7 +243,7 @@ export function DraftCard({
 						</button>
 						<button
 							type="button"
-							className="min-h-12 flex-1 rounded-card border border-line bg-paper px-4 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)] desk:min-h-11 desk:min-w-28 desk:flex-none"
+							className="min-h-12 flex-1 rounded-xl border border-border bg-card px-4 font-semibold hover:text-primary hover:shadow-[inset_0_0_0_1px_var(--primary)] md:min-h-11 md:min-w-28 md:flex-none"
 							aria-pressed={editing}
 							onClick={toggleEdit}
 							disabled={busy}
@@ -240,7 +252,7 @@ export function DraftCard({
 						</button>
 						<button
 							type="button"
-							className="min-h-12 flex-1 rounded-card border border-line bg-paper px-4 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)] desk:ml-auto desk:min-h-11 desk:min-w-28 desk:flex-none"
+							className="min-h-12 flex-1 rounded-xl border border-border bg-card px-4 font-semibold hover:text-primary hover:shadow-[inset_0_0_0_1px_var(--primary)] md:ml-auto md:min-h-11 md:min-w-28 md:flex-none"
 							onClick={() => ignore.mutate()}
 							disabled={busy}
 						>
@@ -256,6 +268,8 @@ export function DraftCard({
 /** A Draft approved and on its way; the toast carries Undo while the hold lasts. */
 function SendingNote() {
 	return (
-		<p className="flex min-h-12 items-center font-semibold text-a">Sending</p>
+		<p className="flex min-h-12 items-center font-semibold text-primary">
+			Sending
+		</p>
 	);
 }

@@ -3,12 +3,11 @@
  * Read only, 90 days (default) or Never. The key shows here once, with
  * Copy; Done clears it from the page for good.
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
 
-import { controlClass, Field } from "#/components/profile/fields";
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button, Card, Input } from "@viktorbarzin/ui";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { FormField } from "#/components/profile/fields";
 import {
 	API_KEY_EXPIRIES,
 	API_KEY_KINDS,
@@ -49,7 +48,7 @@ function Choice<T extends string>({
 }) {
 	return (
 		<fieldset className="flex flex-col gap-1.5">
-			<legend className="mb-1.5 text-[13px] font-semibold text-mut">
+			<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 				{legend}
 			</legend>
 			<div className="flex flex-wrap gap-2">
@@ -58,14 +57,14 @@ function Choice<T extends string>({
 						key={option}
 						className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
 							value === option
-								? "border-a bg-wash text-a"
-								: "border-line bg-paper"
+								? "border-primary bg-muted text-primary"
+								: "border-border bg-card"
 						}`}
 					>
 						<input
 							type="radio"
 							name={name}
-							className="accent-a"
+							className="accent-primary"
 							checked={value === option}
 							onChange={() => onChange(option)}
 						/>
@@ -73,7 +72,7 @@ function Choice<T extends string>({
 					</label>
 				))}
 			</div>
-			{hint ? <p className="text-xs text-mut">{hint}</p> : null}
+			{hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
 		</fieldset>
 	);
 }
@@ -90,18 +89,20 @@ function ShownOnce({ secret, onDone }: { secret: string; onDone: () => void }) {
 		}
 	}
 	return (
-		<Card className="p-6" data-testid="api-key-shown">
-			<h2 className="mb-1">Your new API Key</h2>
-			<p className="mb-4 text-sm text-mut">
+		<Card className="gap-0 p-6" data-testid="api-key-shown">
+			<h2 className="font-heading text-lg font-semibold mb-1">
+				Your new API Key
+			</h2>
+			<p className="mb-4 text-sm text-muted-foreground">
 				Copy it now. It will not show again.
 			</p>
-			<div className="flex flex-col gap-2 desk:flex-row">
+			<div className="flex flex-col gap-2 md:flex-row">
 				<label htmlFor="api-key-secret" className="sr-only">
 					API Key
 				</label>
-				<input
+				<Input
 					id="api-key-secret"
-					className={`${controlClass} font-mono text-sm`}
+					className="font-mono text-sm"
 					readOnly
 					value={secret}
 					onFocus={(e) => e.currentTarget.select()}
@@ -115,7 +116,7 @@ function ShownOnce({ secret, onDone }: { secret: string; onDone: () => void }) {
 				</Button>
 			</div>
 			{copied === "failed" ? (
-				<p role="alert" className="mt-2 text-xs text-bad">
+				<p role="alert" className="mt-2 text-xs text-destructive">
 					Could not copy. Select the key and copy it.
 				</p>
 			) : null}
@@ -158,20 +159,19 @@ export function NewKeyDialog() {
 
 	const refused = make.data && !make.data.ok;
 	return (
-		<Card className="p-6" data-testid="api-key-new">
-			<h2 className="mb-5">New API Key</h2>
+		<Card className="gap-0 p-6" data-testid="api-key-new">
+			<h2 className="font-heading text-lg font-semibold mb-5">New API Key</h2>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-				<Field id="api-key-name" label="Name">
-					<input
+				<FormField id="api-key-name" label="Name">
+					<Input
 						id="api-key-name"
-						className={controlClass}
 						autoComplete="off"
 						maxLength={100}
 						placeholder="Claude on my laptop"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 					/>
-				</Field>
+				</FormField>
 				<Choice
 					name="api-key-kind"
 					legend="Kind"
@@ -194,12 +194,12 @@ export function NewKeyDialog() {
 					onChange={setExpiry}
 				/>
 				{refused ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						You have {MAX_API_KEYS} keys. Revoke one first.
 					</p>
 				) : null}
 				{make.isError ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						Not made. Try again.
 					</p>
 				) : null}

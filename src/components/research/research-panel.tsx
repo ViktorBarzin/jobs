@@ -69,7 +69,7 @@ export function ResearchPanel({ research }: { research: CompanyResearch }) {
 	const { query, ask, threadId } = research;
 	if (query.isPending) return null;
 	const askError = ask.isError ? (
-		<p role="alert" className="text-sm text-bad">
+		<p role="alert" className="text-sm text-destructive">
 			{ask.error instanceof Error
 				? ask.error.message
 				: "Could not start Company Research."}
@@ -77,7 +77,7 @@ export function ResearchPanel({ research }: { research: CompanyResearch }) {
 	) : null;
 	if (query.isError)
 		return (
-			<p role="alert" className="mt-5 text-sm text-bad">
+			<p role="alert" className="mt-5 text-sm text-destructive">
 				Could not load Company Research.
 			</p>
 		);
@@ -88,11 +88,14 @@ export function ResearchPanel({ research }: { research: CompanyResearch }) {
 	if (!done && !failed && !running && !askError) return null;
 	return (
 		<section
-			className="mt-5 rounded-card border border-line bg-paper p-4 desk:p-5"
+			className="mt-5 rounded-xl border border-border bg-card p-4 md:p-5"
 			aria-labelledby={`research-${threadId}`}
 			data-testid="research-panel"
 		>
-			<h3 id={`research-${threadId}`} className="mb-3">
+			<h3
+				id={`research-${threadId}`}
+				className="font-heading text-base font-semibold mb-3"
+			>
 				Company Research
 			</h3>
 			<div className="flex flex-col gap-3">
@@ -100,12 +103,14 @@ export function ResearchPanel({ research }: { research: CompanyResearch }) {
 					<ReportBody markdown={done.markdown} createdAt={done.createdAt} />
 				) : null}
 				{failed ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						Company Research failed: {failed.error ?? "unknown error"}
 					</p>
 				) : null}
 				{running ? (
-					<output className="text-sm text-mut">Researching {company}...</output>
+					<output className="text-sm text-muted-foreground">
+						Researching {company}...
+					</output>
 				) : null}
 				{askError}
 			</div>
@@ -125,7 +130,7 @@ function ReportBody({
 			{parseMarkdown(markdown).map((block) => (
 				<BlockView key={block.key} block={block} />
 			))}
-			<small className="text-mut">
+			<small className="text-muted-foreground">
 				Made {new Date(createdAt).toLocaleString("en-GB")}
 			</small>
 		</div>
@@ -134,7 +139,11 @@ function ReportBody({
 
 function BlockView({ block }: { block: Block }) {
 	if (block.kind === "heading")
-		return <h4 className="mt-1 font-head text-base font-bold">{block.text}</h4>;
+		return (
+			<h4 className="font-semibold mt-1 font-heading text-base font-bold">
+				{block.text}
+			</h4>
+		);
 	if (block.kind === "list")
 		return (
 			<ul className="list-disc space-y-1 pl-5 text-sm">

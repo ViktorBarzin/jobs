@@ -6,10 +6,8 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Card, Input } from "@viktorbarzin/ui";
 import { useId, useState } from "react";
-
-import { Card } from "#/components/shell/app-shell";
-import { Input } from "#/components/ui/input";
 import type { MarketBucketView } from "#/lib/market";
 import { formatMoney, formatRange } from "#/lib/pay";
 import { profileKeys } from "#/lib/query-keys";
@@ -78,19 +76,24 @@ export function BandCompare({
 	});
 
 	return (
-		<Card className="mb-5 p-4 desk:px-6 desk:py-5" data-testid="market-compare">
-			<div className="flex flex-wrap items-center justify-between gap-2 desk:gap-3.5">
+		<Card
+			className="gap-0 mb-5 p-4 md:px-6 md:py-5"
+			data-testid="market-compare"
+		>
+			<div className="flex flex-wrap items-center justify-between gap-2 md:gap-3.5">
 				<h2
-					className="text-[18px] desk:text-[21px]"
+					className="font-heading font-semibold text-[18px] md:text-[21px]"
 					data-testid="compare-title"
 				>
 					{bucketTitle(bucket)}
 				</h2>
 				<div className="flex items-center gap-3">
-					<small className="text-[13px] text-mut">Floor · private</small>
+					<small className="text-[13px] text-muted-foreground">
+						Floor · private
+					</small>
 					<button
 						type="button"
-						className="rounded-card border border-line bg-paper px-4 py-2.5 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)]"
+						className="rounded-xl border border-border bg-card px-4 py-2.5 font-semibold hover:text-primary hover:shadow-[inset_0_0_0_1px_var(--primary)]"
 						aria-pressed={revealed}
 						onClick={() => setRevealed((r) => !r)}
 					>
@@ -99,11 +102,11 @@ export function BandCompare({
 				</div>
 			</div>
 
-			<div className="mt-3 grid grid-cols-2 gap-2 desk:grid-cols-[2fr_1fr_1fr_1fr] desk:gap-3">
-				<label className="col-span-2 flex flex-col gap-1 text-[13px] text-mut desk:col-span-1">
+			<div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-3">
+				<label className="col-span-2 flex flex-col gap-1 text-[13px] text-muted-foreground md:col-span-1">
 					Market Bucket
 					<select
-						className="h-9 rounded-md border border-line bg-paper px-2 text-[15px] text-ink"
+						className="h-9 rounded-md border border-border bg-card px-2 text-[15px] text-foreground"
 						value={bucketKey(bucket)}
 						onChange={(e) => setSelected(e.target.value)}
 					>
@@ -114,10 +117,10 @@ export function BandCompare({
 						))}
 					</select>
 				</label>
-				<label className="flex flex-col gap-1 text-[13px] text-mut">
+				<label className="flex flex-col gap-1 text-[13px] text-muted-foreground">
 					Compare
 					<select
-						className="h-9 rounded-md border border-line bg-paper px-2 text-[15px] text-ink"
+						className="h-9 rounded-md border border-border bg-card px-2 text-[15px] text-foreground"
 						value={part}
 						onChange={(e) =>
 							setPart(e.target.value === "base" ? "base" : "total")
@@ -127,29 +130,29 @@ export function BandCompare({
 						<option value="base">Base</option>
 					</select>
 				</label>
-				<div className="col-span-2 grid grid-cols-2 gap-2 desk:col-span-2 desk:gap-3">
+				<div className="col-span-2 grid grid-cols-2 gap-2 md:col-span-2 md:gap-3">
 					<label
-						className="flex flex-col gap-1 text-[13px] text-mut"
+						className="flex flex-col gap-1 text-[13px] text-muted-foreground"
 						htmlFor={`${ids}-min`}
 					>
 						Recruiter band from (£k)
 						<Input
 							id={`${ids}-min`}
 							inputMode="decimal"
-							className="bg-paper text-ink"
+							className="bg-card text-foreground"
 							value={minText}
 							onChange={(e) => setMinText(e.target.value)}
 						/>
 					</label>
 					<label
-						className="flex flex-col gap-1 text-[13px] text-mut"
+						className="flex flex-col gap-1 text-[13px] text-muted-foreground"
 						htmlFor={`${ids}-max`}
 					>
 						to (£k)
 						<Input
 							id={`${ids}-max`}
 							inputMode="decimal"
-							className="bg-paper text-ink"
+							className="bg-card text-foreground"
 							value={maxText}
 							onChange={(e) => setMaxText(e.target.value)}
 						/>
@@ -158,19 +161,19 @@ export function BandCompare({
 			</div>
 
 			<div
-				className="relative mt-6 mb-2 h-[9px] rounded-lg bg-line"
+				className="relative mt-6 mb-2 h-[9px] rounded-lg bg-border"
 				data-testid="compare-track"
 			>
 				{stats ? (
 					<span
-						className="absolute h-full rounded-lg bg-a/25"
+						className="absolute h-full rounded-lg bg-primary/25"
 						style={span(stats.min, stats.max)}
 						title="Market Bucket range"
 					/>
 				) : null}
 				{band ? (
 					<span
-						className="absolute h-full rounded-lg bg-a"
+						className="absolute h-full rounded-lg bg-primary"
 						style={span(band.min, band.max)}
 						data-testid="band-span"
 						title="Recruiter band"
@@ -178,27 +181,27 @@ export function BandCompare({
 				) : null}
 				{stats ? (
 					<i
-						className="absolute -top-1.5 h-[21px] w-[3px] rounded-lg bg-ink"
+						className="absolute -top-1.5 h-[21px] w-[3px] rounded-lg bg-foreground"
 						style={{ left: `${scale.pct(stats.median)}%` }}
 						title="Median"
 					/>
 				) : null}
 				{floorGbp !== null ? (
 					<i
-						className="absolute -top-1.5 h-[21px] w-[3px] rounded-lg bg-bad"
+						className="absolute -top-1.5 h-[21px] w-[3px] rounded-lg bg-destructive"
 						style={{ left: `${scale.pct(floorGbp)}%` }}
 						title="Your Floor, private"
 						data-testid="floor-marker"
 					/>
 				) : null}
 			</div>
-			<div className="flex justify-between text-[13px] text-mut">
+			<div className="flex justify-between text-[13px] text-muted-foreground">
 				<span>{formatMoney(scale.lo)}</span>
 				<span>{formatMoney(scale.hi)}</span>
 			</div>
 
-			<div className="mt-2 flex flex-wrap items-center justify-between gap-x-3.5 gap-y-1.5 font-head font-bold">
-				<b className="text-a" data-testid="compare-band">
+			<div className="mt-2 flex flex-wrap items-center justify-between gap-x-3.5 gap-y-1.5 font-heading font-bold">
+				<b className="text-primary" data-testid="compare-band">
 					{band
 						? `Recruiter band · ${formatRange(band)}`
 						: "Enter a recruiter's band"}
@@ -229,27 +232,28 @@ function FloorLine({
 	failed: boolean;
 	floorGbp: number | null;
 }) {
-	if (loading) return <span className="text-mut">Loading your Floor...</span>;
+	if (loading)
+		return <span className="text-muted-foreground">Loading your Floor...</span>;
 	if (failed)
 		return (
-			<span role="alert" className="text-bad">
+			<span role="alert" className="text-destructive">
 				Could not load your Floor.
 			</span>
 		);
 	if (floorGbp === null)
 		return (
-			<span className="font-body font-normal text-mut">
+			<span className=" font-normal text-muted-foreground">
 				No Floor in your{" "}
 				<Link
 					to="/settings/profile"
-					className="font-semibold text-a underline-offset-4 hover:underline"
+					className="font-semibold text-primary underline-offset-4 hover:underline"
 				>
 					Profile
 				</Link>
 			</span>
 		);
 	return (
-		<b className="text-bad" data-testid="floor-value">
+		<b className="text-destructive" data-testid="floor-value">
 			Private Floor · {formatMoney(floorGbp)}
 		</b>
 	);

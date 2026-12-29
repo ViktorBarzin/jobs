@@ -1,8 +1,7 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { Button, buttonVariants, cn } from "@viktorbarzin/ui";
 import { useState } from "react";
-
 import { app } from "#/app.config";
-import { Button } from "#/components/ui/button";
 import { getAccessStatus, recheckAccess } from "#/server/access.functions";
 
 /**
@@ -36,24 +35,29 @@ function PendingPage() {
 
 	return (
 		<main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
-			<h1 className="text-2xl font-semibold">{app.displayName}</h1>
+			<h1 className="font-heading tracking-tight text-2xl font-semibold">
+				{app.displayName}
+			</h1>
 			{!status.signedIn ? (
 				<>
 					<p className="text-muted-foreground">
 						Sign in to use {app.displayName}.
 					</p>
-					<Button asChild className="self-start">
-						<a href={status.signInUrl}>Sign in</a>
-					</Button>
+					<a
+						href={status.signInUrl}
+						className={cn(buttonVariants(), "self-start")}
+					>
+						Sign in
+					</a>
 				</>
 			) : status.member ? (
 				<>
 					<p data-testid="access-granted">
 						You have access, {status.username}.
 					</p>
-					<Button asChild className="self-start">
-						<a href="/">Open {app.displayName}</a>
-					</Button>
+					<a href="/" className={cn(buttonVariants(), "self-start")}>
+						Open {app.displayName}
+					</a>
 				</>
 			) : (
 				<>

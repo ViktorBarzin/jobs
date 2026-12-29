@@ -79,8 +79,10 @@ function Mailboxes() {
 			{outcome ? (
 				<p
 					role={outcome.bad ? "alert" : "status"}
-					className={`rounded-card px-5 py-4 text-sm ${
-						outcome.bad ? "bg-paper text-bad" : "bg-chip text-ink"
+					className={`rounded-xl px-5 py-4 text-sm ${
+						outcome.bad
+							? "bg-card text-destructive"
+							: "bg-secondary text-foreground"
 					}`}
 					data-testid="gmail-outcome"
 					data-outcome={shown}
@@ -89,12 +91,12 @@ function Mailboxes() {
 				</p>
 			) : null}
 			{me.data && me.data.llm === "none" ? (
-				<p className="rounded-card bg-paper px-5 py-4 text-sm">
+				<p className="rounded-xl bg-card px-5 py-4 text-sm">
 					Add an LLM Key first; Jobs reads mail only with one.
 				</p>
 			) : null}
 			{boxes.isPending ? (
-				<p className="text-mut">Loading...</p>
+				<p className="text-muted-foreground">Loading...</p>
 			) : boxes.isError ? (
 				<p role="alert">Could not load your mailboxes.</p>
 			) : (

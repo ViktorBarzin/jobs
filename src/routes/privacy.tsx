@@ -1,10 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { Button, buttonVariants } from "@viktorbarzin/ui";
 import { useState } from "react";
-
 import { PrivacyNotice } from "#/components/onboarding/privacy-notice";
 import { Steps } from "#/components/onboarding/steps";
-import { Button } from "#/components/ui/button";
 import { meKeys, profileKeys } from "#/lib/query-keys";
 import { getMe } from "#/server/me.functions";
 import { acceptPrivacy } from "#/server/profile/profile.functions";
@@ -46,28 +45,30 @@ function PrivacyPage() {
 	return (
 		<article className="flex flex-col gap-6">
 			{signingUp ? <Steps current="Privacy" /> : null}
-			<h1>Privacy</h1>
+			<h1 className="font-heading text-2xl font-semibold tracking-tight">
+				Privacy
+			</h1>
 			<PrivacyNotice />
-			<div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
+			<div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
 				{signingUp ? (
 					<>
 						<Button size="lg" onClick={accept} disabled={accepting}>
 							{accepting ? "Saving..." : "I have read this, continue"}
 						</Button>
 						{failed ? (
-							<p role="alert" className="text-sm text-bad">
+							<p role="alert" className="text-sm text-destructive">
 								Could not save. Try again.
 							</p>
 						) : null}
 					</>
 				) : shell.member ? (
-					<Button asChild size="lg">
-						<Link to="/">Back to Jobs</Link>
-					</Button>
+					<Link to="/" className={buttonVariants({ size: "lg" })}>
+						Back to Jobs
+					</Link>
 				) : !shell.signedIn ? (
-					<Button asChild size="lg">
-						<a href={shell.signInUrl}>Sign in</a>
-					</Button>
+					<a href={shell.signInUrl} className={buttonVariants({ size: "lg" })}>
+						Sign in
+					</a>
 				) : null}
 			</div>
 		</article>

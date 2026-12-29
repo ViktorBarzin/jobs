@@ -1,6 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { call, collectErrors, onboardUser, signedInPage } from "./fixtures";
+import {
+	call,
+	collectErrors,
+	navLink,
+	onboardUser,
+	signedInPage,
+} from "./fixtures";
 
 /**
  * The Market screen (US3, Quickstart Q9) on the built app: shown and hidden
@@ -171,7 +177,7 @@ function bucket(page: Page, company: string) {
 }
 
 async function openMarket(page: Page) {
-	await page.getByTestId("nav-market").click();
+	await navLink(page, "Market").click();
 	await expect(
 		page.getByRole("heading", { level: 1, name: "Market" }),
 	).toBeVisible();

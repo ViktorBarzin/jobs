@@ -5,10 +5,8 @@
  * props, so tests drive the screen without a server.
  */
 import { useMutation } from "@tanstack/react-query";
+import { Button, Card } from "@viktorbarzin/ui";
 import type { ReactNode } from "react";
-
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
 
 export interface RekeyResult {
 	rewritten: number;
@@ -55,15 +53,22 @@ function Operation<T>({
 }) {
 	const op = useMutation({ mutationFn: run });
 	return (
-		<Card className="p-5 desk:p-6" data-testid={`op-${id}`}>
-			<div className="flex flex-col gap-4 desk:flex-row desk:items-start desk:justify-between desk:gap-8">
+		<Card className="gap-0 p-5 md:p-6" data-testid={`op-${id}`}>
+			<div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-8">
 				<div className="max-w-[60ch]">
-					<h2 id={`op-${id}-title`}>{title}</h2>
-					<div className="mt-1.5 space-y-1.5 text-sm text-mut">{children}</div>
+					<h2
+						id={`op-${id}-title`}
+						className="font-heading text-lg font-semibold"
+					>
+						{title}
+					</h2>
+					<div className="mt-1.5 space-y-1.5 text-sm text-muted-foreground">
+						{children}
+					</div>
 				</div>
 				<Button
 					type="button"
-					className="w-full desk:w-auto"
+					className="w-full md:w-auto"
 					aria-describedby={`op-${id}-title`}
 					disabled={op.isPending}
 					onClick={() => op.mutate()}
@@ -74,14 +79,14 @@ function Operation<T>({
 			<div aria-live="polite" className="empty:hidden mt-4">
 				{op.isSuccess ? (
 					<p
-						className="rounded-lg bg-wash px-3.5 py-2.5 text-sm font-semibold tabular-nums"
+						className="rounded-lg bg-muted px-3.5 py-2.5 text-sm font-semibold tabular-nums"
 						data-testid={`op-${id}-result`}
 					>
 						{describe(op.data)}
 					</p>
 				) : null}
 				{op.isError ? (
-					<p role="alert" className="text-sm font-semibold text-bad">
+					<p role="alert" className="text-sm font-semibold text-destructive">
 						{errorText(op.error)}
 					</p>
 				) : null}

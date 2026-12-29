@@ -9,10 +9,9 @@
  * (`draft.topics-placeholder`); an own topic line the server refuses shows
  * under that line.
  */
+import { Button, Input, Textarea } from "@viktorbarzin/ui";
 import { type FormEvent, useId, useState } from "react";
-
 import { PlaceField } from "#/components/places/place-field";
-import { Button } from "#/components/ui/button";
 import { LEVELS } from "#/lib/levels";
 import type { PlaceView } from "#/lib/places";
 import { DEFAULT_PROBE_TEMPLATE, templateGaps } from "#/lib/probe-template";
@@ -20,11 +19,11 @@ import type { ProbeTopics, RefusedTopicLine } from "#/lib/probe-topics";
 import type { Profile } from "#/server/profile/profile.functions";
 import { type ProfileInput, profileInput } from "#/server/profile/schemas";
 import {
-	controlClass,
-	Field,
+	FormField,
 	formatPounds,
 	PrivateTag,
 	parsePounds,
+	selectClass,
 	TimeZoneField,
 } from "./fields";
 import { FloorField } from "./floor-field";
@@ -104,11 +103,11 @@ export function ProfileForm({
 
 	return (
 		<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-			<div className="grid gap-5 desk:grid-cols-3">
-				<Field id={`${id}-level`} label="Level">
+			<div className="grid gap-5 md:grid-cols-3">
+				<FormField id={`${id}-level`} label="Level">
 					<select
 						id={`${id}-level`}
-						className={controlClass}
+						className={selectClass}
 						value={level}
 						onChange={(e) => setLevel(e.target.value)}
 						required={requireLevel}
@@ -120,8 +119,8 @@ export function ProfileForm({
 							</option>
 						))}
 					</select>
-				</Field>
-				<Field
+				</FormField>
+				<FormField
 					id={`${id}-pay`}
 					label={
 						<>
@@ -131,16 +130,15 @@ export function ProfileForm({
 					}
 					hint="Yearly total in GBP."
 				>
-					<input
+					<Input
 						id={`${id}-pay`}
-						className={controlClass}
 						inputMode="numeric"
 						autoComplete="off"
 						placeholder="£ a year"
 						value={currentPay}
 						onChange={(e) => setCurrentPay(e.target.value)}
 					/>
-				</Field>
+				</FormField>
 				<FloorField
 					value={floor}
 					onChange={setFloor}
@@ -155,16 +153,15 @@ export function ProfileForm({
 				hint="A city or country means office or hybrid there."
 			/>
 
-			<div className="grid gap-5 desk:grid-cols-2">
-				<Field id={`${id}-stack`} label="Stack" hint="Comma separated.">
-					<input
+			<div className="grid gap-5 md:grid-cols-2">
+				<FormField id={`${id}-stack`} label="Stack" hint="Comma separated.">
+					<Input
 						id={`${id}-stack`}
-						className={controlClass}
 						autoComplete="off"
 						value={stack}
 						onChange={(e) => setStack(e.target.value)}
 					/>
-				</Field>
+				</FormField>
 				<TimeZoneField
 					id={`${id}-tz`}
 					value={timeZone}
@@ -174,7 +171,7 @@ export function ProfileForm({
 
 			<ProbeTopicsField value={topics} onChange={setTopics} refused={refused} />
 
-			<Field
+			<FormField
 				id={`${id}-template`}
 				label="Probe Reply template"
 				hint={
@@ -188,7 +185,7 @@ export function ProfileForm({
 						{template !== DEFAULT_PROBE_TEMPLATE ? (
 							<button
 								type="button"
-								className="font-semibold text-a underline-offset-4 hover:underline"
+								className="font-semibold text-primary underline-offset-4 hover:underline"
 								onClick={() => setTemplate(DEFAULT_PROBE_TEMPLATE)}
 							>
 								Use the default
@@ -197,16 +194,16 @@ export function ProfileForm({
 					</>
 				}
 			>
-				<textarea
+				<Textarea
 					id={`${id}-template`}
-					className={`${controlClass} h-auto min-h-[320px] py-2 font-body leading-relaxed`}
+					className="h-auto min-h-[320px] py-2 leading-relaxed"
 					value={template}
 					onChange={(e) => setTemplate(e.target.value)}
 				/>
-			</Field>
+			</FormField>
 			{missing.length > 0 ? (
 				<output
-					className="block rounded-lg bg-wash px-4 py-3 text-sm"
+					className="block rounded-lg bg-muted px-4 py-3 text-sm"
 					data-testid="template-warning"
 				>
 					Your template does not ask about{" "}
@@ -215,7 +212,7 @@ export function ProfileForm({
 			) : null}
 
 			{problem ? (
-				<p role="alert" className="text-sm font-semibold text-bad">
+				<p role="alert" className="text-sm font-semibold text-destructive">
 					{problem}
 				</p>
 			) : null}

@@ -1,43 +1,49 @@
-/** Form pieces in the Tide look: a label above its control, a hint under it. */
+/** Form pieces: a label above its control, a hint under it, from the library's Field. */
+import {
+	cn,
+	Field,
+	FieldDescription,
+	FieldLabel,
+	Input,
+} from "@viktorbarzin/ui";
 import type { ReactNode } from "react";
 
-export function Field({
+export function FormField({
 	id,
 	label,
 	hint,
+	className,
 	children,
 }: {
 	id: string;
 	label: ReactNode;
 	hint?: ReactNode;
+	className?: string;
 	children: ReactNode;
 }) {
 	return (
-		<div className="flex flex-col gap-1.5">
-			<label htmlFor={id} className="text-[13px] font-semibold text-mut">
-				{label}
-			</label>
+		<Field className={cn("min-w-0 gap-1.5", className)}>
+			<FieldLabel htmlFor={id}>{label}</FieldLabel>
 			{children}
 			{hint ? (
-				<p id={`${id}-hint`} className="text-xs text-mut">
-					{hint}
-				</p>
+				<FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
 			) : null}
-		</div>
+		</Field>
 	);
 }
 
 /** A private value's tag, as the Market's "Floor · private". */
 export function PrivateTag() {
 	return (
-		<span className="ml-1.5 rounded-full bg-wash px-2 py-0.5 text-[11px] font-semibold text-a">
+		<span className="ml-1.5 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-primary">
 			private
 		</span>
 	);
 }
 
-export const controlClass =
-	"h-10 w-full rounded-lg border border-line bg-paper px-3 text-[15px] text-ink outline-none focus-visible:border-a focus-visible:ring-[3px] focus-visible:ring-a/30";
+/** A native <select> in the library Input's look (the library has no native select). */
+export const selectClass =
+	"h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 /** "182000" or "" to a number of pounds, or null; "182k" and "£182,000" read too. */
 export function parsePounds(raw: string): number | null | "invalid" {
@@ -81,14 +87,13 @@ export function TimeZoneField({
 }) {
 	const listId = `${id}-zones`;
 	return (
-		<Field
+		<FormField
 			id={id}
 			label="Time zone"
 			hint="Auto Probes send weekdays 08:00 to 19:00 here."
 		>
-			<input
+			<Input
 				id={id}
-				className={controlClass}
 				autoComplete="off"
 				spellCheck={false}
 				list={listId}
@@ -101,6 +106,6 @@ export function TimeZoneField({
 					<option key={zone} value={zone} />
 				))}
 			</datalist>
-		</Field>
+		</FormField>
 	);
 }

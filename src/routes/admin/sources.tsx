@@ -37,19 +37,21 @@ function JobSources() {
 
 	return (
 		<>
-			<h2 className="mb-4 text-[22px]">Job Sources</h2>
+			<h2 className="font-heading font-semibold mb-4 text-[22px]">
+				Job Sources
+			</h2>
 			{run.isSuccess && run.variables ? (
-				<output className="block mb-3 text-a">
+				<output className="block mb-3 text-primary">
 					{sourceName(run.variables)}: run queued.
 				</output>
 			) : null}
 			{run.isError ? (
-				<p role="alert" className="mb-3 text-bad">
+				<p role="alert" className="mb-3 text-destructive">
 					Could not queue the run.
 				</p>
 			) : null}
 			{sources.isPending ? (
-				<p className="text-mut">Loading Job Sources...</p>
+				<p className="text-muted-foreground">Loading Job Sources...</p>
 			) : sources.isError ? (
 				<p role="alert">
 					{sources.error instanceof Error

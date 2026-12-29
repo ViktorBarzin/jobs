@@ -5,7 +5,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
-import { Button } from "#/components/ui/button";
+import { Button } from "@viktorbarzin/ui";
 import { startInterview } from "#/server/interview/interview.functions";
 
 export function InterviewOffer() {
@@ -17,13 +17,13 @@ export function InterviewOffer() {
 	});
 	return (
 		<div className="flex flex-col gap-4" data-testid="interview-offer">
-			<h2>Write your Brief</h2>
-			<p className="text-sm text-mut">
+			<h2 className="font-heading text-lg font-semibold">Write your Brief</h2>
+			<p className="text-sm text-muted-foreground">
 				A few rounds of questions, then a Brief to edit. Fit is judged against
 				it.
 			</p>
 			{start.isError ? (
-				<p role="alert" className="text-sm text-bad">
+				<p role="alert" className="text-sm text-destructive">
 					Could not start. Try again.
 				</p>
 			) : null}

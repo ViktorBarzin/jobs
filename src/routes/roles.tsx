@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@viktorbarzin/ui";
 import { useState } from "react";
-
 import { app } from "#/app.config";
 import { AddCompany } from "#/components/roles/add-company";
 import { shortDate, sourceName } from "#/components/roles/format";
@@ -12,7 +12,7 @@ import {
 	RoleFilters,
 } from "#/components/roles/role-filters";
 import { RoleList } from "#/components/roles/role-list";
-import { Card, PageTitle } from "#/components/shell/app-shell";
+import { PageTitle } from "#/components/shell/page-title";
 import { jobsKeys } from "#/lib/query-keys";
 import {
 	listJobs,
@@ -56,11 +56,13 @@ function Roles() {
 	return (
 		<>
 			<PageTitle title="Roles">
-				<small className="text-[13px] text-mut">Ranked for your Profile</small>
+				<small className="text-[13px] text-muted-foreground">
+					Ranked for your Profile
+				</small>
 				<button
 					type="button"
 					onClick={() => setSheet(true)}
-					className="ml-auto h-10 rounded-card border border-line bg-paper px-4 font-semibold desk:hidden"
+					className="ml-auto h-10 rounded-xl border border-border bg-card px-4 font-semibold md:hidden"
 					data-testid="roles-filters-open"
 				>
 					Filters
@@ -73,12 +75,12 @@ function Roles() {
 				onClose={() => setSheet(false)}
 			/>
 			{list.isPending ? (
-				<p className="text-mut">Loading Roles...</p>
+				<p className="text-muted-foreground">Loading Roles...</p>
 			) : list.isError ? (
 				<p role="alert">Could not load the Roles.</p>
 			) : roles.length === 0 ? (
-				<Card className="p-6" data-testid="roles-empty">
-					<p className="text-mut">No Roles match these filters.</p>
+				<Card className="gap-0 p-6" data-testid="roles-empty">
+					<p className="text-muted-foreground">No Roles match these filters.</p>
 				</Card>
 			) : (
 				<>
@@ -88,7 +90,7 @@ function Roles() {
 							type="button"
 							onClick={() => void list.fetchNextPage()}
 							disabled={list.isFetchingNextPage}
-							className="mt-4 h-11 w-full rounded-card border border-line bg-paper font-semibold hover:text-a desk:w-auto desk:px-6"
+							className="mt-4 h-11 w-full rounded-xl border border-border bg-card font-semibold hover:text-primary md:w-auto md:px-6"
 						>
 							{list.isFetchingNextPage ? "Loading..." : "More Roles"}
 						</button>
@@ -104,7 +106,10 @@ function Roles() {
 function Notices({ notices }: { notices: SourceNotice[] }) {
 	if (notices.length === 0) return null;
 	return (
-		<ul className="my-4 text-[14px] text-mut" data-testid="source-notices">
+		<ul
+			className="my-4 text-[14px] text-muted-foreground"
+			data-testid="source-notices"
+		>
 			{notices.map((n) => (
 				<li key={n.slug}>
 					Job Source · {sourceName(n.slug)}: {n.status}

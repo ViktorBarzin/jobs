@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { call, collectErrors, onboardUser, signedInPage } from "./fixtures";
+import {
+	call,
+	collectErrors,
+	navLink,
+	onboardUser,
+	signedInPage,
+} from "./fixtures";
 
 /** Rows that still carry `sub`: every public table with a user_sub column, plus the identity tables. */
 async function rowsWithSub(sub: string): Promise<Record<string, number>> {
@@ -100,9 +106,8 @@ test("account.delete: the typed confirmation deletes every row of the User and l
 
 	// Signed out: the app shows the sign-in page, not the Inbox.
 	await page.goto("/");
-	await expect(
-		page.getByRole("heading", { name: "Sign in to continue" }),
-	).toBeVisible();
+	await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Inbox" })).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 
@@ -113,13 +118,13 @@ test("access.single-admin: adminUsage gives the Admin counts and refuses anyone 
 	await onboardUser("usage-plain@example.com", { llm: "own" });
 	const admin = await signedInPage(browser, "usage-admin@example.com", "/");
 	const errors = collectErrors(admin);
-	await expect(admin.getByTestId("nav-admin")).toBeVisible();
+	await expect(navLink(admin, "Admin")).toBeVisible();
 	const answered = admin.waitForResponse(
 		async (response) =>
 			response.url().includes("/_serverFn/") &&
 			(await response.text()).includes("googleGrants"),
 	);
-	await admin.getByTestId("nav-admin").click();
+	await navLink(admin, "Admin").click();
 	await expect(admin.getByTestId("admin-usage")).toBeVisible();
 	await expect(admin.getByTestId("admin-home")).toContainText("Users");
 	const usage = await answered;
@@ -128,7 +133,7 @@ test("access.single-admin: adminUsage gives the Admin counts and refuses anyone 
 
 	// The same call, made by a User who is not the Admin.
 	const plain = await signedInPage(browser, "usage-plain@example.com", "/");
-	await expect(plain.getByTestId("nav-admin")).toHaveCount(0);
+	await expect(navLink(plain, "Admin")).toHaveCount(0);
 	const request = usage.request();
 	// The function's own headers only: the cookie comes from the plain User's context.
 	const headers = Object.fromEntries(

@@ -8,14 +8,14 @@ import type { RoleView } from "#/server/roles/roles.functions";
 import { ageText, payText, remoteText, sourceName } from "./format";
 
 const COLUMNS =
-	"desk:grid desk:grid-cols-[1.2fr_2fr_1fr_.9fr_.7fr_1.15fr_1.2fr_.55fr] desk:gap-2";
+	"md:grid md:grid-cols-[1.2fr_2fr_1fr_.9fr_.7fr_1.15fr_1.2fr_.55fr] md:gap-2";
 
 export function RoleList({ roles, now }: { roles: RoleView[]; now: Date }) {
 	return (
-		<div className="rounded-card desk:bg-paper desk:shadow-[0_6px_24px_#0f467309]">
+		<div className="rounded-xl md:bg-card md:ring-1 ring-foreground/10">
 			<div
 				aria-hidden="true"
-				className={`hidden border-line border-b px-3.5 py-3 text-[12px] text-mut ${COLUMNS}`}
+				className={`hidden border-border border-b px-3.5 py-3 text-[12px] text-muted-foreground ${COLUMNS}`}
 			>
 				<span>Company</span>
 				<span>Role</span>
@@ -41,41 +41,43 @@ function RoleRow({ role, now }: { role: RoleView; now: Date }) {
 	return (
 		<li
 			data-testid="role-row"
-			className={`mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-card bg-paper p-4 text-[14px] desk:mb-0 desk:items-center desk:rounded-none desk:border-line desk:border-b desk:px-3.5 desk:py-3 desk:last:border-b-0 ${COLUMNS}`}
+			className={`mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-card p-4 text-[14px] md:mb-0 md:items-center md:rounded-none md:border-border md:border-b md:px-3.5 md:py-3 md:last:border-b-0 ${COLUMNS}`}
 		>
 			<b
-				className="w-full min-w-0 truncate font-head text-[16px] desk:w-auto desk:text-[14px]"
+				className="w-full min-w-0 truncate font-heading text-[16px] md:w-auto md:text-[14px]"
 				data-testid="role-company"
 			>
 				{role.company}
 			</b>
-			<span className="w-full min-w-0 desk:w-auto" data-testid="role-title">
+			<span className="w-full min-w-0 md:w-auto" data-testid="role-title">
 				{role.title}
 			</span>
 			<span className="min-w-0 truncate" data-testid="role-location">
 				{role.location || "Not stated"}
 			</span>
 			<span
-				className={role.remotePolicy ? "" : "text-mut"}
+				className={role.remotePolicy ? "" : "text-muted-foreground"}
 				data-testid="role-remote"
 			>
 				{remoteText(role.remotePolicy)}
 			</span>
 			<span data-testid="role-level">{levelName(role.level)}</span>
 			<strong
-				className={`font-head ${pay ? "" : "font-normal text-mut"}`}
+				className={`font-heading ${pay ? "" : "font-normal text-muted-foreground"}`}
 				data-testid="role-pay"
 			>
 				{pay ? pay.main : "not stated"}
 				{pay?.stated ? (
-					<small className="block font-body text-[12px] font-normal text-mut">
+					<small className="block text-[12px] font-normal text-muted-foreground">
 						{pay.stated}
 					</small>
 				) : null}
 			</strong>
-			<span className="text-mut desk:text-ink">{sourceName(role.source)}</span>
+			<span className="text-muted-foreground md:text-foreground">
+				{sourceName(role.source)}
+			</span>
 			<a
-				className="ml-auto font-semibold text-a underline-offset-4 hover:underline desk:ml-0"
+				className="ml-auto font-semibold text-primary underline-offset-4 hover:underline md:ml-0"
 				href={role.applyUrl}
 				target="_blank"
 				rel="noopener noreferrer"

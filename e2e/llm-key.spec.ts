@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { call, collectErrors, onboardUser, signedInPage } from "./fixtures";
+import {
+	call,
+	collectErrors,
+	navLink,
+	onboardUser,
+	signedInPage,
+} from "./fixtures";
 
 interface LlmCall {
 	purpose: string;
@@ -81,7 +87,7 @@ test("llm.user-key: a working key is checked with one call, stored encrypted, an
 	expect(row?.secret).not.toContain("sk-ant-e2e-secret-777");
 
 	// llm.no-key-no-mail, key side: with a key the Inbox opens.
-	await page.getByTestId("nav-inbox").click();
+	await navLink(page, "Inbox").click();
 	await expect(page.getByTestId("inbox-empty")).toBeVisible();
 
 	// Deleting the key closes it again.
@@ -89,7 +95,7 @@ test("llm.user-key: a working key is checked with one call, stored encrypted, an
 	await page.getByRole("button", { name: "Delete key" }).click();
 	await expect(page.getByTestId("llm-key-none")).toBeVisible();
 	expect(await keyRows(sub)).toEqual([]);
-	await page.getByTestId("nav-inbox").click();
+	await navLink(page, "Inbox").click();
 	await expect(page.getByTestId("inbox-blocked")).toBeVisible();
 	expect(errors).toEqual([]);
 });

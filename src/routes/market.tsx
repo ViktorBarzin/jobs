@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-
+import { Card } from "@viktorbarzin/ui";
 import { app } from "#/app.config";
 import { BandCompare } from "#/components/market/band-compare";
 import { BucketList, HiddenNotice } from "#/components/market/bucket-list";
-import { Card, PageTitle } from "#/components/shell/app-shell";
+import { PageTitle } from "#/components/shell/page-title";
 import { marketKeys } from "#/lib/query-keys";
 import { getMarket } from "#/server/comp/market.functions";
 
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/market")({
 function Title() {
 	return (
 		<PageTitle title="Market">
-			<small className="text-[13px] text-mut">
+			<small className="text-[13px] text-muted-foreground">
 				Annual pay · GBP · Median and range
 			</small>
 		</PageTitle>
@@ -79,7 +79,7 @@ function Market() {
 		return (
 			<>
 				<Title />
-				<p className="text-mut">Loading...</p>
+				<p className="text-muted-foreground">Loading...</p>
 			</>
 		);
 	if (market.isError)
@@ -99,11 +99,13 @@ function Market() {
 		max: search.max ?? null,
 	};
 	return (
-		<div className="motion-safe:animate-rise">
+		<div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
 			<Title />
 			{buckets.length === 0 ? (
-				<Card className="p-6" data-testid="market-empty">
-					<p className="text-mut">No Market Bucket has 3 Comp Points yet.</p>
+				<Card className="gap-0 p-6" data-testid="market-empty">
+					<p className="text-muted-foreground">
+						No Market Bucket has 3 Comp Points yet.
+					</p>
 				</Card>
 			) : (
 				<>

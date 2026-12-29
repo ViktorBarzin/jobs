@@ -3,9 +3,8 @@
  * for 7 or 30 days. No User's content, address or name.
  */
 import { useQuery } from "@tanstack/react-query";
+import { Card } from "@viktorbarzin/ui";
 import { useState } from "react";
-
-import { Card } from "#/components/shell/app-shell";
 import { adminKeys } from "#/lib/query-keys";
 import { adminUsage } from "#/server/account/admin-usage.functions";
 
@@ -25,10 +24,10 @@ function Stat({
 	note?: string;
 }) {
 	return (
-		<Card className="p-4 desk:p-5">
-			<small className="block text-mut">{label}</small>
-			<b className="mt-1 block font-head text-[27px]">{value}</b>
-			{note ? <small className="text-mut">{note}</small> : null}
+		<Card className="gap-0 p-4 md:p-5">
+			<small className="block text-muted-foreground">{label}</small>
+			<b className="mt-1 block font-heading text-[27px]">{value}</b>
+			{note ? <small className="text-muted-foreground">{note}</small> : null}
 		</Card>
 	);
 }
@@ -50,13 +49,15 @@ export function AdminUsage() {
 						type="button"
 						aria-pressed={days === n}
 						onClick={() => setDays(n)}
-						className="rounded-lg border border-line bg-paper px-3.5 py-1.5 text-sm font-semibold aria-pressed:border-transparent aria-pressed:bg-a aria-pressed:text-on"
+						className="rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
 					>
 						{n} days
 					</button>
 				))}
 			</fieldset>
-			{usage.isPending ? <p className="text-mut">Loading...</p> : null}
+			{usage.isPending ? (
+				<p className="text-muted-foreground">Loading...</p>
+			) : null}
 			{usage.isError ? (
 				<p role="alert">
 					{usage.error instanceof Error
@@ -67,7 +68,7 @@ export function AdminUsage() {
 			{usage.data ? (
 				<>
 					<div
-						className="grid grid-cols-2 gap-3 desk:grid-cols-4"
+						className="grid grid-cols-2 gap-3 md:grid-cols-4"
 						data-testid="admin-usage"
 					>
 						<Stat label="Users" value={usage.data.users} />
@@ -87,18 +88,18 @@ export function AdminUsage() {
 							note={`${usage.data.drafts.sent} sent, ${usage.data.drafts.ignored} ignored, ${usage.data.drafts.failed} failed`}
 						/>
 					</div>
-					<Card className="overflow-hidden">
-						<h2 className="px-5 pt-5 pb-3 text-[21px]">
+					<Card className="gap-0 overflow-hidden py-0">
+						<h2 className="font-heading font-semibold px-5 pt-5 pb-3 text-[21px]">
 							LLM calls, last {days} days
 						</h2>
 						{usage.data.llmCalls.length === 0 ? (
-							<p className="px-5 pb-5 text-sm text-mut">
+							<p className="px-5 pb-5 text-sm text-muted-foreground">
 								No LLM calls in this window.
 							</p>
 						) : (
 							<table className="w-full text-sm">
-								<thead className="text-left text-xs text-mut">
-									<tr className="border-b border-line">
+								<thead className="text-left text-xs text-muted-foreground">
+									<tr className="border-b border-border">
 										<th className="px-5 py-2 font-normal">Back end</th>
 										<th className="px-3 py-2 font-normal">Purpose</th>
 										<th className="px-3 py-2 font-normal">Result</th>
@@ -109,7 +110,7 @@ export function AdminUsage() {
 									{usage.data.llmCalls.map((row) => (
 										<tr
 											key={`${row.backend}-${row.purpose}-${row.ok}`}
-											className="border-b border-line last:border-0"
+											className="border-b border-border last:border-0"
 										>
 											<td className="px-5 py-2.5">
 												{BACKENDS[row.backend] ?? row.backend}
@@ -117,7 +118,9 @@ export function AdminUsage() {
 											<td className="px-3 py-2.5">
 												{row.purpose.replace("_", " ")}
 											</td>
-											<td className={`px-3 py-2.5 ${row.ok ? "" : "text-bad"}`}>
+											<td
+												className={`px-3 py-2.5 ${row.ok ? "" : "text-destructive"}`}
+											>
 												{row.ok ? "ok" : "failed"}
 											</td>
 											<td className="px-5 py-2.5 text-right font-semibold">

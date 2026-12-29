@@ -7,19 +7,20 @@
  * The worker publishes each round; polling while thinking covers a tab with
  * realtime off.
  */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Button, Input, Textarea } from "@viktorbarzin/ui";
 import { type FormEvent, useId, useState } from "react";
 import { PlaceField } from "#/components/places/place-field";
 import {
-	controlClass,
-	Field,
+	FormField,
 	formatPounds,
 	parsePounds,
+	selectClass,
 } from "#/components/profile/fields";
 import { FloorField } from "#/components/profile/floor-field";
 import { ProbeTopicsField } from "#/components/profile/probe-topics-field";
-import { Button } from "#/components/ui/button";
 import { MAX_BRIEF } from "#/lib/brief";
 import type {
 	Answer,
@@ -72,7 +73,8 @@ export function InterviewPanel({
 			query.state.data?.state === "thinking" ? POLL_MS : false,
 	});
 
-	if (interview.isPending) return <p className="text-mut">Loading...</p>;
+	if (interview.isPending)
+		return <p className="text-muted-foreground">Loading...</p>;
 	if (interview.isError)
 		return <p role="alert">Could not load the Setup Interview.</p>;
 	const view = interview.data;
@@ -85,9 +87,14 @@ export function InterviewPanel({
 			aria-labelledby="interview-title"
 		>
 			<div className="flex items-baseline justify-between gap-3">
-				<h3 id="interview-title">Setup Interview</h3>
+				<h3
+					id="interview-title"
+					className="font-heading text-base font-semibold"
+				>
+					Setup Interview
+				</h3>
 				{view.state === "proposed" ? null : (
-					<span className="text-sm font-semibold text-mut">
+					<span className="text-sm font-semibold text-muted-foreground">
 						Round {view.round} of at most 5
 					</span>
 				)}
@@ -113,10 +120,10 @@ function StartInterview({ hasLlm }: { hasLlm: boolean }) {
 	const refused = start.data?.ok === false;
 	return (
 		<div className="flex flex-col gap-3" data-testid="interview-start">
-			<h3>Setup Interview</h3>
+			<h3 className="font-heading text-base font-semibold">Setup Interview</h3>
 			{hasLlm && !refused ? (
 				<>
-					<p className="text-sm text-mut">
+					<p className="text-sm text-muted-foreground">
 						A few rounds of questions, then a Brief to edit.
 					</p>
 					<div>
@@ -125,17 +132,20 @@ function StartInterview({ hasLlm }: { hasLlm: boolean }) {
 						</Button>
 					</div>
 					{start.isError ? (
-						<p role="alert" className="text-sm text-bad">
+						<p role="alert" className="text-sm text-destructive">
 							Could not start. Try again.
 						</p>
 					) : null}
 				</>
 			) : (
-				<p className="text-sm text-mut" data-testid="interview-needs-llm">
+				<p
+					className="text-sm text-muted-foreground"
+					data-testid="interview-needs-llm"
+				>
 					Needs an{" "}
 					<Link
 						to="/settings/llm"
-						className="font-semibold text-a underline-offset-4 hover:underline"
+						className="font-semibold text-primary underline-offset-4 hover:underline"
 					>
 						LLM Key
 					</Link>
@@ -149,12 +159,12 @@ function StartInterview({ hasLlm }: { hasLlm: boolean }) {
 function Thinking() {
 	return (
 		<output
-			className="flex items-center gap-3 rounded-lg bg-wash px-4 py-3 text-sm font-semibold text-a"
+			className="flex items-center gap-3 rounded-lg bg-muted px-4 py-3 text-sm font-semibold text-primary"
 			data-testid="interview-thinking"
 		>
 			<span
 				aria-hidden="true"
-				className="size-2.5 animate-pulse rounded-full bg-a"
+				className="size-2.5 animate-pulse rounded-full bg-primary"
 			/>
 			Thinking. This can take a couple of minutes.
 		</output>
@@ -187,7 +197,7 @@ function Failed({ view }: { view: InterviewView }) {
 	});
 	return (
 		<div className="flex flex-col gap-3" data-testid="interview-failed">
-			<p role="alert" className="text-sm text-bad">
+			<p role="alert" className="text-sm text-destructive">
 				This round failed: {view.error ?? "unknown error"}
 			</p>
 			<div className="flex gap-2">
@@ -264,11 +274,11 @@ function QuestionCards({ view }: { view: InterviewView }) {
 				return (
 					<fieldset
 						key={question.id}
-						className="flex flex-col gap-3 rounded-lg border border-line bg-paper p-4"
+						className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
 						data-testid="question-card"
 					>
 						<legend className="sr-only">{question.text}</legend>
-						<p aria-hidden="true" className="font-head text-base font-bold">
+						<p aria-hidden="true" className="font-heading text-base font-bold">
 							{question.text}
 						</p>
 						<div className="flex flex-col gap-2">
@@ -277,21 +287,21 @@ function QuestionCards({ view }: { view: InterviewView }) {
 									key={option.label}
 									className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-[15px] ${
 										draft?.choice === oi
-											? "border-a bg-wash"
-											: "border-line hover:border-a/50"
+											? "border-primary bg-muted"
+											: "border-border hover:border-primary/50"
 									}`}
 								>
 									<input
 										type="radio"
 										name={name}
-										className="accent-a"
+										className="accent-primary"
 										checked={draft?.choice === oi}
 										onChange={() => update(question.id, { choice: oi })}
 									/>
 									<span className="flex-1">{option.label}</span>
 									{option.recommended ? (
 										<span
-											className="rounded-full bg-chip px-2 py-0.5 text-[11px] font-semibold text-a"
+											className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-primary"
 											data-testid="recommended"
 										>
 											Recommended
@@ -299,19 +309,18 @@ function QuestionCards({ view }: { view: InterviewView }) {
 									) : null}
 								</label>
 							))}
-							<label className="flex cursor-pointer items-center gap-3 px-3 py-1 text-sm text-mut">
+							<label className="flex cursor-pointer items-center gap-3 px-3 py-1 text-sm text-muted-foreground">
 								<input
 									type="radio"
 									name={name}
-									className="accent-a"
+									className="accent-primary"
 									checked={draft?.choice === OWN}
 									onChange={() => update(question.id, { choice: OWN })}
 								/>
 								Only my own words
 							</label>
 						</div>
-						<input
-							className={controlClass}
+						<Input
 							aria-label={`Your own words: ${question.text}`}
 							placeholder="Your own words (optional)"
 							maxLength={500}
@@ -322,7 +331,7 @@ function QuestionCards({ view }: { view: InterviewView }) {
 				);
 			})}
 			{answer.isError ? (
-				<p role="alert" className="text-sm text-bad">
+				<p role="alert" className="text-sm text-destructive">
 					Could not send the answers. Try again.
 				</p>
 			) : null}
@@ -419,29 +428,31 @@ function ProposalEditor({
 			noValidate
 			data-testid="interview-proposal"
 		>
-			<p className="text-sm text-mut">Edit, then Save. Nothing is saved yet.</p>
+			<p className="text-sm text-muted-foreground">
+				Edit, then Save. Nothing is saved yet.
+			</p>
 			<div className="flex flex-col gap-1.5">
 				<div className="flex items-end justify-between gap-3">
 					<label
 						htmlFor={`${id}-brief`}
-						className="text-[13px] font-semibold text-mut"
+						className="text-[13px] font-semibold text-muted-foreground"
 					>
 						Proposed Brief
 					</label>
 					<BriefCount text={brief} />
 				</div>
-				<textarea
+				<Textarea
 					id={`${id}-brief`}
-					className={`${controlClass} h-auto min-h-[220px] py-2 leading-relaxed`}
+					className="h-auto min-h-[220px] py-2 leading-relaxed"
 					value={brief}
 					onChange={(e) => setBrief(e.target.value)}
 				/>
 			</div>
-			<div className="grid gap-5 desk:grid-cols-2">
-				<Field id={`${id}-level`} label="Proposed level">
+			<div className="grid gap-5 md:grid-cols-2">
+				<FormField id={`${id}-level`} label="Proposed level">
 					<select
 						id={`${id}-level`}
-						className={controlClass}
+						className={selectClass}
 						value={level}
 						onChange={(e) => setLevel(e.target.value)}
 					>
@@ -452,7 +463,7 @@ function ProposalEditor({
 							</option>
 						))}
 					</select>
-				</Field>
+				</FormField>
 				<FloorField value={floor} onChange={setFloor} stored={floorStored} />
 			</div>
 			<PlaceField
@@ -461,27 +472,30 @@ function ProposalEditor({
 				onChange={setPlaces}
 				testId="proposal-places"
 			/>
-			<Field id={`${id}-stack`} label="Proposed stack" hint="Comma separated.">
-				<input
+			<FormField
+				id={`${id}-stack`}
+				label="Proposed stack"
+				hint="Comma separated."
+			>
+				<Input
 					id={`${id}-stack`}
-					className={controlClass}
 					autoComplete="off"
 					value={stack}
 					onChange={(e) => setStack(e.target.value)}
 				/>
-			</Field>
+			</FormField>
 			<ProbeTopicsField
 				value={topics}
 				onChange={setTopics}
 				refused={save.data?.ok === false ? save.data.refused : []}
 			/>
 			{problem ? (
-				<p role="alert" className="text-sm font-semibold text-bad">
+				<p role="alert" className="text-sm font-semibold text-destructive">
 					{problem}
 				</p>
 			) : null}
 			{save.isError ? (
-				<p role="alert" className="text-sm text-bad">
+				<p role="alert" className="text-sm text-destructive">
 					Could not save. Try again.
 				</p>
 			) : null}

@@ -3,7 +3,8 @@
  * unit replaces it. It renders a placeholder (never throws), so navigation
  * and the shell's e2e tests stay clean.
  */
-import { Card, PageTitle } from "./app-shell";
+import { Card } from "@viktorbarzin/ui";
+import { PageTitle } from "./page-title";
 
 export function NotBuilt({
 	title,
@@ -18,9 +19,11 @@ export function NotBuilt({
 	return (
 		<>
 			{nested ? null : <PageTitle title={title} />}
-			<Card className="p-6" data-testid="not-built">
-				{nested ? <h2 className="mb-2">{title}</h2> : null}
-				<p className="text-mut">not built: {unit}</p>
+			<Card className="gap-0 p-6" data-testid="not-built">
+				{nested ? (
+					<h2 className="font-heading text-lg font-semibold mb-2">{title}</h2>
+				) : null}
+				<p className="text-muted-foreground">not built: {unit}</p>
 			</Card>
 		</>
 	);

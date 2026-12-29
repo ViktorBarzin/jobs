@@ -3,11 +3,10 @@
  * count, saved on "Save Brief". Saving it empty clears the Brief and
  * switches Auto Probe off (`autoprobe.default-off`).
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
 
-import { controlClass } from "#/components/profile/fields";
-import { Button } from "#/components/ui/button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button, Textarea } from "@viktorbarzin/ui";
+import { type FormEvent, useState } from "react";
 import { MAX_BRIEF } from "#/lib/brief";
 import { briefKeys, inboxKeys, profileKeys } from "#/lib/query-keys";
 import { saveBrief } from "#/server/profile/brief.functions";
@@ -17,7 +16,7 @@ export function BriefCount({ text }: { text: string }) {
 	const over = text.length > MAX_BRIEF;
 	return (
 		<span
-			className={`text-xs tabular-nums ${over ? "font-semibold text-bad" : "text-mut"}`}
+			className={`text-xs tabular-nums ${over ? "font-semibold text-destructive" : "text-muted-foreground"}`}
 			data-testid="brief-count"
 		>
 			{text.length.toLocaleString("en-GB")} /{" "}
@@ -63,14 +62,14 @@ export function BriefForm({
 	return (
 		<form className="flex flex-col gap-3" onSubmit={submit} noValidate>
 			<div className="flex items-end justify-between gap-3">
-				<label htmlFor="brief-text" className="font-head text-lg font-bold">
+				<label htmlFor="brief-text" className="font-heading text-lg font-bold">
 					Brief
 				</label>
 				<BriefCount text={text} />
 			</div>
-			<textarea
+			<Textarea
 				id="brief-text"
-				className={`${controlClass} h-auto min-h-[220px] py-2 leading-relaxed`}
+				className="h-auto min-h-[220px] py-2 leading-relaxed"
 				placeholder="Staff platform roles. Fit: AI labs. Not a fit: crypto."
 				aria-describedby="brief-hint"
 				value={text}
@@ -79,19 +78,19 @@ export function BriefForm({
 					save.reset();
 				}}
 			/>
-			<p id="brief-hint" className="text-xs text-mut">
+			<p id="brief-hint" className="text-xs text-muted-foreground">
 				Roles, companies, deal breakers and pay bars. Fit is judged against it.
 			</p>
 			{clearing && autoProbeOn ? (
 				<p
-					className="text-sm font-semibold text-bad"
+					className="text-sm font-semibold text-destructive"
 					data-testid="brief-clear-warning"
 				>
 					Saving it empty switches Auto Probe off.
 				</p>
 			) : null}
 			{save.isError ? (
-				<p role="alert" className="text-sm text-bad">
+				<p role="alert" className="text-sm text-destructive">
 					Could not save. Try again.
 				</p>
 			) : null}
@@ -101,7 +100,7 @@ export function BriefForm({
 				</Button>
 				{save.isSuccess ? (
 					<output
-						className="text-sm font-semibold text-a"
+						className="text-sm font-semibold text-primary"
 						data-testid="brief-saved"
 					>
 						Saved.

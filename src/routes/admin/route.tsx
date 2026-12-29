@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { PageTitle } from "#/components/shell/app-shell";
+import { PageTitle } from "#/components/shell/page-title";
 import { SubNav } from "#/components/shell/sub-nav";
 import { getAdminOverview } from "#/server/access.functions";
 

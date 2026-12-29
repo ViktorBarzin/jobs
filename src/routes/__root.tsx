@@ -7,10 +7,11 @@ import {
 	Scripts,
 	useRouterState,
 } from "@tanstack/react-router";
+import { colorModeScript } from "@viktorbarzin/ui/mode";
 import type { ReactNode } from "react";
 
 import { app } from "#/app.config";
-import { AppShell } from "#/components/shell/app-shell";
+import { JobsShell } from "#/components/shell/jobs-shell";
 import { Landing, PlainPage } from "#/components/shell/landing";
 import { Telemetry } from "#/components/telemetry";
 import { getShellStatus, type ShellStatus } from "#/server/access.functions";
@@ -44,7 +45,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				name: "viewport",
 				content: "width=device-width, initial-scale=1, viewport-fit=cover",
 			},
-			{ name: "theme-color", content: "#092d60" },
 			{ title: app.displayName },
 		],
 		links: [
@@ -81,7 +81,7 @@ function Root() {
 	else if (!shell.signedIn) page = <Landing signInUrl={shell.signInUrl} />;
 	else
 		page = (
-			<AppShell
+			<JobsShell
 				user={{
 					username: shell.username,
 					admin: shell.admin,
@@ -90,7 +90,7 @@ function Root() {
 				}}
 			>
 				<Outlet />
-			</AppShell>
+			</JobsShell>
 		);
 	return (
 		<>
@@ -100,10 +100,17 @@ function Root() {
 	);
 }
 
+/**
+ * colorModeScript sets the remembered light or dark mode on <html> before
+ * the first paint; suppressHydrationWarning is for that attribute. The App
+ * shell renders the one Toaster.
+ */
 function RootDocument({ children }: { children: ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: the library's constant pre-paint script */}
+				<script dangerouslySetInnerHTML={{ __html: colorModeScript }} />
 				<HeadContent />
 			</head>
 			<body>

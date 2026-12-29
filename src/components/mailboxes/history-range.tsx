@@ -24,23 +24,23 @@ export function HistoryRange({
 }) {
 	return (
 		<fieldset>
-			<legend className="mb-1.5 text-[13px] font-semibold text-mut">
+			<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 				History Scan
 			</legend>
 			<div className="flex flex-wrap gap-2">
 				{RANGE_CHOICES.map((choice) => (
 					<label
 						key={choice.months}
-						className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-a/30 ${
+						className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/30 ${
 							value === choice.months
-								? "border-a bg-wash text-a"
-								: "border-line bg-paper"
+								? "border-primary bg-muted text-primary"
+								: "border-border bg-card"
 						}`}
 					>
 						<input
 							type="radio"
 							name={name}
-							className="accent-a"
+							className="accent-primary"
 							value={choice.months}
 							checked={value === choice.months}
 							onChange={() => onChange(choice.months)}
@@ -49,7 +49,7 @@ export function HistoryRange({
 					</label>
 				))}
 			</div>
-			<p className="mt-1.5 text-xs text-mut">
+			<p className="mt-1.5 text-xs text-muted-foreground">
 				{value === 0 ? "New mail only." : "Drafts only for the last 14 days."}
 			</p>
 		</fieldset>

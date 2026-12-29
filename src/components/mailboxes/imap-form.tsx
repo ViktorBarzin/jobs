@@ -3,44 +3,17 @@
  * both logins before saving and says which one failed. Hosts on a private
  * or local network are refused before any connection.
  */
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
 
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button, Card, Input } from "@viktorbarzin/ui";
+import { type FormEvent, useState } from "react";
+import { FormField } from "#/components/profile/fields";
 import { mailboxKeys, meKeys } from "#/lib/query-keys";
 import {
 	type ConnectImapResult,
 	connectImap,
 } from "#/server/mail/mailboxes.functions";
 import { HistoryRange, type RangeMonths } from "./history-range";
-
-const control =
-	"h-10 w-full rounded-lg border border-line bg-paper px-3 text-[15px] text-ink outline-none focus-visible:border-a focus-visible:ring-[3px] focus-visible:ring-a/30";
-
-function Field({
-	id,
-	label,
-	hint,
-	className = "",
-	children,
-}: {
-	id: string;
-	label: string;
-	hint?: ReactNode;
-	className?: string;
-	children: ReactNode;
-}) {
-	return (
-		<div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
-			<label htmlFor={id} className="text-[13px] font-semibold text-mut">
-				{label}
-			</label>
-			{children}
-			{hint ? <p className="text-xs text-mut">{hint}</p> : null}
-		</div>
-	);
-}
 
 /** imap.gmail.com and smtp.gmail.com for a Gmail address, else imap.<domain> and smtp.<domain>. */
 function guessHosts(address: string): { imap: string; smtp: string } | null {
@@ -102,114 +75,107 @@ export function ImapForm() {
 	const refused = connect.data && !connect.data.ok ? connect.data : null;
 	const missing = !address || !password || !imapHost || !smtpHost;
 	return (
-		<Card className="scroll-mt-6 p-6" data-testid="imap-form">
-			<h2 className="mb-1" id="imap">
+		<Card className="gap-0 scroll-mt-6 p-6" data-testid="imap-form">
+			<h2 className="font-heading text-lg font-semibold mb-1" id="imap">
 				IMAP and SMTP
 			</h2>
-			<p className="mb-5 max-w-prose text-sm text-mut">
+			<p className="mb-5 max-w-prose text-sm text-muted-foreground">
 				Use an app password where your provider offers one.
 			</p>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-				<div className="grid gap-4 desk:grid-cols-2">
-					<Field id="imap-address" label="Email address">
-						<input
+				<div className="grid gap-4 md:grid-cols-2">
+					<FormField id="imap-address" label="Email address">
+						<Input
 							id="imap-address"
-							className={control}
 							type="email"
 							autoComplete="email"
 							value={address}
 							onChange={(e) => setAddress(e.target.value)}
 							onBlur={fillHosts}
 						/>
-					</Field>
-					<Field
+					</FormField>
+					<FormField
 						id="imap-username"
 						label="Username"
 						hint="Empty means the email address."
 					>
-						<input
+						<Input
 							id="imap-username"
-							className={control}
 							autoComplete="username"
 							placeholder={address || undefined}
 							value={username}
 							onChange={(e) => setUsername(e.target.value)}
 						/>
-					</Field>
-					<Field
+					</FormField>
+					<FormField
 						id="imap-password"
 						label="Password or app password"
-						className="desk:col-span-2"
+						className="md:col-span-2"
 					>
-						<input
+						<Input
 							id="imap-password"
-							className={control}
 							type="password"
 							autoComplete="off"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 						/>
-					</Field>
+					</FormField>
 				</div>
-				<div className="grid grid-cols-[1fr_6.5rem] gap-4 desk:grid-cols-[1fr_6.5rem_1fr_6.5rem]">
-					<Field id="imap-host" label="IMAP server">
-						<input
+				<div className="grid grid-cols-[1fr_6.5rem] gap-4 md:grid-cols-[1fr_6.5rem_1fr_6.5rem]">
+					<FormField id="imap-host" label="IMAP server">
+						<Input
 							id="imap-host"
-							className={control}
 							autoComplete="off"
 							spellCheck={false}
 							placeholder="imap.example.com"
 							value={imapHost}
 							onChange={(e) => setImapHost(e.target.value)}
 						/>
-					</Field>
-					<Field id="imap-port" label="IMAP port">
-						<input
+					</FormField>
+					<FormField id="imap-port" label="IMAP port">
+						<Input
 							id="imap-port"
-							className={control}
 							inputMode="numeric"
 							value={imapPort}
 							onChange={(e) => setImapPort(e.target.value)}
 						/>
-					</Field>
-					<Field id="smtp-host" label="SMTP server">
-						<input
+					</FormField>
+					<FormField id="smtp-host" label="SMTP server">
+						<Input
 							id="smtp-host"
-							className={control}
 							autoComplete="off"
 							spellCheck={false}
 							placeholder="smtp.example.com"
 							value={smtpHost}
 							onChange={(e) => setSmtpHost(e.target.value)}
 						/>
-					</Field>
-					<Field id="smtp-port" label="SMTP port">
-						<input
+					</FormField>
+					<FormField id="smtp-port" label="SMTP port">
+						<Input
 							id="smtp-port"
-							className={control}
 							inputMode="numeric"
 							value={smtpPort}
 							onChange={(e) => setSmtpPort(e.target.value)}
 						/>
-					</Field>
+					</FormField>
 				</div>
 				<HistoryRange name="imap-range" value={range} onChange={setRange} />
 				{refused ? (
 					<p
 						role="alert"
-						className="rounded-lg bg-wash px-4 py-3 text-sm text-bad"
+						className="rounded-lg bg-muted px-4 py-3 text-sm text-destructive"
 						data-testid="imap-error"
 					>
 						Not connected. {refused.message}
 					</p>
 				) : null}
 				{connect.isError ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						Not connected. Check every field and try again.
 					</p>
 				) : null}
 				{connect.data?.ok ? (
-					<output className="text-sm font-semibold text-a">
+					<output className="text-sm font-semibold text-primary">
 						Connected. Both logins worked.
 					</output>
 				) : null}

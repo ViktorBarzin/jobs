@@ -18,9 +18,9 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Card } from "@viktorbarzin/ui";
 import { type ReactNode, useEffect, useState } from "react";
-
-import { Card, PageTitle } from "#/components/shell/app-shell";
+import { PageTitle } from "#/components/shell/page-title";
 import { briefKeys, inboxKeys } from "#/lib/query-keys";
 import {
 	getThread,
@@ -102,7 +102,7 @@ export function InboxScreen({
 		return (
 			<>
 				<PageTitle title="Inbox" />
-				<p className="text-mut">Loading...</p>
+				<p className="text-muted-foreground">Loading...</p>
 			</>
 		);
 	if (waiting.isError || all.isError)
@@ -117,11 +117,11 @@ export function InboxScreen({
 		return (
 			<>
 				<PageTitle title="Inbox" />
-				<Card className="p-6" data-testid="inbox-blocked">
+				<Card className="gap-0 p-6" data-testid="inbox-blocked">
 					<p>
 						Jobs reads mail only with an LLM Key.{" "}
 						<Link
-							className="font-semibold text-a underline-offset-4 hover:underline"
+							className="font-semibold text-primary underline-offset-4 hover:underline"
 							to="/settings/llm"
 						>
 							Add an LLM Key
@@ -175,7 +175,7 @@ export function InboxScreen({
 		<>
 			<PageTitle title="Inbox">
 				<b
-					className="rounded-full bg-chip px-3 py-1 font-head text-sm text-a"
+					className="rounded-full bg-secondary px-3 py-1 font-heading text-sm text-primary"
 					data-testid="drafts-waiting"
 				>
 					{data.waitingCount} Draft{data.waitingCount === 1 ? "" : "s"} waiting
@@ -183,16 +183,19 @@ export function InboxScreen({
 			</PageTitle>
 			{data.llmError ? <LlmErrorBanner error={data.llmError} /> : null}
 			{threads.length === 0 && !threadId ? (
-				<Card className="p-6" data-testid="inbox-empty">
-					<p className="text-mut">No Recruiter Threads yet.</p>
+				<Card className="gap-0 p-6" data-testid="inbox-empty">
+					<p className="text-muted-foreground">No Recruiter Threads yet.</p>
 				</Card>
 			) : (
-				<div className="grid gap-6 desk:grid-cols-[34%_1fr]">
+				<div className="grid gap-6 lg:grid-cols-[34%_1fr]">
 					<Card
-						className={`self-start overflow-hidden ${threadId ? "hidden desk:block" : ""}`}
+						className={`gap-0 self-start overflow-hidden py-0 ${threadId ? "hidden lg:block" : ""}`}
 					>
 						{threads.length === 0 ? (
-							<p className="p-5 text-mut" data-testid="inbox-empty">
+							<p
+								className="p-5 text-muted-foreground"
+								data-testid="inbox-empty"
+							>
 								No Recruiter Threads yet.
 							</p>
 						) : (
@@ -208,13 +211,13 @@ export function InboxScreen({
 								onClick={() => void all.fetchNextPage()}
 								disabled={all.isFetchingNextPage}
 								data-testid="inbox-more"
-								className="h-11 w-full border-line border-t font-semibold hover:text-a"
+								className="h-11 w-full border-border border-t font-semibold hover:text-primary"
 							>
 								{all.isFetchingNextPage ? "Loading..." : "Older threads"}
 							</button>
 						) : null}
 					</Card>
-					<div className={threadId ? "" : "hidden desk:block"}>
+					<div className={threadId ? "" : "hidden lg:block"}>
 						{selectedId ? (
 							<OpenThread
 								id={selectedId}
@@ -262,13 +265,14 @@ function OpenThread({
 		refetchInterval: pollMs,
 		retry: false,
 	});
-	if (thread.isPending) return <p className="text-mut">Loading...</p>;
+	if (thread.isPending)
+		return <p className="text-muted-foreground">Loading...</p>;
 	if (thread.isError)
 		return (
-			<Card className="p-6" data-testid="thread-missing">
+			<Card className="gap-0 p-6" data-testid="thread-missing">
 				<p>
 					No such Recruiter Thread.{" "}
-					<Link to="/" className="font-semibold text-a">
+					<Link to="/" className="font-semibold text-primary">
 						Back to the Inbox
 					</Link>
 				</p>
@@ -295,16 +299,18 @@ function LlmErrorBanner({ error }: { error: InboxLlmError }) {
 		<div
 			role="alert"
 			data-testid="inbox-llm-error"
-			className="mb-4 rounded-card border border-bad/30 bg-paper p-4 text-sm desk:mb-6"
+			className="mb-4 rounded-xl border border-destructive/30 bg-card p-4 text-sm md:mb-6"
 		>
-			<p className="font-semibold text-bad">
+			<p className="font-semibold text-destructive">
 				{what[error.errorClass] ?? "Your LLM Key gave an error"}. Mail reading
 				is paused until the next run.
 			</p>
-			<p className="mt-1 text-mut [overflow-wrap:anywhere]">{error.message}</p>
+			<p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
+				{error.message}
+			</p>
 			<Link
 				to="/settings/llm"
-				className="mt-1 inline-block font-semibold text-a underline-offset-4 hover:underline"
+				className="mt-1 inline-block font-semibold text-primary underline-offset-4 hover:underline"
 			>
 				Check the LLM Key
 			</Link>
@@ -324,19 +330,19 @@ function Toast({
 	return (
 		<output
 			data-testid="draft-toast"
-			className="fixed bottom-[calc(var(--shell-bottom)+104px)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-card bg-ink py-2 pr-2 pl-4 text-sm text-paper desk:bottom-5 desk:text-[15px]"
+			className="fixed bottom-[calc(var(--ui-tabbar-height)+104px)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-foreground py-2 pr-2 pl-4 text-sm text-card md:bottom-5 md:text-[15px]"
 		>
 			<span className="mr-1 font-semibold">{label}</span>
 			<button
 				type="button"
-				className="min-h-11 rounded-lg bg-paper px-3 font-semibold text-ink"
+				className="min-h-11 rounded-lg bg-card px-3 font-semibold text-foreground"
 				onClick={onUndo}
 			>
 				Undo
 			</button>
 			<button
 				type="button"
-				className="min-h-11 rounded-lg bg-paper px-3 font-semibold text-ink"
+				className="min-h-11 rounded-lg bg-card px-3 font-semibold text-foreground"
 				onClick={onNext}
 			>
 				Next Draft

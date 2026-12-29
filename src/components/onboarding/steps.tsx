@@ -13,10 +13,10 @@ export function Steps({ current }: { current: Step }) {
 					aria-current={i === at ? "step" : undefined}
 					className={`flex items-center gap-2 rounded-full px-3 py-1 font-semibold ${
 						i === at
-							? "bg-a text-on"
+							? "bg-primary text-primary-foreground"
 							: i < at
-								? "bg-chip text-a"
-								: "bg-paper text-mut"
+								? "bg-secondary text-primary"
+								: "bg-card text-muted-foreground"
 					}`}
 				>
 					<span aria-hidden="true">{i < at ? "✓" : i + 1}</span>

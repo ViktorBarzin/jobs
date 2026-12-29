@@ -6,6 +6,7 @@
  * Controlled: the form owns the value and sends it through
  * `probeTopicsInput`; the server's numbers guard answers `refused`.
  */
+import { Input } from "@viktorbarzin/ui";
 import { useId } from "react";
 
 import {
@@ -17,7 +18,6 @@ import {
 	type ProbeTopics,
 	type RefusedTopicLine,
 } from "#/lib/probe-topics";
-import { controlClass } from "./fields";
 
 /** One key per own-line slot: lines are edited in place, never reordered. */
 const OWN_SLOTS = Array.from(
@@ -67,14 +67,14 @@ export function ProbeTopicsField({
 
 	return (
 		<fieldset className="flex flex-col gap-3" data-testid="probe-topics">
-			<legend className="mb-1.5 text-[13px] font-semibold text-mut">
+			<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 				Probe Topics
 			</legend>
-			<p className="text-xs text-mut">
+			<p className="text-xs text-muted-foreground">
 				What your Probe Reply asks, one bullet each where the template has{" "}
 				<code>{"{topics}"}</code>.
 			</p>
-			<div className="grid gap-2 desk:grid-cols-2">
+			<div className="grid gap-2 md:grid-cols-2">
 				{PROBE_TOPICS.map((topic) => {
 					const always = topic.id === PAY_BAND_TOPIC;
 					const on = ticked.has(topic.id);
@@ -82,12 +82,12 @@ export function ProbeTopicsField({
 						<label
 							key={topic.id}
 							className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-[15px] ${
-								on ? "border-a bg-wash" : "border-line bg-paper"
-							} ${always ? "cursor-default" : "cursor-pointer hover:border-a/50"}`}
+								on ? "border-primary bg-muted" : "border-border bg-card"
+							} ${always ? "cursor-default" : "cursor-pointer hover:border-primary/50"}`}
 						>
 							<input
 								type="checkbox"
-								className="size-4 shrink-0 accent-a"
+								className="size-4 shrink-0 accent-primary"
 								checked={on}
 								disabled={always}
 								aria-describedby={always ? `${id}-always` : undefined}
@@ -97,7 +97,7 @@ export function ProbeTopicsField({
 							{always ? (
 								<span
 									id={`${id}-always`}
-									className="shrink-0 text-xs font-semibold text-mut"
+									className="shrink-0 text-xs font-semibold text-muted-foreground"
 								>
 									Always asked
 								</span>
@@ -107,14 +107,16 @@ export function ProbeTopicsField({
 				})}
 			</div>
 			<div className="flex flex-col gap-2">
-				<p className="text-[13px] font-semibold text-mut">Your own topics</p>
+				<p className="text-[13px] font-semibold text-muted-foreground">
+					Your own topics
+				</p>
 				{OWN_SLOTS.slice(0, lines.length).map((slot, index) => {
 					const line = lines[index] ?? "";
 					const problem = refused.find((r) => r.index === index);
 					return (
 						<div key={slot} className="flex flex-col gap-1">
-							<input
-								className={`${controlClass} h-11`}
+							<Input
+								className="h-11"
 								aria-label={`Own topic ${index + 1}`}
 								aria-invalid={problem ? true : undefined}
 								aria-describedby={problem ? `${id}-own-${index}` : undefined}
@@ -128,7 +130,7 @@ export function ProbeTopicsField({
 								<p
 									id={`${id}-own-${index}`}
 									role="alert"
-									className="text-sm font-semibold text-bad"
+									className="text-sm font-semibold text-destructive"
 								>
 									{problem.message}
 								</p>
@@ -136,7 +138,7 @@ export function ProbeTopicsField({
 						</div>
 					);
 				})}
-				<p className="text-xs text-mut">
+				<p className="text-xs text-muted-foreground">
 					Up to {MAX_OWN_TOPICS} lines of {MAX_OWN_TOPIC_CHARS} characters. No
 					numbers about you: they go to every recruiter.
 				</p>

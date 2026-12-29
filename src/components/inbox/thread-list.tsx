@@ -45,21 +45,24 @@ function ThreadRow({
 }) {
 	const waiting = isWaiting(thread.draft);
 	return (
-		<li className="border-b border-line last:border-b-0">
+		<li className="border-b border-border last:border-b-0">
 			<Link
 				to="/inbox/$threadId"
 				params={{ threadId: thread.id }}
 				aria-current={selected ? "true" : undefined}
 				data-testid="inbox-thread"
-				className={`block px-4 py-3.5 transition-colors hover:bg-wash/60 desk:px-5 ${
-					selected ? "bg-wash desk:shadow-[inset_4px_0_var(--a)]" : ""
+				className={`block px-4 py-3.5 transition-colors hover:bg-muted/60 md:px-5 ${
+					selected ? "bg-muted md:shadow-[inset_4px_0_var(--primary)]" : ""
 				}`}
 			>
 				<div className="flex items-baseline justify-between gap-3">
-					<b className="min-w-0 truncate font-head text-lg">
+					<b className="min-w-0 truncate font-heading text-lg">
 						{thread.companyName ?? thread.subject}
 					</b>
-					<small className="shrink-0 text-mut" suppressHydrationWarning>
+					<small
+						className="shrink-0 text-muted-foreground"
+						suppressHydrationWarning
+					>
 						{age(thread.lastRecruiterMessageAt)}
 					</small>
 				</div>
@@ -69,7 +72,7 @@ function ThreadRow({
 						<FitChip fit={thread.fit} reason={thread.fitReason} />
 					</div>
 				) : null}
-				<div className="mt-1 flex justify-between gap-3 text-xs text-mut">
+				<div className="mt-1 flex justify-between gap-3 text-xs text-muted-foreground">
 					<span className="min-w-0 truncate">
 						{thread.recruiterName} ·{" "}
 						{thread.recruiterKind === "agency" ? "Agency" : "In-house"}
@@ -79,9 +82,9 @@ function ThreadRow({
 						data-testid="thread-row-state"
 						className={`shrink-0 ${
 							thread.draft?.state === "failed"
-								? "font-semibold text-bad"
+								? "font-semibold text-destructive"
 								: waiting
-									? "font-semibold text-a"
+									? "font-semibold text-primary"
 									: ""
 						}`}
 					>

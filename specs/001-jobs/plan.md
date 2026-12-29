@@ -41,7 +41,7 @@ One TanStack Start app on Bun, `jobs`, at `https://jobs.viktorbarzin.me` with op
 
 ## Design reference
 
-The UI follows the Tide mock, `docs/design/tide/index.html` (`#inbox`, `#roles`, `#market`), built to `docs/design/BRIEF.md`: navy rail, light split-pane Inbox, Manrope headings, DM Sans text, blue Send. On the phone: the Draft above a Send/Edit/Ignore bar with a one-line Comp summary, one card per Market Bucket, Roles filters in a sheet. Money as "£182k"; the Floor hidden behind "Show my Floor"; a 3-item checklist under each Draft that holds Send; Undo plus Next Draft after Send.
+The UI follows the Tide mock, `docs/design/tide/index.html` (`#inbox`, `#roles`, `#market`), built to `docs/design/BRIEF.md`: a split-pane Inbox. Since 2026-12-28 the look (colours, Geist font, light and dark mode) and the App shell (sidebar on a desk, tab bar on a phone) come from the shared `@viktorbarzin/ui` library, in place of Tide's navy rail, Manrope and DM Sans. On the phone: the Draft above a Send/Edit/Ignore bar with a one-line Comp summary, one card per Market Bucket, Roles filters in a sheet. Money as "£182k"; the Floor hidden behind "Show my Floor"; a 3-item checklist under each Draft that holds Send; Undo plus Next Draft after Send.
 
 ## Project structure
 

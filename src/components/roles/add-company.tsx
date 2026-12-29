@@ -29,13 +29,18 @@ export function AddCompany() {
 	};
 	return (
 		<section
-			className="mt-6 rounded-card bg-paper p-5 shadow-[0_6px_24px_#0f467309]"
+			className="mt-6 rounded-xl bg-card p-5 ring-1 ring-foreground/10"
 			aria-labelledby={`${id}-title`}
 		>
-			<h2 id={`${id}-title`} className="text-[18px] desk:text-[21px]">
+			<h2
+				id={`${id}-title`}
+				className="font-heading font-semibold text-[18px] md:text-[21px]"
+			>
 				Add a company
 			</h2>
-			<p className="mt-1 text-[13px] text-mut">Paste its job board address.</p>
+			<p className="mt-1 text-[13px] text-muted-foreground">
+				Paste its job board address.
+			</p>
 			<form className="mt-3 flex flex-wrap gap-2.5" onSubmit={submit}>
 				<label className="sr-only" htmlFor={`${id}-url`}>
 					Job board address
@@ -48,12 +53,12 @@ export function AddCompany() {
 					placeholder="https://boards.greenhouse.io/examplecorp"
 					value={boardUrl}
 					onChange={(e) => setBoardUrl(e.target.value)}
-					className="h-11 min-w-0 flex-1 basis-64 rounded-card border border-line bg-paper px-3 text-[15px]"
+					className="h-11 min-w-0 flex-1 basis-64 rounded-xl border border-border bg-card px-3 text-[15px]"
 				/>
 				<button
 					type="submit"
 					disabled={add.isPending || !boardUrl.trim()}
-					className="h-11 rounded-card bg-a px-5 font-semibold text-on hover:brightness-110 disabled:opacity-45"
+					className="h-11 rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:brightness-110 disabled:opacity-45"
 				>
 					Add company
 				</button>
@@ -72,30 +77,36 @@ function AddResult({
 }) {
 	if (failed)
 		return (
-			<p role="alert" className="mt-3 text-bad">
+			<p role="alert" className="mt-3 text-destructive">
 				Could not add the company. Try again.
 			</p>
 		);
 	if (!result) return null;
 	if (result.ok)
 		return (
-			<output className="block mt-3 text-a" data-testid="add-company-done">
+			<output
+				className="block mt-3 text-primary"
+				data-testid="add-company-done"
+			>
 				Added {result.company.displayName}. Roles appear after the next daily
 				run.
 			</output>
 		);
 	if (result.reason === "exists")
 		return (
-			<output className="block mt-3 text-mut" data-testid="add-company-exists">
+			<output
+				className="block mt-3 text-muted-foreground"
+				data-testid="add-company-exists"
+			>
 				{result.company} is already on the list.
 			</output>
 		);
 	return (
 		<div role="alert" className="mt-3" data-testid="add-company-refused">
-			<p className="text-bad">
+			<p className="text-destructive">
 				Jobs cannot read that address. It reads these boards:
 			</p>
-			<ul className="mt-1 list-inside list-disc text-[14px] text-mut">
+			<ul className="mt-1 list-inside list-disc text-[14px] text-muted-foreground">
 				{result.supported.map((board) => (
 					<li key={board}>{board}</li>
 				))}

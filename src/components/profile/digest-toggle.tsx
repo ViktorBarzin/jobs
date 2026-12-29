@@ -15,12 +15,14 @@ export function DigestToggle({ enabled }: { enabled: boolean }) {
 	return (
 		<div className="flex items-start justify-between gap-4">
 			<div>
-				<h3 id="digest-label">Daily Digest</h3>
-				<p className="mt-1 text-sm text-mut">
+				<h3 id="digest-label" className="font-heading text-base font-semibold">
+					Daily Digest
+				</h3>
+				<p className="mt-1 text-sm text-muted-foreground">
 					Drafts waiting and new Roles, once a day.
 				</p>
 				{save.isError ? (
-					<p role="alert" className="mt-1 text-sm text-bad">
+					<p role="alert" className="mt-1 text-sm text-destructive">
 						Could not save. Try again.
 					</p>
 				) : null}
@@ -33,11 +35,11 @@ export function DigestToggle({ enabled }: { enabled: boolean }) {
 				disabled={save.isPending}
 				onClick={() => save.mutate(!on)}
 				className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-					on ? "bg-a" : "bg-line"
+					on ? "bg-primary" : "bg-border"
 				}`}
 			>
 				<span
-					className={`absolute top-1 left-1 size-5 rounded-full bg-paper shadow transition-transform ${
+					className={`absolute top-1 left-1 size-5 rounded-full bg-card shadow transition-transform ${
 						on ? "translate-x-5" : ""
 					}`}
 				/>

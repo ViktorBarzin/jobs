@@ -1,6 +1,6 @@
 # Design mock brief: Jobs
 
-This brief produced the design mocks. On 2026-12-26 Viktor chose Tide (`docs/design/tide/index.html`, by Codex GPT-6.3 Astra) over eight other directions. Each mock was one static, clickable `index.html` with fake data: inline CSS and JS, Google Fonts allowed, no build step, frameworks or external images.
+This brief produced the design mocks. On 2026-12-26 Viktor chose Tide (`docs/design/tide/index.html`, by Codex GPT-6.3 Astra) over eight other directions. On 2026-12-28 the app moved to the shared `@viktorbarzin/ui` theme and App shell; Tide's layouts stay, its palette and fonts do not. Each mock was one static, clickable `index.html` with fake data: inline CSS and JS, Google Fonts allowed, no build step, frameworks or external images.
 
 ## The product
 

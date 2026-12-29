@@ -7,7 +7,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { app } from "../src/app.config";
-import { collectErrors } from "./fixtures";
+import { collectErrors, navLink } from "./fixtures";
 
 const control = `http://127.0.0.1:${process.env.E2E_CLOUD_CONTROL_PORT}`;
 
@@ -98,13 +98,13 @@ test("the owner has the admin pages; anyone else is refused", async ({
 	await call("/onboard", { email: "guest@example.com" });
 	const owner = await visitAs(browser, "owner@example.com");
 	await expect(owner.getByTestId("username")).toHaveText("owner");
-	await owner.getByTestId("nav-admin").click();
+	await navLink(owner, "Admin").click();
 	await expect(owner.getByTestId("admin-home")).toBeVisible();
 	await expect(owner.getByText("Access requests")).toHaveCount(0);
 
 	const guest = await visitAs(browser, "guest@example.com");
 	await expect(guest.getByTestId("username")).toHaveText("guest");
-	await expect(guest.getByTestId("nav-admin")).toHaveCount(0);
+	await expect(navLink(guest, "Admin")).toHaveCount(0);
 	await guest.goto("/admin");
 	await expect(guest.getByRole("alert")).toContainText("admins only");
 	await expect(guest.getByTestId("admin-home")).toHaveCount(0);

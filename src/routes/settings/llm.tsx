@@ -15,7 +15,7 @@ export const Route = createFileRoute("/settings/llm")({
 
 function LlmSettings() {
 	const me = useQuery({ queryKey: meKeys.all, queryFn: () => getMe() });
-	if (me.isPending) return <p className="text-mut">Loading...</p>;
+	if (me.isPending) return <p className="text-muted-foreground">Loading...</p>;
 	if (me.isError) return <p role="alert">Could not load your settings.</p>;
 	return me.data.llm === "house" ? <HouseModel /> : <LlmKeyPanel />;
 }

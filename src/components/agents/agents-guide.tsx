@@ -4,9 +4,10 @@
  * under 300 words. Commands show the origin the page was opened on; the
  * server render uses the production one.
  */
-import { useEffect, useState } from "react";
 
-import { Card, PageTitle } from "#/components/shell/app-shell";
+import { Card } from "@viktorbarzin/ui";
+import { useEffect, useState } from "react";
+import { PageTitle } from "#/components/shell/page-title";
 
 const PRODUCTION_ORIGIN = "https://jobs.viktorbarzin.me";
 const KEY = "jobs_...";
@@ -19,7 +20,7 @@ function useOrigin(): string {
 
 function Command({ children }: { children: string }) {
 	return (
-		<pre className="overflow-x-auto rounded-lg bg-rail px-4 py-3 font-mono text-[13px] leading-relaxed text-rail-ink">
+		<pre className="overflow-x-auto rounded-lg bg-muted px-4 py-3 font-mono text-[13px] leading-relaxed text-foreground">
 			<code>{children}</code>
 		</pre>
 	);
@@ -35,11 +36,11 @@ function Step({
 	children: React.ReactNode;
 }) {
 	return (
-		<Card className="flex flex-col gap-3 p-5 desk:p-6">
-			<h2 className="flex items-center gap-3 text-[19px] desk:text-[21px]">
+		<Card className="flex flex-col gap-3 p-5 md:p-6">
+			<h2 className="font-heading font-semibold flex items-center gap-3 text-[19px] md:text-[21px]">
 				<span
 					aria-hidden
-					className="grid size-7 shrink-0 place-items-center rounded-full bg-chip font-head text-sm text-a"
+					className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-heading text-sm text-primary"
 				>
 					{n}
 				</span>
@@ -50,14 +51,14 @@ function Step({
 	);
 }
 
-const link = "font-semibold text-a underline-offset-4 hover:underline";
+const link = "font-semibold text-primary underline-offset-4 hover:underline";
 
 export function AgentsGuide() {
 	const origin = useOrigin();
 	return (
 		<article className="flex flex-col gap-4" data-testid="agents-guide">
 			<PageTitle title="Agents" />
-			<p className="-mt-2 max-w-prose text-mut">
+			<p className="-mt-2 max-w-prose text-muted-foreground">
 				Your agents can do what you do in Jobs, over MCP or REST.
 			</p>
 
@@ -76,7 +77,7 @@ export function AgentsGuide() {
 				<Command>
 					{`claude mcp add --transport http jobs ${origin}/api/mcp \\\n  --header "Authorization: Bearer ${KEY}"`}
 				</Command>
-				<p className="text-sm text-mut">
+				<p className="text-sm text-muted-foreground">
 					Any MCP client: Streamable HTTP at <code>{origin}/api/mcp</code>.
 				</p>
 			</Step>
@@ -85,7 +86,7 @@ export function AgentsGuide() {
 				<Command>
 					{`curl -H "Authorization: Bearer ${KEY}" \\\n  "${origin}/api/v1/threads?view=waiting"`}
 				</Command>
-				<p className="text-sm text-mut">
+				<p className="text-sm text-muted-foreground">
 					Every operation is in the{" "}
 					<a className={link} href="/api/v1/openapi.json">
 						OpenAPI document
@@ -94,7 +95,7 @@ export function AgentsGuide() {
 				</p>
 			</Step>
 
-			<p className="text-sm text-mut">
+			<p className="text-sm text-muted-foreground">
 				120 requests a minute per key. Sending a Draft needs a Full key; Gmail
 				connect ends in your browser.
 			</p>

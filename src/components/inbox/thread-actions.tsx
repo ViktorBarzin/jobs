@@ -41,7 +41,7 @@ type Note =
 
 /** The action row's buttons, Company Research's included. */
 export const ROW_BUTTON =
-	"min-h-11 rounded-card border border-line bg-paper px-4 font-semibold hover:text-a hover:shadow-[inset_0_0_0_1px_var(--a)]";
+	"min-h-11 rounded-xl border border-border bg-card px-4 font-semibold hover:text-primary hover:shadow-[inset_0_0_0_1px_var(--primary)]";
 
 export function ThreadActions({
 	thread,
@@ -107,7 +107,7 @@ export function ThreadActions({
 	const canDraft = openId === null && !writing && !ask.isPending;
 	return (
 		<div data-testid="thread-actions">
-			<div className="mt-3 flex flex-wrap gap-2 empty:hidden desk:mt-4 desk:gap-3">
+			<div className="mt-3 flex flex-wrap gap-2 empty:hidden md:mt-4 md:gap-3">
 				{canDraft ? (
 					<>
 						<button
@@ -142,15 +142,19 @@ export function ThreadActions({
 function NoteLine({ note, writing }: { note: Note | null; writing: boolean }) {
 	if (writing)
 		return (
-			<output className="mt-2 block text-sm text-mut">
+			<output className="mt-2 block text-sm text-muted-foreground">
 				Writing a Draft...
 			</output>
 		);
 	if (note?.kind === "open")
-		return <p className="mt-2 text-sm text-mut">A Draft is already open.</p>;
+		return (
+			<p className="mt-2 text-sm text-muted-foreground">
+				A Draft is already open.
+			</p>
+		);
 	if (note?.kind === "late")
 		return (
-			<p role="alert" className="mt-2 text-sm text-bad">
+			<p role="alert" className="mt-2 text-sm text-destructive">
 				No Draft came back. Try again.
 			</p>
 		);
@@ -158,7 +162,7 @@ function NoteLine({ note, writing }: { note: Note | null; writing: boolean }) {
 		return (
 			<p
 				role="alert"
-				className="mt-2 text-sm text-bad [overflow-wrap:anywhere]"
+				className="mt-2 text-sm text-destructive [overflow-wrap:anywhere]"
 			>
 				{note.message}
 			</p>

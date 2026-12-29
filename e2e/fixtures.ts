@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 
 import { app } from "../src/app.config";
 
@@ -83,4 +83,14 @@ export async function signedInPage(
 	await call("/login-as", { username });
 	await page.goto(`/api/auth/start?return=${encodeURIComponent(path)}`);
 	return page;
+}
+
+/**
+ * A main navigation item: the App shell's sidebar on a desk, its tab bar on
+ * a phone. CSS hides the other one, and getByRole skips hidden elements.
+ */
+export function navLink(page: Page, label: string): Locator {
+	return page
+		.locator('[data-slot="sidebar-container"], [data-slot="tab-bar"]')
+		.getByRole("link", { name: label, exact: true });
 }

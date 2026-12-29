@@ -4,11 +4,8 @@
  */
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Button, Card, Input } from "@viktorbarzin/ui";
 import { useId, useState } from "react";
-
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import {
 	DELETE_CONFIRMATION,
 	deleteAccount,
@@ -24,9 +21,11 @@ export function DeleteAccount() {
 	const ready = typed.trim().toLowerCase() === DELETE_CONFIRMATION;
 
 	return (
-		<Card className="p-5 desk:p-7" data-testid="account-delete">
-			<h2 className="mb-2">Delete my account</h2>
-			<p className="mb-5 max-w-prose text-sm text-mut">
+		<Card className="gap-0 p-5 md:p-7" data-testid="account-delete">
+			<h2 className="font-heading text-lg font-semibold mb-2">
+				Delete my account
+			</h2>
+			<p className="mb-5 max-w-prose text-sm text-muted-foreground">
 				Deletes your data for good. Comp Points stay in the Market, unlinked.
 			</p>
 			<form
@@ -37,7 +36,7 @@ export function DeleteAccount() {
 				}}
 			>
 				<label htmlFor={inputId} className="text-sm">
-					Type <b className="font-body">{DELETE_CONFIRMATION}</b> to confirm
+					Type <b>{DELETE_CONFIRMATION}</b> to confirm
 				</label>
 				<Input
 					id={inputId}
@@ -57,7 +56,7 @@ export function DeleteAccount() {
 					{remove.isPending ? "Deleting..." : "Delete my account"}
 				</Button>
 				{remove.isError ? (
-					<p role="alert" className="text-sm text-bad">
+					<p role="alert" className="text-sm text-destructive">
 						Could not delete. Try again.
 					</p>
 				) : null}

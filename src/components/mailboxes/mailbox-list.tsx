@@ -3,10 +3,8 @@
  * Disconnect (`mailbox.disconnect`). No secret ever reaches this screen.
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button, Card } from "@viktorbarzin/ui";
 import { useState } from "react";
-
-import { Card } from "#/components/shell/app-shell";
-import { Button } from "#/components/ui/button";
 import { mailboxKeys, meKeys } from "#/lib/query-keys";
 import {
 	disconnectMailbox,
@@ -15,9 +13,15 @@ import {
 } from "#/server/mail/mailboxes.functions";
 
 const STATUS: Record<MailboxView["status"], { label: string; tone: string }> = {
-	connected: { label: "Connected", tone: "bg-chip text-a" },
-	error: { label: "Needs attention", tone: "bg-[#fde8e4] text-bad" },
-	disconnected: { label: "Disconnected", tone: "bg-wash text-mut" },
+	connected: { label: "Connected", tone: "bg-secondary text-primary" },
+	error: {
+		label: "Needs attention",
+		tone: "bg-destructive/10 text-destructive",
+	},
+	disconnected: {
+		label: "Disconnected",
+		tone: "bg-muted text-muted-foreground",
+	},
 };
 
 function months(n: number): string {
@@ -71,7 +75,7 @@ function ScanAgain({ box }: { box: MailboxView }) {
 			</label>
 			<select
 				id={`scan-range-${box.id}`}
-				className="h-9 rounded-lg border border-line bg-paper px-2 text-sm"
+				className="h-9 rounded-lg border border-border bg-card px-2 text-sm"
 				value={range}
 				onChange={(e) => setRange(Number(e.target.value) as 1 | 3 | 6 | 12)}
 			>
@@ -90,7 +94,7 @@ function ScanAgain({ box }: { box: MailboxView }) {
 				{start.isPending ? "Starting..." : "Start History Scan"}
 			</Button>
 			{start.isError ? (
-				<span role="alert" className="text-xs text-bad">
+				<span role="alert" className="text-xs text-destructive">
 					Could not start it.
 				</span>
 			) : null}
@@ -112,14 +116,16 @@ function MailboxRow({ box }: { box: MailboxView }) {
 			box.historyState === "failed");
 	return (
 		<li
-			className="flex flex-col gap-3 border-b border-line px-5 py-4 last:border-b-0 desk:flex-row desk:items-start desk:justify-between"
+			className="flex flex-col gap-3 border-b border-border px-5 py-4 last:border-b-0 md:flex-row md:items-start md:justify-between"
 			data-testid="mailbox-row"
 			data-address={box.address}
 		>
 			<div className="min-w-0">
 				<div className="flex flex-wrap items-center gap-2">
-					<b className="min-w-0 break-all font-head text-lg">{box.address}</b>
-					<span className="rounded-full bg-wash px-2 py-0.5 text-[11px] font-semibold text-mut">
+					<b className="min-w-0 break-all font-heading text-lg">
+						{box.address}
+					</b>
+					<span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
 						{box.kind === "gmail" ? "Gmail" : "IMAP and SMTP"}
 					</span>
 					<span
@@ -130,10 +136,10 @@ function MailboxRow({ box }: { box: MailboxView }) {
 					</span>
 				</div>
 				{box.statusDetail && box.status !== "connected" ? (
-					<p className="mt-1 text-sm text-bad">{box.statusDetail}</p>
+					<p className="mt-1 text-sm text-destructive">{box.statusDetail}</p>
 				) : null}
 				{box.status === "disconnected" ? (
-					<p className="mt-1 text-sm text-mut">
+					<p className="mt-1 text-sm text-muted-foreground">
 						Credentials deleted. Connect it again to read it.
 					</p>
 				) : (
@@ -141,11 +147,13 @@ function MailboxRow({ box }: { box: MailboxView }) {
 						<p className="mt-1 text-sm" data-testid="mailbox-history">
 							{historyLine(box)}
 						</p>
-						<p className="text-xs text-mut">{when(box.lastPolledAt)}</p>
+						<p className="text-xs text-muted-foreground">
+							{when(box.lastPolledAt)}
+						</p>
 					</>
 				)}
 			</div>
-			<div className="flex flex-wrap items-center gap-2 desk:justify-end">
+			<div className="flex flex-wrap items-center gap-2 md:justify-end">
 				{canScan ? <ScanAgain box={box} /> : null}
 				{box.status !== "disconnected" ? (
 					<Button
@@ -165,14 +173,18 @@ function MailboxRow({ box }: { box: MailboxView }) {
 export function MailboxList({ boxes }: { boxes: MailboxView[] }) {
 	if (boxes.length === 0)
 		return (
-			<Card className="p-6" data-testid="mailbox-none">
-				<h2 className="mb-1">Connected Mailboxes</h2>
-				<p className="text-mut">None yet.</p>
+			<Card className="gap-0 p-6" data-testid="mailbox-none">
+				<h2 className="font-heading text-lg font-semibold mb-1">
+					Connected Mailboxes
+				</h2>
+				<p className="text-muted-foreground">None yet.</p>
 			</Card>
 		);
 	return (
-		<Card className="overflow-hidden" data-testid="mailbox-list">
-			<h2 className="px-5 pt-5 pb-1">Connected Mailboxes</h2>
+		<Card className="gap-0 overflow-hidden py-0" data-testid="mailbox-list">
+			<h2 className="font-heading text-lg font-semibold px-5 pt-5 pb-1">
+				Connected Mailboxes
+			</h2>
 			<ul>
 				{boxes.map((box) => (
 					<MailboxRow key={box.id} box={box} />

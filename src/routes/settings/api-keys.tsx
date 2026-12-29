@@ -18,15 +18,15 @@ function ApiKeysSettings() {
 	});
 	return (
 		<div className="flex flex-col gap-5">
-			<p className="max-w-prose text-sm text-mut">
+			<p className="max-w-prose text-sm text-muted-foreground">
 				Keys for your own agents, over MCP or REST.{" "}
-				<Link to="/agents" className="font-semibold text-a underline">
+				<Link to="/agents" className="font-semibold text-primary underline">
 					How to connect
 				</Link>
 			</p>
 			<NewKeyDialog />
 			{keys.isPending ? (
-				<p className="text-mut">Loading...</p>
+				<p className="text-muted-foreground">Loading...</p>
 			) : keys.isError ? (
 				<p role="alert">Could not load your API Keys.</p>
 			) : (

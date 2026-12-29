@@ -21,8 +21,8 @@ import { placeKeys } from "#/lib/query-keys";
 import { searchPlaces } from "#/server/places/places.functions";
 
 const DEBOUNCE_MS = 150;
-/** Below the `desk` breakpoint (styles.css). */
-const PHONE_MAX_PX = 850;
+/** Below Tailwind's `md`, where the App shell shows the phone tab bar. */
+const PHONE_MAX_PX = 768;
 const KIND_NAME: Record<PlaceKind, string> = {
 	city: "City",
 	country: "Country",
@@ -122,7 +122,10 @@ export function PlaceField({
 
 	return (
 		<div className="flex flex-col gap-1.5" data-testid={testId}>
-			<label htmlFor={`${id}-q`} className="text-[13px] font-semibold text-mut">
+			<label
+				htmlFor={`${id}-q`}
+				className="text-[13px] font-semibold text-muted-foreground"
+			>
 				{label}
 			</label>
 			{value.length > 0 ? (
@@ -130,7 +133,7 @@ export function PlaceField({
 					{value.map((place) => (
 						<li
 							key={place.id}
-							className="flex min-h-11 max-w-full items-center rounded-full border border-a bg-wash pl-3.5 text-sm font-semibold text-a"
+							className="flex min-h-11 max-w-full items-center rounded-full border border-primary bg-muted pl-3.5 text-sm font-semibold text-primary"
 							data-testid="place-chip"
 						>
 							<span className="min-w-0 break-words">{place.label}</span>
@@ -138,7 +141,7 @@ export function PlaceField({
 								type="button"
 								onClick={() => remove(place.id)}
 								aria-label={`Remove ${place.label}`}
-								className="flex size-11 items-center justify-center rounded-full text-lg leading-none hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-a/30"
+								className="flex size-11 items-center justify-center rounded-full text-lg leading-none hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30"
 							>
 								<span aria-hidden="true">×</span>
 							</button>
@@ -181,17 +184,17 @@ export function PlaceField({
 						});
 				}}
 				onKeyDown={onKeyDown}
-				className="h-11 w-full rounded-lg border border-line bg-paper px-3 text-base text-ink outline-none focus-visible:border-a focus-visible:ring-[3px] focus-visible:ring-a/30 disabled:opacity-60"
+				className="h-11 w-full rounded-lg border border-border bg-card px-3 text-base text-foreground outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:opacity-60"
 			/>
 			{showList ? (
 				<div
 					id={listId}
 					role="listbox"
 					aria-label={`${label}, matches`}
-					className="max-h-[45vh] overflow-y-auto rounded-lg border border-line bg-paper py-1 shadow-[0_8px_24px_#0f467318]"
+					className="max-h-[45vh] overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-md"
 				>
 					{options.length === 0 ? (
-						<p className="px-3 py-2.5 text-sm text-mut">
+						<p className="px-3 py-2.5 text-sm text-muted-foreground">
 							{results.isFetching || query !== text.trim()
 								? "Searching..."
 								: "No place by that name."}
@@ -215,11 +218,11 @@ export function PlaceField({
 								}}
 								onMouseEnter={() => setActive(i)}
 								className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 text-[15px] ${
-									i === active ? "bg-wash text-a" : "text-ink"
+									i === active ? "bg-muted text-primary" : "text-foreground"
 								}`}
 							>
 								<span className="font-semibold">{place.label}</span>
-								<span className="shrink-0 text-xs text-mut">
+								<span className="shrink-0 text-xs text-muted-foreground">
 									{KIND_NAME[place.kind]}
 								</span>
 							</div>
@@ -227,7 +230,7 @@ export function PlaceField({
 					)}
 				</div>
 			) : null}
-			<p id={`${id}-note`} className="text-xs text-mut">
+			<p id={`${id}-note`} className="text-xs text-muted-foreground">
 				{hint ? `${hint} ` : ""}
 				<a
 					href={GEONAMES_URL}

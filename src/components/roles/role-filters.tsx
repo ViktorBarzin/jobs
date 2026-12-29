@@ -53,7 +53,7 @@ export function filterInput(state: RoleFilterState): {
 }
 
 const SELECT =
-	"h-10 min-w-0 rounded-card border border-line bg-paper px-2.5 font-semibold text-ink";
+	"h-10 min-w-0 rounded-xl border border-border bg-card px-2.5 font-semibold text-foreground";
 
 export function RoleFilters({
 	value,
@@ -78,17 +78,17 @@ export function RoleFilters({
 				<button
 					type="button"
 					aria-label="Close filters"
-					className="fixed inset-0 z-30 bg-black/40 desk:hidden"
+					className="fixed inset-0 z-50 bg-background/60 backdrop-blur-xs md:hidden"
 					onClick={onClose}
 				/>
 			) : null}
 			<search
 				aria-label="Filter Roles"
 				data-testid="roles-filters"
-				className={`${open ? "fixed inset-x-0 bottom-0 z-40 grid max-h-[90dvh] gap-4 overflow-y-auto rounded-t-card bg-paper p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_#0f467322]" : "hidden"} desk:static desk:z-auto desk:max-h-none desk:overflow-visible desk:mb-5 desk:flex desk:flex-wrap desk:items-center desk:gap-3.5 desk:rounded-none desk:bg-transparent desk:p-0 desk:shadow-none`}
+				className={`${open ? "fixed inset-x-0 bottom-0 z-50 grid max-h-[90dvh] gap-4 overflow-y-auto rounded-t-xl bg-card p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-lg" : "hidden"} md:static md:z-auto md:max-h-none md:overflow-visible md:mb-5 md:flex md:flex-wrap md:items-center md:gap-3.5 md:rounded-none md:bg-transparent md:p-0 md:shadow-none`}
 			>
 				<label
-					className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start"
+					className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start"
 					htmlFor={`${id}-q`}
 				>
 					Search
@@ -98,11 +98,11 @@ export function RoleFilters({
 						value={value.q}
 						placeholder="Company or title"
 						onChange={(e) => set("q", e.target.value)}
-						className="h-10 w-48 min-w-0 rounded-card border border-line bg-paper px-3 text-[15px] text-ink"
+						className="h-10 w-48 min-w-0 rounded-xl border border-border bg-card px-3 text-[15px] text-foreground"
 					/>
 				</label>
 				<label
-					className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start"
+					className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start"
 					htmlFor={`${id}-loc`}
 				>
 					Location
@@ -124,7 +124,7 @@ export function RoleFilters({
 					</select>
 				</label>
 				{value.location === "places" ? (
-					<div className="desk:w-full desk:max-w-xl">
+					<div className="md:w-full md:max-w-xl">
 						<PlaceField
 							label="Places"
 							value={value.places}
@@ -140,7 +140,7 @@ export function RoleFilters({
 					</div>
 				) : null}
 				<label
-					className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start"
+					className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start"
 					htmlFor={`${id}-level`}
 				>
 					Level
@@ -161,28 +161,28 @@ export function RoleFilters({
 						))}
 					</select>
 				</label>
-				<label className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start">
+				<label className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start">
 					Remote only
 					<input
 						type="checkbox"
 						checked={value.remoteOnly}
 						onChange={(e) => set("remoteOnly", e.target.checked)}
-						className="size-5 accent-a"
+						className="size-5 accent-primary"
 					/>
 				</label>
-				<label className="flex items-center justify-between gap-2 text-[13px] text-mut desk:justify-start">
+				<label className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start">
 					Has pay
 					<input
 						type="checkbox"
 						checked={value.withPayOnly}
 						onChange={(e) => set("withPayOnly", e.target.checked)}
-						className="size-5 accent-a"
+						className="size-5 accent-primary"
 					/>
 				</label>
 				<button
 					type="button"
 					onClick={onClose}
-					className="h-12 rounded-card bg-a font-semibold text-on desk:hidden"
+					className="h-12 rounded-xl bg-primary font-semibold text-primary-foreground md:hidden"
 				>
 					Show Roles
 				</button>
