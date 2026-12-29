@@ -18,3 +18,17 @@
 		scroll-behavior: auto !important;
 	}
 }
+
+/*
+ * The phone's 44 px tap floor for every library Button, Input and Select and
+ * for native selects. The library's controls are 24 to 36 px tall at every
+ * width; one rule here instead of a class on each control.
+ */
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="select-trigger"],
+select {
+	@variant max-md {
+		min-height: 2.75rem;
+	}
+}

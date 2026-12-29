@@ -9,8 +9,8 @@ export function SubNav({
 	tabs: readonly { to: string; label: string }[];
 }) {
 	return (
-		<nav aria-label={label} className="mb-5 overflow-x-auto">
-			<ul className="flex gap-1.5">
+		<nav aria-label={label} className="mb-5">
+			<ul className="flex flex-wrap gap-1.5">
 				{tabs.map((tab) => (
 					<li key={tab.to}>
 						<Link
