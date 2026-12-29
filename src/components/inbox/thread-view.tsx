@@ -117,7 +117,7 @@ export function ThreadView({
 			{hasAmount(thread.statedPay) ? (
 				<p className="text-sm font-semibold text-primary">
 					Comp Point recorded ·{" "}
-					<Link to="/market" className="underline-offset-4 hover:underline">
+					<Link to="/market" className="underline underline-offset-4">
 						Compare band ↗
 					</Link>
 				</p>

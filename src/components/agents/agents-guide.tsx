@@ -51,7 +51,7 @@ function Step({
 	);
 }
 
-const link = "font-semibold text-primary underline-offset-4 hover:underline";
+const link = "font-semibold text-primary underline underline-offset-4";
 
 export function AgentsGuide() {
 	const origin = useOrigin();

@@ -185,7 +185,7 @@ export function ProfileForm({
 						{template !== DEFAULT_PROBE_TEMPLATE ? (
 							<button
 								type="button"
-								className="font-semibold text-primary underline-offset-4 hover:underline"
+								className="font-semibold text-primary underline underline-offset-4"
 								onClick={() => setTemplate(DEFAULT_PROBE_TEMPLATE)}
 							>
 								Use the default

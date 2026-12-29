@@ -21,7 +21,7 @@ function Goodbye() {
 				sign-in stays.
 			</p>
 			<a
-				className="font-semibold text-primary underline-offset-4 hover:underline"
+				className="font-semibold text-primary underline underline-offset-4"
 				href="/"
 			>
 				Back to {app.displayName}

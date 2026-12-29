@@ -69,7 +69,7 @@ export function PrivacyNotice() {
 					the pool, since nothing in them names you. Your shared viktorbarzin.me
 					sign-in stays; to remove it, mail{" "}
 					<a
-						className="font-semibold text-primary underline-offset-4 hover:underline"
+						className="font-semibold text-primary underline underline-offset-4"
 						href={`mailto:${ADMIN_CONTACT}`}
 					>
 						{ADMIN_CONTACT}
@@ -81,7 +81,7 @@ export function PrivacyNotice() {
 			<p data-testid="ask-access">
 				Existing homelab account refused?{" "}
 				<a
-					className="font-semibold text-primary underline-offset-4 hover:underline"
+					className="font-semibold text-primary underline underline-offset-4"
 					href={askAccess}
 				>
 					Ask the Admin

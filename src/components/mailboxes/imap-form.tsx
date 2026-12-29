@@ -121,7 +121,7 @@ export function ImapForm() {
 						/>
 					</FormField>
 				</div>
-				<div className="grid grid-cols-[1fr_6.5rem] gap-4 md:grid-cols-[1fr_6.5rem_1fr_6.5rem]">
+				<div className="grid grid-cols-[1fr_6.5rem] gap-4 lg:grid-cols-[1fr_6.5rem_1fr_6.5rem]">
 					<FormField id="imap-host" label="IMAP server">
 						<Input
 							id="imap-host"

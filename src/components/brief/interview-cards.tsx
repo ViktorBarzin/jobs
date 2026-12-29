@@ -145,7 +145,7 @@ function StartInterview({ hasLlm }: { hasLlm: boolean }) {
 					Needs an{" "}
 					<Link
 						to="/settings/llm"
-						className="font-semibold text-primary underline-offset-4 hover:underline"
+						className="font-semibold text-primary underline underline-offset-4"
 					>
 						LLM Key
 					</Link>

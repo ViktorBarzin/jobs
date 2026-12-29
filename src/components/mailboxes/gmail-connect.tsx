@@ -20,7 +20,7 @@ export function GmailConnect({ state }: { state: "open" | "full" | "off" }) {
 						? "Gmail connect is full at 100 Users."
 						: "Gmail connect is not available yet."}{" "}
 					<a
-						className="font-semibold text-primary underline-offset-4 hover:underline"
+						className="font-semibold text-primary underline underline-offset-4"
 						href="#imap"
 					>
 						Use IMAP and SMTP

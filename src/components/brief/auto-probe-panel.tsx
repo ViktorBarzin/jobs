@@ -141,7 +141,7 @@ export function AutoProbePanel({ state }: { state: BriefState }) {
 						<dd>
 							<Link
 								to="/settings/profile"
-								className="font-semibold text-primary underline-offset-4 hover:underline"
+								className="font-semibold text-primary underline underline-offset-4"
 								data-testid="auto-probe-tz"
 							>
 								{state.timeZone}

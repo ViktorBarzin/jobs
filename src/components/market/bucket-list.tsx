@@ -45,16 +45,16 @@ function Money({
 }) {
 	return (
 		<div
-			className={`min-w-0 ${lead ? "col-span-2 rounded-xl bg-muted p-3 md:col-span-1 md:rounded-none md:bg-transparent md:p-0" : ""}`}
+			className={`min-w-0 ${lead ? "col-span-2 rounded-xl bg-muted p-3 lg:col-span-1 lg:rounded-none lg:bg-transparent lg:p-0" : ""}`}
 			data-testid={`bucket-${label.toLowerCase()}`}
 		>
-			<span className="block text-[13px] text-muted-foreground md:hidden">
+			<span className="block text-[13px] text-muted-foreground lg:hidden">
 				{label}
 			</span>
 			{stats ? (
 				<>
 					<b
-						className={`my-0.5 block font-heading text-[19px] font-bold md:mb-1.5 ${lead ? "text-primary" : ""}`}
+						className={`my-0.5 block font-heading text-[19px] font-bold lg:mb-1.5 ${lead ? "text-primary" : ""}`}
 					>
 						{formatMoney(stats.median)}
 					</b>
@@ -74,12 +74,12 @@ function Money({
 export function BucketList({ buckets }: { buckets: MarketBucketView[] }) {
 	return (
 		<div
-			className="rounded-xl md:bg-card md:ring-1 ring-foreground/10"
+			className="rounded-xl lg:bg-card lg:ring-1 ring-foreground/10"
 			data-testid="market-buckets"
 		>
 			<div
 				aria-hidden="true"
-				className="hidden grid-cols-[1.55fr_repeat(4,1fr)] gap-2 border-border border-b px-3.5 py-3 text-[12px] text-muted-foreground md:grid"
+				className="hidden grid-cols-[1.55fr_repeat(4,1fr)] gap-2 border-border border-b px-3.5 py-3 text-[12px] text-muted-foreground lg:grid"
 			>
 				<span>Market Bucket</span>
 				{PARTS.map((part) => (
@@ -90,10 +90,10 @@ export function BucketList({ buckets }: { buckets: MarketBucketView[] }) {
 				{buckets.map((bucket) => (
 					<li
 						key={bucketKey(bucket)}
-						className="mb-3 grid grid-cols-2 gap-3 rounded-xl bg-card p-4 md:mb-0 md:grid-cols-[1.55fr_repeat(4,1fr)] md:gap-2 md:rounded-none md:border-border md:border-b md:bg-transparent md:px-3.5 md:py-5 md:last:border-b-0"
+						className="mb-3 grid grid-cols-2 gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 lg:mb-0 lg:ring-0 lg:grid-cols-[1.55fr_repeat(4,1fr)] lg:gap-2 lg:rounded-none lg:border-border lg:border-b lg:bg-transparent lg:px-3.5 lg:py-5 lg:last:border-b-0"
 						data-testid="market-bucket"
 					>
-						<div className="col-span-2 min-w-0 md:col-span-1">
+						<div className="col-span-2 min-w-0 lg:col-span-1">
 							<b className="block font-heading text-[19px] font-bold">
 								{bucket.company}
 							</b>

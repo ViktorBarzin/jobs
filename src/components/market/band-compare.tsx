@@ -102,8 +102,8 @@ export function BandCompare({
 				</div>
 			</div>
 
-			<div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-3">
-				<label className="col-span-2 flex flex-col gap-1 text-[13px] text-muted-foreground md:col-span-1">
+			<div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-3">
+				<label className="col-span-2 flex flex-col gap-1 text-[13px] text-muted-foreground lg:col-span-1">
 					Market Bucket
 					<select
 						className="h-9 rounded-md border border-border bg-card px-2 text-[15px] text-foreground"
@@ -130,7 +130,7 @@ export function BandCompare({
 						<option value="base">Base</option>
 					</select>
 				</label>
-				<div className="col-span-2 grid grid-cols-2 gap-2 md:col-span-2 md:gap-3">
+				<div className="col-span-2 grid grid-cols-2 gap-2 lg:col-span-2 lg:gap-3">
 					<label
 						className="flex flex-col gap-1 text-[13px] text-muted-foreground"
 						htmlFor={`${ids}-min`}
@@ -246,7 +246,7 @@ function FloorLine({
 				No Floor in your{" "}
 				<Link
 					to="/settings/profile"
-					className="font-semibold text-primary underline-offset-4 hover:underline"
+					className="font-semibold text-primary underline underline-offset-4"
 				>
 					Profile
 				</Link>

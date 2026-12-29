@@ -236,7 +236,7 @@ export function PlaceField({
 					href={GEONAMES_URL}
 					target="_blank"
 					rel="noreferrer"
-					className="underline-offset-4 hover:underline"
+					className="underline underline-offset-4"
 				>
 					{PLACES_ATTRIBUTION}
 				</a>

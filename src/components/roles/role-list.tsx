@@ -8,11 +8,11 @@ import type { RoleView } from "#/server/roles/roles.functions";
 import { ageText, payText, remoteText, sourceName } from "./format";
 
 const COLUMNS =
-	"md:grid md:grid-cols-[1.2fr_2fr_1fr_.9fr_.7fr_1.15fr_1.2fr_.55fr] md:gap-2";
+	"lg:grid lg:grid-cols-[1.2fr_2fr_1fr_.9fr_.7fr_1.15fr_1.2fr_.55fr] lg:gap-2";
 
 export function RoleList({ roles, now }: { roles: RoleView[]; now: Date }) {
 	return (
-		<div className="rounded-xl md:bg-card md:ring-1 ring-foreground/10">
+		<div className="rounded-xl lg:bg-card lg:ring-1 ring-foreground/10">
 			<div
 				aria-hidden="true"
 				className={`hidden border-border border-b px-3.5 py-3 text-[12px] text-muted-foreground ${COLUMNS}`}
@@ -41,15 +41,15 @@ function RoleRow({ role, now }: { role: RoleView; now: Date }) {
 	return (
 		<li
 			data-testid="role-row"
-			className={`mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-card p-4 text-[14px] md:mb-0 md:items-center md:rounded-none md:border-border md:border-b md:px-3.5 md:py-3 md:last:border-b-0 ${COLUMNS}`}
+			className={`mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-card p-4 text-[14px] ring-1 ring-foreground/10 lg:mb-0 lg:ring-0 lg:items-center lg:rounded-none lg:border-border lg:border-b lg:px-3.5 lg:py-3 lg:last:border-b-0 ${COLUMNS}`}
 		>
 			<b
-				className="w-full min-w-0 truncate font-heading text-[16px] md:w-auto md:text-[14px]"
+				className="w-full min-w-0 truncate font-heading text-[16px] lg:w-auto lg:text-[14px]"
 				data-testid="role-company"
 			>
 				{role.company}
 			</b>
-			<span className="w-full min-w-0 md:w-auto" data-testid="role-title">
+			<span className="w-full min-w-0 lg:w-auto" data-testid="role-title">
 				{role.title}
 			</span>
 			<span className="min-w-0 truncate" data-testid="role-location">
@@ -73,11 +73,11 @@ function RoleRow({ role, now }: { role: RoleView; now: Date }) {
 					</small>
 				) : null}
 			</strong>
-			<span className="text-muted-foreground md:text-foreground">
+			<span className="text-muted-foreground lg:text-foreground">
 				{sourceName(role.source)}
 			</span>
 			<a
-				className="ml-auto font-semibold text-primary underline-offset-4 hover:underline md:ml-0"
+				className="ml-auto font-semibold text-primary underline underline-offset-4 lg:ml-0"
 				href={role.applyUrl}
 				target="_blank"
 				rel="noopener noreferrer"

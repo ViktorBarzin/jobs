@@ -121,7 +121,7 @@ export function InboxScreen({
 					<p>
 						Jobs reads mail only with an LLM Key.{" "}
 						<Link
-							className="font-semibold text-primary underline-offset-4 hover:underline"
+							className="font-semibold text-primary underline underline-offset-4"
 							to="/settings/llm"
 						>
 							Add an LLM Key
@@ -310,7 +310,7 @@ function LlmErrorBanner({ error }: { error: InboxLlmError }) {
 			</p>
 			<Link
 				to="/settings/llm"
-				className="mt-1 inline-block font-semibold text-primary underline-offset-4 hover:underline"
+				className="mt-1 inline-block font-semibold text-primary underline underline-offset-4"
 			>
 				Check the LLM Key
 			</Link>
