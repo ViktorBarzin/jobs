@@ -49,7 +49,11 @@ export interface ImapSession {
 	close(): Promise<void>;
 }
 
-/** Connects and logs in; throws MailLoginError when refused or unreachable. */
+/**
+ * Connects and logs in; throws MailLoginError only when the server refuses
+ * the login. Any other failure (the server down or unreachable, a timeout)
+ * throws as it is, so the poll fails and the next one tries again.
+ */
 export type ImapConnect = (login: ImapLogin) => Promise<ImapSession>;
 
 function messageOf(err: unknown): string {
@@ -86,7 +90,11 @@ export const imapflowConnect: ImapConnect = async (login) => {
 		await client.connect();
 	} catch (err) {
 		client.close();
-		throw new MailLoginError("imap", messageOf(err));
+		if (
+			(err as { authenticationFailed?: unknown }).authenticationFailed === true
+		)
+			throw new MailLoginError("imap", messageOf(err));
+		throw err;
 	}
 	return {
 		async listFolders() {

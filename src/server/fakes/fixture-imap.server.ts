@@ -6,7 +6,8 @@
  * mail lands in `Sent/`, where reconcile finds it.
  *
  * Logins: a password starting `wrong-imap` (or exactly `wrong`) is refused,
- * as is any host starting `unreachable`.
+ * and any host starting `unreachable` fails to connect (ECONNREFUSED), as a
+ * server that is down does.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -112,11 +113,12 @@ export function createFixtureImap(
 	return (login) => {
 		const user = login.username.toLowerCase();
 		function checkLogin(): void {
-			if (login.host.startsWith("unreachable"))
-				throw new MailLoginError(
-					"imap",
-					`connect ECONNREFUSED ${login.host}:${login.port}`,
-				);
+			// The host guard swaps the entered name for its address; servername keeps it.
+			if (
+				login.host.startsWith("unreachable") ||
+				login.servername.startsWith("unreachable")
+			)
+				throw new Error(`connect ECONNREFUSED ${login.host}:${login.port}`);
 			if (login.password === "wrong" || login.password.startsWith("wrong-imap"))
 				throw new MailLoginError("imap", "Invalid credentials (Failure)");
 		}

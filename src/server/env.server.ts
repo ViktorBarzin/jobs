@@ -442,6 +442,19 @@ export function publicBaseUrl(): string | null {
 }
 
 /**
+ * The worker's boot check: outside dev and test the Digest needs the app's
+ * address for its links, so a deploy without PUBLIC_ORIGINS (or
+ * CLOUD_PUBLIC_URL) fails at start, where the rollout shows it, instead of
+ * failing every Digest.
+ */
+export function assertPublicBaseUrl(): void {
+	if (!isDevOrTest() && publicBaseUrl() === null)
+		throw new Error(
+			"PUBLIC_ORIGINS must be set: the Digest's links need the app's address",
+		);
+}
+
+/**
  * FAKE_EXTERNALS=fixtures wires the fixture fakes (src/server/fakes) into
  * the web server and the worker in place of Google, IMAP, SMTP, the LLM
  * providers and the job boards. Refused unless NODE_ENV is exactly `test`,

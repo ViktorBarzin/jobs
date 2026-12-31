@@ -248,7 +248,7 @@ describe("the IMAP reader", () => {
 		expect(server.log).toContain("append Sent Items 3");
 	});
 
-	test("the imapflow adapter turns a refused connection into MailLoginError", async () => {
+	test("the imapflow adapter throws a refused connection as it is, not as MailLoginError, so the poll fails and the next one tries again", async () => {
 		// A local port that accepts nothing: no request leaves the machine.
 		const port = await new Promise<number>((resolve) => {
 			const probe = createServer();
@@ -265,7 +265,7 @@ describe("the IMAP reader", () => {
 			port,
 			servername: "localhost",
 		}).catch((err: unknown) => err);
-		expect(error).toBeInstanceOf(MailLoginError);
-		expect((error as MailLoginError).protocol).toBe("imap");
+		expect(error).not.toBeInstanceOf(MailLoginError);
+		expect(String(error)).toContain("ECONNREFUSED");
 	});
 });

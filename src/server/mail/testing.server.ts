@@ -176,6 +176,8 @@ export interface SeedMailboxOptions {
 	historyState?: "not_started" | "running" | "done" | "skipped" | "failed";
 	gmailHistoryId?: string | null;
 	draftsNotBefore?: Date;
+	/** IMAP host; the fixture IMAP refuses to connect to one starting `unreachable`. */
+	imapHost?: string;
 }
 
 /** A connected mailbox whose live position starts at the beginning of the fake INBOX. */
@@ -196,7 +198,7 @@ export async function seedMailbox(
 			status: "connected",
 			...(kind === "imap"
 				? {
-						imapHost: "imap.candidate.example",
+						imapHost: options.imapHost ?? "imap.candidate.example",
 						imapPort: 993,
 						smtpHost: "smtp.candidate.example",
 						smtpPort: 587,

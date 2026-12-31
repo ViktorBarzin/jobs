@@ -178,7 +178,7 @@ export interface MailSender {
 	send(mail: OutgoingMail): Promise<SendResult>;
 }
 
-/** A login the server refused, or a host that could not be reached. */
+/** A login the server refused. An unreachable server is not one: that poll fails and the next tries again. */
 export class MailLoginError extends Error {
 	readonly protocol: "imap" | "smtp";
 	constructor(protocol: "imap" | "smtp", message: string) {

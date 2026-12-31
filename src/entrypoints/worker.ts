@@ -25,7 +25,12 @@ import { PgBoss } from "pg-boss";
 import { app } from "#/app.config";
 import { assertBunVersion } from "#/lib/bun-version";
 import * as schema from "#/server/db/schema.server";
-import { jobPoolMax, pgSettings, serviceInfo } from "#/server/env.server";
+import {
+	assertPublicBaseUrl,
+	jobPoolMax,
+	pgSettings,
+	serviceInfo,
+} from "#/server/env.server";
 import { externals } from "#/server/externals/index.server";
 import { createHandlers, createSeams } from "#/server/jobs/registry.server";
 import { bossSender } from "#/server/jobs/send.server";
@@ -36,6 +41,7 @@ import {
 } from "#/server/jobs/worker.server";
 
 assertBunVersion(Bun.version);
+assertPublicBaseUrl();
 setLogService({ ...serviceInfo(), name: `${app.slug}-worker` });
 installJsonConsole();
 const log = getLogger(`${app.slug}.worker`);

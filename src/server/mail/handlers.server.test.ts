@@ -4,7 +4,12 @@
  * Zero live calls: IMAP, Gmail and the LLM are the fixture fakes.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
+import { runMigrations } from "@viktorbarzin/pg";
+import { createTestDatabase } from "@viktorbarzin/pg/testing";
 import { eq, sql } from "drizzle-orm";
+
+import { app } from "#/app.config";
 
 import {
 	llmKeys,
@@ -29,6 +34,7 @@ import {
 	readLlmCalls,
 	scriptLlmErrors,
 } from "../fakes/fixture-llm.server";
+import { DRIZZLE, migrationsBefore } from "../fakes/migrations-before.server";
 import { testAdminUrl } from "../fakes/test-database.server";
 import type { JobContext } from "../jobs/types";
 import {
@@ -407,6 +413,24 @@ describe.skipIf(!testAdminUrl)("mailbox.poll", () => {
 		expect(llmCalls("badlogin")).toHaveLength(0);
 	});
 
+	test("mailbox.poll: an unreachable server fails the poll and leaves the mailbox connected, so the next poll reads the mail", async () => {
+		await seedUser(world, "outage", { llm: "own" });
+		const box = await seedMailbox(world, "outage", {
+			imapHost: "unreachable.candidate.example",
+		});
+		drop(box.username, "agency-band-gbp");
+		await expect(poll(box.id)).rejects.toThrow("ECONNREFUSED");
+		const row = await mailboxRow(box.id);
+		expect(row.status).toBe("connected");
+		expect(await seenCount(box.id)).toBe(0);
+		await world.db
+			.update(mailboxes)
+			.set({ imapHost: "imap.candidate.example" })
+			.where(eq(mailboxes.id, box.id));
+		await poll(box.id);
+		expect(await seenCount(box.id)).toBe(1);
+	});
+
 	test("llm.no-key-no-mail: a mailbox of a User with no LLM Key is not read", async () => {
 		await seedUser(world, "nokey", { llm: "none" });
 		const box = await seedMailbox(world, "nokey");
@@ -659,3 +683,58 @@ describe("positions", () => {
 		);
 	});
 });
+
+describe.skipIf(!testAdminUrl)(
+	"the release that stops an outage stopping a mailbox",
+	() => {
+		test("mailbox.poll: the migration reconnects IMAP mailboxes an unreachable server set to error, and leaves a refused login in error", async () => {
+			if (!testAdminUrl) return;
+			const target = await createTestDatabase({
+				adminUrl: testAdminUrl,
+				prefix: "mailbox_outage",
+			});
+			const client = new Bun.SQL(target.url, { max: 1 });
+			const before = migrationsBefore("0012_mailbox_outage_not_error");
+			try {
+				await runMigrations(client, {
+					migrationsFolder: before,
+					lockKey: app.migrationLockKey,
+				});
+				for (const [address, detail] of [
+					["down@candidate.example", "connect ECONNREFUSED 10.103.108.217:993"],
+					["slow@candidate.example", "ETIMEDOUT"],
+					["refused@candidate.example", "Invalid credentials (Failure)"],
+				])
+					await client`insert into mailboxes (user_sub, kind, address, status, status_detail, imap_host, imap_port, smtp_host, smtp_port, username, sent_folder)
+				values ('u', 'imap', ${address}, 'error', ${detail}, 'imap.candidate.example', 993, 'smtp.candidate.example', 587, ${address}, 'Sent')`;
+				await runMigrations(client, {
+					migrationsFolder: DRIZZLE,
+					lockKey: app.migrationLockKey,
+				});
+				expect(
+					await client`select address, status, status_detail from mailboxes order by address`,
+				).toEqual([
+					{
+						address: "down@candidate.example",
+						status: "connected",
+						status_detail: null,
+					},
+					{
+						address: "refused@candidate.example",
+						status: "error",
+						status_detail: "Invalid credentials (Failure)",
+					},
+					{
+						address: "slow@candidate.example",
+						status: "connected",
+						status_detail: null,
+					},
+				]);
+			} finally {
+				rmSync(before, { recursive: true, force: true });
+				await client.close();
+				await target.drop();
+			}
+		}, 60_000);
+	},
+);
