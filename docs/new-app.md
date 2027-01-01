@@ -25,7 +25,7 @@ becomes `my_app`), and step 2 writes those too.
    breaks. It rewrites `package.json` (name), `src/app.config.ts` (slug,
    display name, the three group names, the NOTIFY channel and the migration
    lock key), `.github/workflows/build.yml` (image, cache scope, retention
-   package, svu user, Forgejo tag URL), `.woodpecker/deploy.yml` (namespace,
+   package, Forgejo release repo), `.woodpecker/deploy.yml` (namespace,
    deployment, containers), `Dockerfile` (a comment), `AGENTS.md`,
    `README.md`, this file and `bun.lock`. It runs once: it then deletes
    `scripts/rename.ts`, its test and the `rename` script. Commit the result.

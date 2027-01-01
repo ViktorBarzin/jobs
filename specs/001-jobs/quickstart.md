@@ -146,7 +146,7 @@ Run by the agent, read-only unless stated.
 
 | # | Check | Command or action | Pass |
 |---|---|---|---|
-| L1 | Pods | `kubectl -n jobs get deploy,pods` | web and worker Ready, image = pushed sha |
+| L1 | Pods | `kubectl -n jobs get deploy,pods` | web and worker Ready, image = the X.Y.Z the build released for the pushed commit (its vX.Y.Z tag) |
 | L2 | Page | Playwright as Viktor (`homelab browser as viktor --format playwright`) at https://jobs.viktorbarzin.me, screenshot under `~/.local/share/chat-images/<date>/` | Inbox renders, no console errors |
 | L3 | Import counts | `kubectl -n dbaas exec pg-cluster-v18-2 -c postgres -- psql -d jobs -c "select ..."`, read-only transaction | Roles 25,853 or more; companies 1,545; fx_rates 7,830 or more; recruiter threads 33; drafts 0 |
 | L4 | Admin mailboxes | Viktor connects me@ and spam@ (IMAP, mail.viktorbarzin.me) | both `connected`; first poll logged; no Draft for pre-launch mail |

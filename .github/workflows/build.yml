@@ -2,9 +2,9 @@ name: Build and Push
 
 # Off-infra build (infra ADR-0002; default stack in ADR-0001). One
 # GitHub-hosted job lints, type-checks, builds and pushes the image to GHCR.
-# On master the image also gets `latest`, the repo gets its next vX.Y.Z tag
-# (svu), and the build signals the Woodpecker deploy pipeline, which rolls
-# Deployments `jobs` and `jobs-worker`.
+# The build releases the next vX.Y.Z (ViktorBarzin/actions release), the image
+# gets X.Y.Z and `latest`, and the build signals the Woodpecker deploy
+# pipeline, which rolls Deployments `jobs` and `jobs-worker` to X.Y.Z.
 #
 # The unit, HTTP and e2e tests do not run here: a private repo spends the
 # account's 2,000 monthly Actions minutes, and they ran out in October 2026.
@@ -16,7 +16,7 @@ name: Build and Push
 # made on GitHub are overwritten by the next sync).
 #
 # Per-app setup (infra scripts/offinfra-onboard --keep-workflows does it):
-#   repo variables WOODPECKER_REPO_ID and FORGEJO_REPO; secrets WOODPECKER_TOKEN,
+#   repo variable WOODPECKER_REPO_ID; secrets WOODPECKER_TOKEN,
 #   FORGEJO_GIT_TOKEN, SLACK_WEBHOOK.
 on:
   workflow_dispatch:
@@ -33,10 +33,6 @@ concurrency:
 # Read-only by default; only the image build job below can push to ghcr.
 permissions:
   contents: read
-
-env:
-  SVU_VERSION: 3.4.1
-  SVU_SHA256: 7ee8c91998c15109130638dc661a912d5f426e2f8642f6f6c04e6502be920770
 
 jobs:
   lint-and-test:
@@ -109,14 +105,16 @@ jobs:
     # viktor/app-template itself only tests; an app made from it builds and deploys.
     if: github.repository != 'ViktorBarzin/app-template'
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    # One release at a time: two builds would compute the same version, and
+    # the second tag push would fail.
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          fetch-depth: 0      # full history + tags so svu sees the last vX.Y.Z
-          fetch-tags: true
       # The @viktorbarzin/* packages come from Forgejo's npm registry
       # (bunfig.toml, app-stack ADR-0003). Until they are published there (and
       # app-stack's export has written bun.lock), the install below cannot work;
@@ -150,39 +148,14 @@ jobs:
       - run: bun run build
       - run: bun run typecheck
 
-      # Auto-semver (svu): tag-only, pushed to CANONICAL Forgejo (GitHub tags
-      # would be wiped by the next mirror sync). Best-effort: never blocks the
-      # build. The download is checked against a pinned sha256 in a step that
-      # holds no token; only the tag push sees FORGEJO_GIT_TOKEN.
-      - name: Compute the next semver (svu, pinned)
-        id: svu
-        run: |
-          set +e
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          curl -sSLo svu.tgz "https://github.com/caarlos0/svu/releases/download/v${SVU_VERSION}/svu_${SVU_VERSION}_linux_amd64.tar.gz" \
-            && echo "${SVU_SHA256}  svu.tgz" | sha256sum -c - \
-            && tar -xzf svu.tgz svu && rm svu.tgz || { echo "svu download failed (non-blocking)"; exit 0; }
-          CUR=$(./svu current 2>/dev/null)
-          NEXT=$(./svu next 2>/dev/null)
-          rm -f svu
-          echo "svu current=[$CUR] next=[$NEXT]"
-          if [ -n "$NEXT" ] && [ "$NEXT" != "$CUR" ]; then echo "next=$NEXT" >> "$GITHUB_OUTPUT"; fi
-          exit 0
-      - name: Push the semver tag to Forgejo
-        if: steps.svu.outputs.next != ''
-        env:
-          FORGEJO_GIT_TOKEN: ${{ secrets.FORGEJO_GIT_TOKEN }}
-          # <owner>/<repo> on Forgejo, set by offinfra-onboard: viktor/<app>,
-          # or the account of the person who owns the app.
-          FORGEJO_REPO: ${{ vars.FORGEJO_REPO || 'viktor/jobs' }}
-          NEXT: ${{ steps.svu.outputs.next }}
-        run: |
-          set +e
-          git config user.email "ci@viktorbarzin.me"
-          git config user.name "jobs-ci"
-          git tag "$NEXT" 2>/dev/null
-          git push "https://${FORGEJO_REPO%%/*}:${FORGEJO_GIT_TOKEN}@forgejo.viktorbarzin.me/${FORGEJO_REPO}.git" "$NEXT" && echo "pushed tag $NEXT to forgejo" || echo "tag push failed (non-blocking)"
-          exit 0
+      # The next vX.Y.Z from conventional commits, at least a patch, tagged
+      # on Forgejo (ViktorBarzin/actions, release) once the checks pass. The
+      # image gets X.Y.Z and the deploy sets it.
+      - id: release
+        uses: ViktorBarzin/actions/release@v1.1.0
+        with:
+          forgejo-token: ${{ secrets.FORGEJO_GIT_TOKEN }}
+          forgejo-repo: viktor/jobs
       # On the homelab fallback runner (runner=homelab) the image builds on the
       # cluster's shared buildkitd, whose layer cache stays on its own disk
       # (infra stacks/woodpecker/buildkitd.tf), so no cache crosses the
@@ -210,6 +183,7 @@ jobs:
           build-args: |
             SERVICE_VERSION=${{ steps.meta.outputs.sha }}
           tags: |
+            ghcr.io/viktorbarzin/jobs:${{ steps.release.outputs.version }}
             ghcr.io/viktorbarzin/jobs:${{ steps.meta.outputs.sha }}
             ghcr.io/viktorbarzin/jobs:latest
           cache-from: ${{ inputs.runner != 'homelab' && 'type=gha,scope=jobs' || '' }}
@@ -231,7 +205,7 @@ jobs:
               "https://ci.viktorbarzin.me/api/repos/${{ vars.WOODPECKER_REPO_ID }}/pipelines" \
               -H "Authorization: Bearer ${{ secrets.WOODPECKER_TOKEN }}" \
               -H "Content-Type: application/json" \
-              -d "{\"branch\":\"master\",\"variables\":{\"IMAGE_TAG\":\"${{ steps.meta.outputs.sha }}\"}}")
+              -d "{\"branch\":\"master\",\"variables\":{\"IMAGE_TAG\":\"${{ steps.release.outputs.version }}\"}}")
             if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 300 ]; then
               echo "Woodpecker deploy triggered (HTTP $STATUS)"; exit 0
             fi
