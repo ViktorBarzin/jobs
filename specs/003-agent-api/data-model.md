@@ -21,7 +21,7 @@ Index `(user_sub, created_at desc)`. At most 20 unrevoked keys per User.
 
 **Key format**: `jobs_` plus 32 random bytes in base64url (43 characters). A key of 256 random bits needs no slow hash: sha256 is enough, and lookup is by `hash`.
 
-**Valid**: row found, `revoked_at` null, `expires_at` null or in the future, and a `member_checks` row for `user_sub`. The User must also be a member now (`appAuth.currentMembership`, re-asked after 15 minutes), else 403 `access_pending`.
+**Valid**: row found, `revoked_at` null, `expires_at` null or in the future, and a `member_checks` row for `user_sub`. The User must also be a member now (`appAuth.currentMembershipOrNull`, re-asked after 15 minutes from the owner's web sign-in), else 403 `access_pending`; when that re-check cannot run because the owner has no live web sign-in, 401 `unauthorized`.
 
 ## `api_rate_counts`
 

@@ -12,9 +12,12 @@
  *
  * A Jobs key never reaches `appAuth`: its `resolveUser` reads any
  * Authorization header as a JWT and would refuse it (plan, Complexity
- * Tracking). The key path asks `appAuth.currentMembership`, which re-asks
- * Authentik once the `member_checks` answer is over 15 minutes old, as the
- * web path does, so removal from the group or from Admin reaches keys too.
+ * Tracking). The key path asks `appAuth.currentMembershipOrNull`, which
+ * re-asks Authentik once the `member_checks` answer is over 15 minutes old,
+ * as the web path does, so removal from the group or from Admin reaches keys
+ * too. The re-check refreshes the owner's web sign-in tokens, so a key whose
+ * owner has no live web sign-in is 401 "sign in on the web again" until
+ * they do, never 403 "waiting for approval" (@viktorbarzin/auth 2.0).
  * It builds an AuthUser with `via: "token"` and that `admin`, so
  * `appAuth.requireAdmin` and `llmFor` work unchanged. Errors use the @viktorbarzin/runtime envelope and never echo
  * a header or the key (`api.no-key-in-logs`).
@@ -56,7 +59,7 @@ export interface Caller {
 /** The identity calls the caller path needs; `appAuth` in the app, a test instance in tests. */
 export type CallerAuth = Pick<
 	AppAuth<Record<never, never>>,
-	"requireUser" | "requireAdmin" | "currentMembership"
+	"requireUser" | "requireAdmin" | "currentMembershipOrNull"
 >;
 
 export interface CallerDeps {
@@ -114,7 +117,13 @@ async function callerFromKey(
 	const membership =
 		member.source === "dev"
 			? { member: member.member, admin: member.admin }
-			: await auth.currentMembership(found.userSub, member.username);
+			: await auth.currentMembershipOrNull(found.userSub, member.username);
+	if (!membership)
+		throw new ApiError(
+			401,
+			"unauthorized",
+			"sign in to Jobs on the web again to keep this API Key working",
+		);
 	if (!membership.member)
 		throw new ApiError(403, "access_pending", "waiting for approval");
 	await db
@@ -144,8 +153,9 @@ async function callerFromKey(
 
 /**
  * The caller of an agent API request, or ApiError 401 (`invalid_api_key`
- * for a bad Jobs key, `unauthorized` for no or a bad other credential) or
- * 403 `access_pending`. Only the Authorization header counts: a key in the
+ * for a bad Jobs key, `unauthorized` for no or a bad other credential, or
+ * for a key whose owner must sign in on the web again) or 403
+ * `access_pending`. Only the Authorization header counts: a key in the
  * query string or body is never read.
  */
 export async function resolveCaller(

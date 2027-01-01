@@ -204,7 +204,7 @@ describe.skipIf(!testAdminUrl)("API Keys", () => {
 				throw new Error("the key path never asks appAuth");
 			},
 			requireAdmin: async () => {},
-			currentMembership: async () => ({ member: true, admin: false }),
+			currentMembershipOrNull: async () => ({ member: true, admin: false }),
 		};
 		const request = () =>
 			new Request("http://jobs.test/api/v1/me", {

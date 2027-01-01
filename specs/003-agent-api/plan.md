@@ -36,13 +36,13 @@ One operation registry wraps the `*.server.ts` functions the web's server functi
 **Caller** (`src/server/agent/caller.server.ts`):
 
 ```text
-Authorization: Bearer jobs_...  -> sha256 -> api_keys (valid) -> member_checks(sub) -> appAuth.currentMembership -> Caller{ user, scope: kind, keyId }
+Authorization: Bearer jobs_...  -> sha256 -> api_keys (valid) -> member_checks(sub) -> appAuth.currentMembershipOrNull -> Caller{ user, scope: kind, keyId }
                                    not found / expired / revoked -> 401 invalid_api_key
 any other credential           -> appAuth.handleApi -> Caller{ user, scope: full, keyId: null }
 then: rate upsert (key or sub) -> 429 over 120; scope and admin check per operation
 ```
 
-The key path asks `appAuth.currentMembership`, which re-asks Authentik once the `member_checks` answer is over 15 minutes old, as the web path does; not a member is 403 `access_pending`. It builds an `AuthUser` with `via: "token"` and that `admin`, so `appAuth.requireAdmin` and `llmFor` work unchanged. `last_used_at` is updated only when it is over 1 minute old.
+The key path asks `appAuth.currentMembershipOrNull`, which re-asks Authentik once the `member_checks` answer is over 15 minutes old, as the web path does; not a member is 403 `access_pending`. The re-check refreshes the owner's web sign-in tokens (`@viktorbarzin/auth` 2.0), so when the owner has no live web sign-in the key is 401 `unauthorized` until they sign in on the web again. It builds an `AuthUser` with `via: "token"` and that `admin`, so `appAuth.requireAdmin` and `llmFor` work unchanged. `last_used_at` is updated only when it is over 1 minute old.
 
 **Keys** (`src/server/agent/api-keys.server.ts`): `createApiKey` makes 32 random bytes with `crypto.getRandomValues`. It stores sha256 and the hint, and sends `apikey.notice` in the same transaction. It returns the key once. `listApiKeys` never selects `hash`. `apikey.notice` (worker, `src/server/agent/handlers.server.ts`) mails through the Digest's `NoreplyMailer`, one attempt.
 

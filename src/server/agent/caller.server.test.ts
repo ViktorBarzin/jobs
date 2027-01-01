@@ -3,12 +3,14 @@
  * on a real Postgres with the mock Authentik from @viktorbarzin/auth/testing
  * signing real JWTs: a valid key resolves to its User, the same User a JWT
  * resolves to; a revoked, expired or unknown key, or one whose User is
- * gone, is 401 `invalid_api_key`; a Read only key cannot write; the 121st
+ * gone, is 401 `invalid_api_key`; a key whose owner must sign in on the
+ * web again is 401 `unauthorized`; a Read only key cannot write; the 121st
  * request in a minute is 429 with Retry-After; no answer echoes the key.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type AppAuth, createAppAuth } from "@viktorbarzin/auth";
 import {
+	CookieJar,
 	type MockAuthentik,
 	type MockUser,
 	startMockAuthentik,
@@ -39,7 +41,6 @@ const ENV = [
 	"OIDC_CLIENT_SECRET",
 	"BETTER_AUTH_SECRET",
 	"AUTHENTIK_API_URL",
-	"AUTHENTIK_READER_TOKEN",
 	"AUTHENTIK_APPROVER_TOKEN",
 	"SIGNUP_MODE",
 	"PUBLIC_ORIGINS",
@@ -67,7 +68,6 @@ beforeAll(async () => {
 		OIDC_CLIENT_SECRET: mock.clientSecret,
 		BETTER_AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
 		AUTHENTIK_API_URL: mock.apiUrl,
-		AUTHENTIK_READER_TOKEN: mock.readerToken,
 		AUTHENTIK_APPROVER_TOKEN: mock.approverToken,
 		SIGNUP_MODE: "open",
 		PUBLIC_ORIGINS: ORIGIN,
@@ -83,8 +83,7 @@ beforeAll(async () => {
 		preferred_username: agent.username,
 		groups: agent.groups,
 	});
-	// The JWT's first use records the member_checks row a key needs.
-	await auth.requireUser(request({ authorization: `Bearer ${jwt}` }));
+	await signInOnWeb(agent.username);
 }, 60_000);
 
 afterAll(async () => {
@@ -93,6 +92,47 @@ afterAll(async () => {
 	await database?.drop();
 	for (const name of ENV) delete process.env[name];
 });
+
+/**
+ * A web sign-in, as a key's owner has made one: it records the member_checks
+ * row a key needs and the refresh token its 15-minute re-check uses. The
+ * app's routes run in-process: /api/auth/start and /api/auth/finish as the
+ * app's route files call them, the rest through Better Auth's handler.
+ */
+async function signInOnWeb(username: string): Promise<void> {
+	mock.session = null;
+	mock.loginAs = username;
+	const jar = new CookieJar();
+	let url = `${ORIGIN}/api/auth/start?return=%2F`;
+	for (let hop = 0; hop < 12; hop++) {
+		const target = new URL(url);
+		let response: Response;
+		if (target.origin === ORIGIN) {
+			const req = new Request(url, { headers: { cookie: jar.header() } });
+			response =
+				target.pathname === "/api/auth/start"
+					? await auth.startSignIn(req)
+					: target.pathname === "/api/auth/finish"
+						? await auth.finishSignIn(req)
+						: await auth.handleAuthRequest(req);
+			jar.store(response);
+		} else {
+			response = await fetch(url, { redirect: "manual" });
+		}
+		const location = response.headers.get("location");
+		if (response.status < 300 || response.status >= 400 || !location) {
+			const [row] = await database.db
+				.select()
+				.from(memberChecks)
+				.where(eq(memberChecks.sub, mock.users.get(username)?.uid ?? ""));
+			if (!row)
+				throw new Error(`${username}: the web sign-in stored no answer`);
+			return;
+		}
+		url = new URL(location, url).toString();
+	}
+	throw new Error(`${username}: too many redirects signing in`);
+}
 
 function request(headers: Record<string, string> = {}, path = "/api/v1/me") {
 	return new Request(`${ORIGIN}${path}`, { headers });
@@ -243,12 +283,7 @@ describe.skipIf(!testAdminUrl)("api.auth: resolveCaller", () => {
 			username: "leaver@example.com",
 			groups: [app.usersGroup, app.adminsGroup],
 		});
-		const leaverJwt = await mock.mintAccessToken({
-			sub: leaver.uid,
-			preferred_username: leaver.username,
-			groups: leaver.groups,
-		});
-		await auth.requireUser(request({ authorization: `Bearer ${leaverJwt}` }));
+		await signInOnWeb(leaver.username);
 		const { key } = await makeKey(leaver.uid);
 		const call = () =>
 			resolveCaller(request({ authorization: `Bearer ${key}` }), deps());
@@ -274,6 +309,31 @@ describe.skipIf(!testAdminUrl)("api.auth: resolveCaller", () => {
 		expect({ status: err.status, code: err.code }).toEqual({
 			status: 403,
 			code: "access_pending",
+		});
+	});
+
+	test("a key whose owner's web sign-in is refused is 401 unauthorized, not 403 access_pending, once the answer is stale", async () => {
+		const owner = mock.addUser({
+			username: "signed-out@example.com",
+			groups: [app.usersGroup],
+		});
+		await signInOnWeb(owner.username);
+		const { key } = await makeKey(owner.uid);
+		const call = () =>
+			resolveCaller(request({ authorization: `Bearer ${key}` }), deps());
+		expect((await call()).sub).toBe(owner.uid);
+
+		// Authentik refuses the owner's refresh token, so the 15-minute
+		// re-check cannot run until they sign in on the web again.
+		mock.revokeRefreshTokens(owner.username);
+		await database.db
+			.update(memberChecks)
+			.set({ checkedAt: new Date(Date.now() - 16 * 60_000) })
+			.where(eq(memberChecks.sub, owner.uid));
+		const err = await failure(call());
+		expect({ status: err.status, code: err.code }).toEqual({
+			status: 401,
+			code: "unauthorized",
 		});
 	});
 

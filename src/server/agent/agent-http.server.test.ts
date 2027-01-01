@@ -18,6 +18,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
 	type BuiltServer,
+	CookieJar,
+	follow,
 	type MockAuthentik,
 	type MockUser,
 	startBuiltServer,
@@ -110,10 +112,17 @@ async function person(username: string, groups: string[]): Promise<Person> {
 		preferred_username: user.username,
 		groups: user.groups,
 	});
-	// The JWT's first use records the member_checks row a key needs.
-	const res = await call("GET", "/api/v1/me", jwt);
-	if (res.status !== 200)
-		throw new Error(`${username}: first call ${res.status}`);
+	// A web sign-in, as a key's owner has made one, records the member_checks
+	// row a key needs and the refresh token its 15-minute re-check uses.
+	mock.session = null;
+	mock.loginAs = username;
+	const { response } = await follow(
+		`${server.origin}/api/auth/start?return=%2F`,
+		new CookieJar(),
+		server.origin,
+	);
+	if (response.status >= 400)
+		throw new Error(`${username}: web sign-in ${response.status}`);
 	return { user, jwt };
 }
 
@@ -178,7 +187,6 @@ beforeAll(async () => {
 			OIDC_CLIENT_SECRET: mock.clientSecret,
 			BETTER_AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
 			AUTHENTIK_API_URL: mock.apiUrl,
-			AUTHENTIK_READER_TOKEN: mock.readerToken,
 			AUTHENTIK_APPROVER_TOKEN: mock.approverToken,
 			SIGNUP_MODE: "open",
 			APP_ENCRYPTION_KEY: encryptionKey,
