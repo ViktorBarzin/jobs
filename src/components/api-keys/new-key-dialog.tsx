@@ -5,7 +5,14 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Input } from "@viktorbarzin/ui";
+import {
+	Button,
+	Card,
+	Input,
+	Label,
+	RadioGroup,
+	RadioGroupItem,
+} from "@viktorbarzin/ui";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { FormField } from "#/components/profile/fields";
 import {
@@ -51,27 +58,19 @@ function Choice<T extends string>({
 			<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 				{legend}
 			</legend>
-			<div className="flex flex-wrap gap-2">
+			<RadioGroup
+				name={name}
+				className="flex flex-wrap gap-x-5 gap-y-3"
+				value={value}
+				onValueChange={(next) => onChange(next as T)}
+			>
 				{options.map((option) => (
-					<label
-						key={option}
-						className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
-							value === option
-								? "border-primary bg-muted text-primary"
-								: "border-border bg-card"
-						}`}
-					>
-						<input
-							type="radio"
-							name={name}
-							className="accent-primary"
-							checked={value === option}
-							onChange={() => onChange(option)}
-						/>
+					<Label key={option}>
+						<RadioGroupItem value={option} />
 						{labels[option]}
-					</label>
+					</Label>
 				))}
-			</div>
+			</RadioGroup>
 			{hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
 		</fieldset>
 	);

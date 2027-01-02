@@ -4,6 +4,7 @@
  * "Show Roles" (Tide mock). Location is the Profile's target Places,
  * anywhere, or Places chosen with the Place search (`jobs.place-match`).
  */
+import { NativeSelect, NativeSelectOption } from "@viktorbarzin/ui";
 import { useId } from "react";
 
 import { PlaceField } from "#/components/places/place-field";
@@ -51,9 +52,6 @@ export function filterInput(state: RoleFilterState): {
 		...(state.withPayOnly ? { withPayOnly: true } : {}),
 	};
 }
-
-const SELECT =
-	"h-10 min-w-0 rounded-xl border border-border bg-card px-2.5 font-semibold text-foreground";
 
 export function RoleFilters({
 	value,
@@ -106,7 +104,7 @@ export function RoleFilters({
 					htmlFor={`${id}-loc`}
 				>
 					Location
-					<select
+					<NativeSelect
 						id={`${id}-loc`}
 						value={value.location}
 						onChange={(e) => {
@@ -116,12 +114,16 @@ export function RoleFilters({
 								next === "any" || next === "places" ? next : "profile",
 							);
 						}}
-						className={SELECT}
+						className="min-w-0 text-foreground"
 					>
-						<option value="profile">My Profile's locations</option>
-						<option value="any">Any location</option>
-						<option value="places">Choose places</option>
-					</select>
+						<NativeSelectOption value="profile">
+							My Profile's locations
+						</NativeSelectOption>
+						<NativeSelectOption value="any">Any location</NativeSelectOption>
+						<NativeSelectOption value="places">
+							Choose places
+						</NativeSelectOption>
+					</NativeSelect>
 				</label>
 				{value.location === "places" ? (
 					<div className="md:w-full md:max-w-xl">
@@ -144,22 +146,22 @@ export function RoleFilters({
 					htmlFor={`${id}-level`}
 				>
 					Level
-					<select
+					<NativeSelect
 						id={`${id}-level`}
 						value={value.level}
 						onChange={(e) => {
 							const next = LEVELS.find((l) => l.slug === e.target.value);
 							set("level", next ? next.slug : "any");
 						}}
-						className={SELECT}
+						className="min-w-0 text-foreground"
 					>
-						<option value="any">Any level</option>
+						<NativeSelectOption value="any">Any level</NativeSelectOption>
 						{LEVELS.map((l) => (
-							<option key={l.slug} value={l.slug}>
+							<NativeSelectOption key={l.slug} value={l.slug}>
 								{l.displayName}
-							</option>
+							</NativeSelectOption>
 						))}
-					</select>
+					</NativeSelect>
 				</label>
 				<label className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:justify-start">
 					Remote only

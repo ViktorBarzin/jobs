@@ -3,7 +3,12 @@
  * Disconnect (`mailbox.disconnect`). No secret ever reaches this screen.
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, Card } from "@viktorbarzin/ui";
+import {
+	Button,
+	Card,
+	NativeSelect,
+	NativeSelectOption,
+} from "@viktorbarzin/ui";
 import { useState } from "react";
 import { mailboxKeys, meKeys } from "#/lib/query-keys";
 import {
@@ -73,18 +78,17 @@ function ScanAgain({ box }: { box: MailboxView }) {
 			<label className="sr-only" htmlFor={`scan-range-${box.id}`}>
 				History Scan range for {box.address}
 			</label>
-			<select
+			<NativeSelect
 				id={`scan-range-${box.id}`}
-				className="h-9 rounded-lg border border-border bg-card px-2 text-sm"
 				value={range}
 				onChange={(e) => setRange(Number(e.target.value) as 1 | 3 | 6 | 12)}
 			>
 				{[1, 3, 6, 12].map((m) => (
-					<option key={m} value={m}>
+					<NativeSelectOption key={m} value={m}>
 						{months(m)}
-					</option>
+					</NativeSelectOption>
 				))}
-			</select>
+			</NativeSelect>
 			<Button
 				variant="outline"
 				size="sm"

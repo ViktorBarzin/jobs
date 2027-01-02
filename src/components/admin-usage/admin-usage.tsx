@@ -3,7 +3,7 @@
  * for 7 or 30 days. No User's content, address or name.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Card } from "@viktorbarzin/ui";
+import { Card, ToggleGroup, ToggleGroupItem } from "@viktorbarzin/ui";
 import { useState } from "react";
 import { adminKeys } from "#/lib/query-keys";
 import { adminUsage } from "#/server/account/admin-usage.functions";
@@ -41,20 +41,22 @@ export function AdminUsage() {
 
 	return (
 		<div className="flex flex-col gap-4" data-testid="admin-home">
-			<fieldset className="flex items-center gap-2">
-				<legend className="sr-only">Window</legend>
+			<ToggleGroup
+				aria-label="Window"
+				variant="outline"
+				value={[String(days)]}
+				onValueChange={(next) => {
+					// One window is always chosen: pressing the current one keeps it.
+					if (next[0] === "7" || next[0] === "30")
+						setDays(Number(next[0]) as 7 | 30);
+				}}
+			>
 				{([7, 30] as const).map((n) => (
-					<button
-						key={n}
-						type="button"
-						aria-pressed={days === n}
-						onClick={() => setDays(n)}
-						className="rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-					>
+					<ToggleGroupItem key={n} value={String(n)}>
 						{n} days
-					</button>
+					</ToggleGroupItem>
 				))}
-			</fieldset>
+			</ToggleGroup>
 			{usage.isPending ? (
 				<p className="text-muted-foreground">Loading...</p>
 			) : null}

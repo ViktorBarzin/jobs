@@ -10,14 +10,22 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Button, Input, Textarea } from "@viktorbarzin/ui";
+import {
+	Button,
+	Input,
+	Label,
+	NativeSelect,
+	NativeSelectOption,
+	RadioGroup,
+	RadioGroupItem,
+	Textarea,
+} from "@viktorbarzin/ui";
 import { type FormEvent, useId, useState } from "react";
 import { PlaceField } from "#/components/places/place-field";
 import {
 	FormField,
 	formatPounds,
 	parsePounds,
-	selectClass,
 } from "#/components/profile/fields";
 import { FloorField } from "#/components/profile/floor-field";
 import { ProbeTopicsField } from "#/components/profile/probe-topics-field";
@@ -281,23 +289,24 @@ function QuestionCards({ view }: { view: InterviewView }) {
 						<p aria-hidden="true" className="font-heading text-base font-bold">
 							{question.text}
 						</p>
-						<div className="flex flex-col gap-2">
+						<RadioGroup
+							name={name}
+							className="flex flex-col gap-2"
+							value={draft ? draft.choice : null}
+							onValueChange={(next) =>
+								update(question.id, { choice: next as number })
+							}
+						>
 							{question.options.map((option, oi) => (
-								<label
+								<Label
 									key={option.label}
-									className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-[15px] ${
+									className={`cursor-pointer gap-3 rounded-lg border px-3 py-2.5 text-[15px] leading-normal font-normal ${
 										draft?.choice === oi
 											? "border-primary bg-muted"
 											: "border-border hover:border-primary/50"
 									}`}
 								>
-									<input
-										type="radio"
-										name={name}
-										className="accent-primary"
-										checked={draft?.choice === oi}
-										onChange={() => update(question.id, { choice: oi })}
-									/>
+									<RadioGroupItem value={oi} />
 									<span className="flex-1">{option.label}</span>
 									{option.recommended ? (
 										<span
@@ -307,19 +316,13 @@ function QuestionCards({ view }: { view: InterviewView }) {
 											Recommended
 										</span>
 									) : null}
-								</label>
+								</Label>
 							))}
-							<label className="flex cursor-pointer items-center gap-3 px-3 py-1 text-sm text-muted-foreground">
-								<input
-									type="radio"
-									name={name}
-									className="accent-primary"
-									checked={draft?.choice === OWN}
-									onChange={() => update(question.id, { choice: OWN })}
-								/>
+							<Label className="cursor-pointer gap-3 px-3 py-1 leading-normal font-normal text-muted-foreground">
+								<RadioGroupItem value={OWN} />
 								Only my own words
-							</label>
-						</div>
+							</Label>
+						</RadioGroup>
 						<Input
 							aria-label={`Your own words: ${question.text}`}
 							placeholder="Your own words (optional)"
@@ -450,19 +453,19 @@ function ProposalEditor({
 			</div>
 			<div className="grid gap-5 md:grid-cols-2">
 				<FormField id={`${id}-level`} label="Proposed level">
-					<select
+					<NativeSelect
 						id={`${id}-level`}
-						className={selectClass}
+						className="w-full"
 						value={level}
 						onChange={(e) => setLevel(e.target.value)}
 					>
-						<option value="">Keep as it is</option>
+						<NativeSelectOption value="">Keep as it is</NativeSelectOption>
 						{LEVELS.map((l) => (
-							<option key={l.slug} value={l.slug}>
+							<NativeSelectOption key={l.slug} value={l.slug}>
 								{l.displayName}
-							</option>
+							</NativeSelectOption>
 						))}
-					</select>
+					</NativeSelect>
 				</FormField>
 				<FloorField value={floor} onChange={setFloor} stored={floorStored} />
 			</div>

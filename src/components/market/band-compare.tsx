@@ -6,7 +6,12 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Card, Input } from "@viktorbarzin/ui";
+import {
+	Card,
+	Input,
+	NativeSelect,
+	NativeSelectOption,
+} from "@viktorbarzin/ui";
 import { useId, useState } from "react";
 import type { MarketBucketView } from "#/lib/market";
 import { formatMoney, formatRange } from "#/lib/pay";
@@ -103,32 +108,40 @@ export function BandCompare({
 			</div>
 
 			<div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-3">
-				<label className="col-span-2 flex flex-col gap-1 text-[13px] text-muted-foreground lg:col-span-1">
+				<label
+					className="col-span-2 flex flex-col gap-1 text-[13px] text-muted-foreground lg:col-span-1"
+					htmlFor={`${ids}-bucket`}
+				>
 					Market Bucket
-					<select
-						className="h-9 rounded-md border border-border bg-card px-2 text-[15px] text-foreground"
+					<NativeSelect
+						id={`${ids}-bucket`}
+						className="w-full text-foreground"
 						value={bucketKey(bucket)}
 						onChange={(e) => setSelected(e.target.value)}
 					>
 						{buckets.map((b) => (
-							<option key={bucketKey(b)} value={bucketKey(b)}>
+							<NativeSelectOption key={bucketKey(b)} value={bucketKey(b)}>
 								{bucketTitle(b)}
-							</option>
+							</NativeSelectOption>
 						))}
-					</select>
+					</NativeSelect>
 				</label>
-				<label className="flex flex-col gap-1 text-[13px] text-muted-foreground">
+				<label
+					className="flex flex-col gap-1 text-[13px] text-muted-foreground"
+					htmlFor={`${ids}-part`}
+				>
 					Compare
-					<select
-						className="h-9 rounded-md border border-border bg-card px-2 text-[15px] text-foreground"
+					<NativeSelect
+						id={`${ids}-part`}
+						className="w-full text-foreground"
 						value={part}
 						onChange={(e) =>
 							setPart(e.target.value === "base" ? "base" : "total")
 						}
 					>
-						<option value="total">Total</option>
-						<option value="base">Base</option>
-					</select>
+						<NativeSelectOption value="total">Total</NativeSelectOption>
+						<NativeSelectOption value="base">Base</NativeSelectOption>
+					</NativeSelect>
 				</label>
 				<div className="col-span-2 grid grid-cols-2 gap-2 lg:col-span-2 lg:gap-3">
 					<label

@@ -41,10 +41,6 @@ export function PrivateTag() {
 	);
 }
 
-/** A native <select> in the library Input's look (the library has no native select). */
-export const selectClass =
-	"h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 md:text-sm dark:bg-input/30";
-
 /** "182000" or "" to a number of pounds, or null; "182k" and "£182,000" read too. */
 export function parsePounds(raw: string): number | null | "invalid" {
 	const text = raw

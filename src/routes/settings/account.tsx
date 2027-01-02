@@ -22,10 +22,7 @@ function AccountPage() {
 				{shell.signOutUrl ? (
 					<a
 						href={shell.signOutUrl}
-						className={cn(
-							buttonVariants({ variant: "outline" }),
-							"self-start max-md:min-h-11",
-						)}
+						className={cn(buttonVariants({ variant: "outline" }), "self-start")}
 					>
 						Sign out
 					</a>

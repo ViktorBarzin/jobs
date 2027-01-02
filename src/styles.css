@@ -18,26 +18,3 @@
 		scroll-behavior: auto !important;
 	}
 }
-
-/*
- * The phone's 44 px tap floor for every library button, input and select and
- * for native selects. The library's controls are 24 to 36 px tall at every
- * width; one rule here instead of a class on each control. `.group/button` is
- * the first class of `buttonVariants()`, so it also catches links drawn as
- * buttons, which carry no data-slot. Buttons get a 44 px width floor too, so
- * an icon-size button is a square target.
- */
-.group\/button,
-[data-slot="input"],
-[data-slot="select-trigger"],
-select {
-	@variant max-md {
-		min-height: 2.75rem;
-	}
-}
-
-.group\/button {
-	@variant max-md {
-		min-width: 2.75rem;
-	}
-}

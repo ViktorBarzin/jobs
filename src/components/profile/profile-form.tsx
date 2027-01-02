@@ -9,7 +9,13 @@
  * (`draft.topics-placeholder`); an own topic line the server refuses shows
  * under that line.
  */
-import { Button, Input, Textarea } from "@viktorbarzin/ui";
+import {
+	Button,
+	Input,
+	NativeSelect,
+	NativeSelectOption,
+	Textarea,
+} from "@viktorbarzin/ui";
 import { type FormEvent, useId, useState } from "react";
 import { PlaceField } from "#/components/places/place-field";
 import { LEVELS } from "#/lib/levels";
@@ -23,7 +29,6 @@ import {
 	formatPounds,
 	PrivateTag,
 	parsePounds,
-	selectClass,
 	TimeZoneField,
 } from "./fields";
 import { FloorField } from "./floor-field";
@@ -105,20 +110,20 @@ export function ProfileForm({
 		<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
 			<div className="grid gap-5 md:grid-cols-3">
 				<FormField id={`${id}-level`} label="Level">
-					<select
+					<NativeSelect
 						id={`${id}-level`}
-						className={selectClass}
+						className="w-full"
 						value={level}
 						onChange={(e) => setLevel(e.target.value)}
 						required={requireLevel}
 					>
-						<option value="">Choose a level</option>
+						<NativeSelectOption value="">Choose a level</NativeSelectOption>
 						{LEVELS.map((l) => (
-							<option key={l.slug} value={l.slug}>
+							<NativeSelectOption key={l.slug} value={l.slug}>
 								{l.displayName}
-							</option>
+							</NativeSelectOption>
 						))}
-					</select>
+					</NativeSelect>
 				</FormField>
 				<FormField
 					id={`${id}-pay`}

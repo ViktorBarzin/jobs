@@ -6,7 +6,14 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Input } from "@viktorbarzin/ui";
+import {
+	Button,
+	Card,
+	Input,
+	Label,
+	RadioGroup,
+	RadioGroupItem,
+} from "@viktorbarzin/ui";
 import { type FormEvent, useState } from "react";
 import { inboxKeys, llmKeyKeys, meKeys } from "#/lib/query-keys";
 import {
@@ -128,29 +135,23 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 				{replacing ? "Replace the key" : "Add an LLM Key"}
 			</h2>
 			<form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-				<fieldset className="flex flex-wrap gap-2">
+				<fieldset>
 					<legend className="mb-1.5 text-[13px] font-semibold text-muted-foreground">
 						Provider
 					</legend>
-					{(Object.keys(KIND_NAMES) as Kind[]).map((k) => (
-						<label
-							key={k}
-							className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
-								kind === k
-									? "border-primary bg-muted text-primary"
-									: "border-border bg-card"
-							}`}
-						>
-							<input
-								type="radio"
-								name="llm-kind"
-								className="accent-primary"
-								checked={kind === k}
-								onChange={() => setKind(k)}
-							/>
-							{KIND_NAMES[k]}
-						</label>
-					))}
+					<RadioGroup
+						name="llm-kind"
+						className="flex flex-wrap gap-x-5 gap-y-3"
+						value={kind}
+						onValueChange={(next) => setKind(next as Kind)}
+					>
+						{(Object.keys(KIND_NAMES) as Kind[]).map((k) => (
+							<Label key={k}>
+								<RadioGroupItem value={k} />
+								{KIND_NAMES[k]}
+							</Label>
+						))}
+					</RadioGroup>
 				</fieldset>
 				{kind === "openai_compatible" ? (
 					<FormField
