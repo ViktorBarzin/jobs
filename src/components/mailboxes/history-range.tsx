@@ -31,7 +31,7 @@ export function HistoryRange({
 			</legend>
 			<RadioGroup
 				name={name}
-				className="flex flex-wrap gap-x-5 gap-y-3"
+				className="flex flex-wrap gap-x-5 gap-y-3 max-md:gap-y-7"
 				value={value}
 				onValueChange={(next) => onChange(next as RangeMonths)}
 			>

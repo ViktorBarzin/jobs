@@ -141,7 +141,7 @@ function KeyForm({ replacing }: { replacing: boolean }) {
 					</legend>
 					<RadioGroup
 						name="llm-kind"
-						className="flex flex-wrap gap-x-5 gap-y-3"
+						className="flex flex-wrap gap-x-5 gap-y-3 max-md:gap-y-7"
 						value={kind}
 						onValueChange={(next) => setKind(next as Kind)}
 					>
