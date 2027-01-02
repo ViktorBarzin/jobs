@@ -4,7 +4,7 @@
  * "Show Roles" (Tide mock). Location is the Profile's target Places,
  * anywhere, or Places chosen with the Place search (`jobs.place-match`).
  */
-import { NativeSelect, NativeSelectOption } from "@viktorbarzin/ui";
+import { Input, NativeSelect, NativeSelectOption } from "@viktorbarzin/ui";
 import { useId } from "react";
 
 import { PlaceField } from "#/components/places/place-field";
@@ -90,13 +90,13 @@ export function RoleFilters({
 					htmlFor={`${id}-q`}
 				>
 					Search
-					<input
+					<Input
 						id={`${id}-q`}
 						type="search"
 						value={value.q}
 						placeholder="Company or title"
 						onChange={(e) => set("q", e.target.value)}
-						className="h-10 w-48 min-w-0 rounded-xl border border-border bg-card px-3 text-[15px] text-foreground"
+						className="w-48 text-foreground"
 					/>
 				</label>
 				<label
