@@ -99,7 +99,7 @@ test("history.range-choice, outcome.connect-under-3min, mailbox.poll: a User con
 	const errors = collectErrors(page);
 	await expect(page.getByTestId("mailbox-none")).toBeVisible();
 	await expect(
-		page.getByTestId("imap-form").getByLabel("3 months"),
+		page.getByTestId("imap-form").getByRole("radio", { name: "3 months" }),
 	).toBeChecked();
 	await fillImap(page, {
 		address: "imap-ok@mailbox.example",
@@ -165,7 +165,10 @@ test("mailbox.google-oauth: start redirects to Google with the four scopes, PKCE
 		"/settings/mailboxes",
 	);
 	await expect(page.getByTestId("gmail-connect")).toBeVisible();
-	await page.getByTestId("gmail-connect").getByLabel("1 month").check();
+	await page
+		.getByTestId("gmail-connect")
+		.getByRole("radio", { name: "1 month" })
+		.check();
 	await expect(page.getByTestId("gmail-connect-button")).toHaveAttribute(
 		"href",
 		"/api/mailboxes/google/start?historyMonths=1",
@@ -301,7 +304,10 @@ test("mailbox.disconnect: Disconnect deletes the password and the mailbox shows 
 		username: "leaver-user",
 		password: "app-password",
 	});
-	await page.getByTestId("imap-form").getByLabel("Skip").check();
+	await page
+		.getByTestId("imap-form")
+		.getByRole("radio", { name: "Skip" })
+		.check();
 	await page.getByRole("button", { name: "Check and connect" }).click();
 	const row = page.getByTestId("mailbox-row");
 	await expect(row.getByTestId("mailbox-history")).toContainText("skipped");
@@ -326,7 +332,10 @@ test("llm.no-key-no-mail: Settings says mail waits for an LLM Key, and mailbox.p
 		username: "nokey-user",
 		password: "app-password",
 	});
-	await page.getByTestId("imap-form").getByLabel("Skip").check();
+	await page
+		.getByTestId("imap-form")
+		.getByRole("radio", { name: "Skip" })
+		.check();
 	await page.getByRole("button", { name: "Check and connect" }).click();
 	await expect(page.getByTestId("mailbox-row")).toContainText(
 		"nokey@mailbox.example",

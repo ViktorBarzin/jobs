@@ -32,8 +32,8 @@ test("apikey.create: make a key, see it once, list it, get one mail without it, 
 
 	await expect(page.getByTestId("api-key-none")).toBeVisible();
 	await page.getByLabel("Name").fill("Claude on my laptop");
-	await page.getByLabel("Full").check();
-	await expect(page.getByLabel("90 days")).toBeChecked();
+	await page.getByRole("radio", { name: "Full" }).check();
+	await expect(page.getByRole("radio", { name: "90 days" })).toBeChecked();
 	await page.getByRole("button", { name: "Make key" }).click();
 
 	// apikey.shown-once: the key is on the page now, and only now.
@@ -97,8 +97,8 @@ test("apikey.create: a Read only key that never expires says so in the list", as
 	const page = await signedInPage(browser, email, "/settings/api-keys");
 	const errors = collectErrors(page);
 	await page.getByLabel("Name").fill("nightly script");
-	await page.getByLabel("Read only").check();
-	await page.getByLabel("Never").check();
+	await page.getByRole("radio", { name: "Read only" }).check();
+	await page.getByRole("radio", { name: "Never" }).check();
 	await page.getByRole("button", { name: "Make key" }).click();
 	await expect(page.getByTestId("api-key-secret")).toBeVisible();
 	const row = page.getByTestId("api-key-row");

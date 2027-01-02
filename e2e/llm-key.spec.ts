@@ -39,7 +39,7 @@ test("llm.user-key: a key the provider refuses shows the provider's message and 
 	);
 	const errors = collectErrors(page);
 	await expect(page.getByTestId("llm-key-none")).toBeVisible();
-	await page.getByLabel("OpenAI-compatible").check();
+	await page.getByRole("radio", { name: "OpenAI-compatible" }).check();
 	await page.getByLabel("Base URL").fill("https://api.groq.com/openai/v1");
 	await page.getByLabel("Key").fill("fixture-refuse-e2e-123");
 	await page.getByLabel("Model").fill("refused-model-e2e");
@@ -67,7 +67,7 @@ test("llm.user-key: a working key is checked with one call, stored encrypted, an
 	await page.getByRole("link", { name: /LLM Key/ }).click();
 	await expect(page).toHaveURL(/\/settings\/llm$/);
 
-	await page.getByLabel("Anthropic").check();
+	await page.getByRole("radio", { name: "Anthropic" }).check();
 	await expect(page.getByLabel("Base URL")).toHaveCount(0);
 	await page.getByLabel("Key").fill("sk-ant-e2e-secret-777");
 	await page.getByLabel("Model").fill("claude-haiku-e2e");
